@@ -2426,7 +2426,7 @@ function schAdminExport(){
 function schAdminImport(inp){
  const f=inp.files[0];if(!f)return;
  const r=new FileReader();
- r.onload=function(){try{const d=JSON.parse(r.result);schSaveAdmin(d);alert('Import ho gaya ✅');renderSchool();}catch(e){alert('File sahi nahi hai');}};
+ r.onload=function(){try{const d=JSON.parse(r.result);schSaveAdmin(d);alert('Import ho gaya ✅');renderSchool();}catch(e){alert('File sahi nahi hai. Sahi file chuno aur dobara try karo.');}};
  r.readAsText(f);
 }
 
@@ -2950,7 +2950,7 @@ function ceAdminExport(){
 }
 function ceAdminImport(inp){
  const f=inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=function(){try{ceSaveAdmin(JSON.parse(r.result));alert('✅ Import ho gaya');ceAdmin();}catch(e){alert('File sahi nahi hai');}};
+ r.onload=function(){try{ceSaveAdmin(JSON.parse(r.result));alert('✅ Import ho gaya');ceAdmin();}catch(e){alert('File sahi nahi hai. Sahi file chuno aur dobara try karo.');}};
  r.readAsText(f);
 }
 
@@ -3354,7 +3354,7 @@ function libAdminExport(){
 }
 function libAdminImport(inp){
  const f=inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=function(){try{libSaveAdmin(JSON.parse(r.result));alert('✅ Import ho gaya');renderLibrary();}catch(e){alert('File sahi nahi hai');}};
+ r.onload=function(){try{libSaveAdmin(JSON.parse(r.result));alert('✅ Import ho gaya');renderLibrary();}catch(e){alert('File sahi nahi hai. Sahi file chuno aur dobara try karo.');}};
  r.readAsText(f);
 }
 function renderLibrary(){
@@ -5381,7 +5381,7 @@ window.engAdminExport=function(){var blob=new Blob([JSON.stringify(adminData(),n
  var a=document.createElement('a');a.download='mnp-english-admin.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
 window.engAdminImport=function(input){if(!isAdmin())return;var f=input.files[0];if(!f)return;
  f.text().then(function(t){try{var d=JSON.parse(t);if(!d||!Array.isArray(d.words))throw new Error('bad');
-  saveAdmin({words:d.words,questions:d.questions||[]});V.msg='✅ Import हो गया।';render();}catch(e){alert('File सही नहीं है।');}});};
+  saveAdmin({words:d.words,questions:d.questions||[]});V.msg='✅ Import हो गया।';render();}catch(e){alert('File सही नहीं है। सही file चुनकर दोबारा try करो।');}});};
 window.__eng={words:allWords,questions:allQ,grammar:function(){return GRAMMAR;},passages:function(){return PASSAGES;},stats:stats,poolFor:poolFor,render:render};
 function init(){if($('engApp'))render();var last=userKey();setInterval(function(){var u=userKey();if(u!==last){last=u;S=loadState();render();}},2000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -5522,7 +5522,7 @@ window.szAuth = async function(mode){
     else if(code.includes('invalid-email'))msg('⚠️ Email sahi likho.');
     else if(code.includes('unauthorized-domain'))msg('⚠️ Login ke liye ek setting baaki hai: Prince ko Firebase Console → Authentication → Settings → Authorized domains me mahakalnetpoint.github.io jodna hoga.');
     else if(code.includes('operation-not-allowed'))msg('⚠️ Login abhi chalu nahi hai. Prince ko Firebase Console me Authentication → Email/Password ON karna hoga.');
-    else msg('⚠️ Kuch dikkat aayi ('+code+'). Internet check karke fir try karo.');
+    else msg('⚠️ Login nahi ho paya. Internet check karke dobara try karo; dikkat rahe to thodi der baad aao.');
   }
 };
 onAuthStateChanged(auth,function(user){
@@ -6033,7 +6033,7 @@ window.dqAdminExport=function(){
 };
 window.dqAdminImport=function(inp){
  const f=inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=function(){try{dqSaveAdmin(JSON.parse(r.result));DQ.adminMsg='✅ Import ho gaya';dqRender();}catch(e){alert('File sahi nahi hai');}};
+ r.onload=function(){try{dqSaveAdmin(JSON.parse(r.result));DQ.adminMsg='✅ Import ho gaya';dqRender();}catch(e){alert('File sahi nahi hai. Sahi file chuno aur dobara try karo.');}};
  r.readAsText(f);
 };
 function dqRender(){
@@ -6474,7 +6474,7 @@ window.snAdminExport=function(){
 };
 window.snAdminImport=function(input){
  var f=input.files[0];if(!f)return;
- f.text().then(function(t){try{var d=JSON.parse(t);set('notesAdmin',{notes:d.notes||[],deleted:d.deleted||[],featured:d.featured||[]});V.msg='✅ Import ho gaya.';}catch(x){V.msg='⚠️ File sahi nahi hai.';}render();});
+ f.text().then(function(t){try{var d=JSON.parse(t);set('notesAdmin',{notes:d.notes||[],deleted:d.deleted||[],featured:d.featured||[]});V.msg='✅ Import ho gaya.';}catch(x){V.msg='⚠️ File sahi nahi hai. Sahi file chuno aur dobara try karo.';}render();});
 };
 window.snRender=render;
 render();
@@ -8334,4 +8334,213 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<style id="sz-uiux-20261218">
+/* UI/UX sudhaar: rang/design wahi, sirf vyavastha aur aasani */
+.sz-tool-search{background:#fff;border:2px solid #dbeafe;border-radius:18px;padding:16px;margin:18px 0;box-shadow:0 3px 12px rgba(11,42,91,.08)}
+.sz-tool-search label{font-size:20px;font-weight:900;color:#0b3d91;display:block;margin-bottom:9px}
+.sz-tool-search input{width:100%;min-height:52px;border:2px solid #bfdbfe;border-radius:14px;padding:12px 15px;font-size:17px;color:#0b2a5b;background:#fbfdff}
+.sz-tool-search p{margin-top:8px;color:#5b6b82;font-weight:700;line-height:1.5}
+.sz-cat{margin:24px 0}
+.sz-cat>h2{font-size:25px;color:#0b3d91;margin:0 0 4px}
+.sz-cat>p{color:#5b6b82;font-weight:700;line-height:1.5;margin-bottom:12px}
+.sz-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px}
+.sz-cat-grid .card{display:flex;flex-direction:column;align-items:center;min-height:218px;padding:18px 12px;overflow-wrap:anywhere}
+.sz-card-desc{display:block;font-size:14px;line-height:1.45;color:#475569;font-weight:700;margin-top:8px}
+.sz-status{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:900;margin-top:10px;line-height:1.3}
+.sz-status.available{background:#e9f9ee;color:#0c6b2d}
+.sz-status.beta{background:#fff4dd;color:#92400e}
+.sz-status.internet{background:#e8f2ff;color:#0b3d91}
+.sz-open{display:inline-block;margin-top:auto;background:#1565d8;color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px}
+.sz-card-desc+.sz-status{margin-bottom:12px}
+.sz-no-tool{display:none;background:#fff8d6;border:2px solid #ffe27a;border-radius:14px;padding:16px;font-weight:800;line-height:1.6;margin:16px 0}
+.sz-tool-help{border:1.5px solid #dbeafe;background:#f4f8ff;border-radius:14px;padding:11px 14px;margin:0 0 14px;line-height:1.6}
+.sz-tool-help summary{cursor:pointer;font-weight:900;color:#0b3d91;min-height:32px}
+.sz-tool-help p{margin-top:7px;color:#334155}
+.sz-tool-help .sz-status{margin:0 0 0 8px;vertical-align:2px}
+.abtn,.chip,.sz-tabs button,.sz-chips button,.opt,.bottomnav a,.sz-back{min-height:44px}
+.ainput,.aselect,.atext,.sz-form input,.sz-form select,.sz-form textarea{font-size:16px}
+.apppanel,.sz-sec,.card,.bookcard{overflow-wrap:anywhere}
+@media(max-width:640px){
+ .sz-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sz-cat-grid .card{min-height:205px;padding:15px 8px}
+ .sz-cat-grid .ic{font-size:34px}.sz-cat-grid .nm{font-size:14px}
+ .sz-card-desc{font-size:13.5px}.sz-open{padding:9px 13px;font-size:14px}
+ .sz-cat>h2{font-size:22px}.sz-tool-search{padding:14px}
+ .sz-tool-search label{font-size:18px}
+}
+@media(max-width:360px){.sz-cat-grid{grid-template-columns:1fr}.sz-cat-grid .card{min-height:0}}
+</style>
+<script id="sz-uiux-js">
+(function(){
+'use strict';
+var INFO={
+ login:['start','Account बनाओ या login करो, progress सुरक्षित रहेगी।','internet','login account register password खाता'],
+ dashboard:['start','अपनी पढ़ाई, score और कमज़ोर topic देखो।','available','progress dashboard score report प्रगति'],
+ planner:['start','रोज़ का पढ़ाई target लिखो और पूरा करो।','available','planner target study plan लक्ष्य'],
+ school:['learn','Class 6–12 के chapter, notes और practice।','beta','school class chapter ncert स्कूल कक्षा'],
+ exam:['learn','CET और Haryana Police की विषयवार तैयारी।','beta','cet police haryana exam परीक्षा'],
+ maths:['learn','Formula, trick और step-by-step सवाल।','available','maths mathematics गणित'],
+ reasoning:['learn','Topic-wise reasoning सवाल और explanation।','available','reasoning तर्क'],
+ english:['learn','शब्द, grammar और English practice।','available','english vocabulary grammar अंग्रेजी शब्द'],
+ doubt:['learn','अपना सवाल लिखो या photo लगाकर पूछो।','internet','doubt question ask सवाल शंका'],
+ ai:['learn','Topic, notes, MCQ और study plan में AI मदद।','internet','ai assistant chat कृत्रिम'],
+ mock:['test','समय के साथ पूरा mock test और result।','available','mock test exam परीक्षा'],
+ quiz:['test','रोज़ के सवाल, score और streak बनाओ।','available','daily quiz रोज सवाल'],
+ video:['test','Video देखते हुए बीच में सवाल हल करो।','beta','video quiz interactive'],
+ vgquiz:['test','आवाज़ के साथ GK सवाल खेलो और सीखो।','available','video gk quiz haryana'],
+ papers:['test','पुराने paper और practice paper हल करो।','beta','pyq previous year paper पेपर'],
+ wrong:['test','गलत हुए सवाल दोबारा हल करो।','available','wrong notebook mistakes गलत सवाल'],
+ library:['material','7 free books समेत किताबें पढ़ो और download करो।','available','library books pdf किताब पुस्तक'],
+ notes:['material','तैयार notes पढ़ो या अपने notes बनाओ।','beta','notes study material नोट्स'],
+ current:['material','तारीख़ और असली source के साथ ख़बरें।','beta','current affairs news खबर समाचार'],
+ tools:['student','Calculator, timer, flashcards जैसे छोटे tools।','available','calculator percentage average lcm hcf timer countdown'],
+ flashcards:['student','कार्ड पलटकर शब्द और तथ्य याद करो।','available','flashcards revision याद'],
+ 'jobs-forms':['student','नए सरकारी form और आख़िरी तारीख़ देखो।','beta','jobs form vacancy नौकरी'],
+ 'jobs-admit':['student','Admit card की जानकारी और link देखो।','beta','admit card hall ticket'],
+ 'jobs-result':['student','Exam result की जानकारी देखो।','beta','result परिणाम'],
+ 'jobs-key':['student','Answer key की जानकारी देखो।','beta','answer key उत्तर कुंजी'],
+ 'doc-resume':['student','अपनी जानकारी भरकर resume बनाओ।','available','resume cv biodata'],
+ 'doc-passport':['student','Passport size photo की sheet बनाओ।','beta','passport photo फोटो'],
+ 'doc-idcard':['student','ID card की A4 print sheet बनाओ।','beta','id card print पहचान'],
+ 'doc-jpgpdf':['student','Photo को PDF document में बदलो।','beta','jpg pdf document photo']
+};
+var CATS=[
+ ['start','🚀 शुरुआत करें','पहले account, progress और रोज़ का target तय करो।'],
+ ['learn','📖 पढ़ाई करें','Chapter और विषय आसान भाषा में सीखो।'],
+ ['test','📝 अपनी तैयारी जाँचें','Test और quiz देकर score व कमज़ोरी जानो।'],
+ ['material','📚 Study Material','Books, notes और ख़बरें एक जगह।'],
+ ['student','🛠️ Student Tools','रोज़ काम आने वाले छोटे tools और document सुविधा।']
+];
+var STATUS={available:'✅ Available',beta:'🧪 Beta',internet:'🌐 Internet Chahiye'};
+function keyOf(a){
+ var href=a.getAttribute('href')||'',text=(a.textContent||'').toLowerCase();
+ if(href==='#jobs-sec')return 'jobs-'+(a.getAttribute('data-jobtab')||'forms');
+ if(href==='#doctools-sec')return a.getAttribute('data-doctab')?'doc-'+a.getAttribute('data-doctab'):'doc-generic';
+ if(href==='#dashboard'&&text.indexOf('wrong')>=0)return 'wrong';
+ if(href==='#dashboard'&&text.indexOf('planner')>=0)return 'planner';
+ if(href==='#tools'&&text.indexOf('flash')>=0)return 'flashcards';
+ if(href==='#mocktest-sec')return 'mock';
+ if(href==='#vgquiz-sec')return 'vgquiz';
+ if(href==='#library')return text.indexOf('free books')>=0?'freebooks':'library';
+ return href.replace('#','');
+}
+function buildHome(){
+ var hero=document.querySelector('.wrap > .hero');
+ if(!hero||document.querySelector('.sz-tool-search'))return;
+ var cards=Array.prototype.slice.call(document.querySelectorAll('.wrap > .grid a.card'));
+ if(!cards.length)return;
+ var wrap=document.createElement('div');
+ wrap.id='features';wrap.className='sz-home';
+ var search=document.createElement('div');search.className='sz-tool-search';
+ search.innerHTML='<label for="szToolSearch">🔍 Tool खोजो</label><input id="szToolSearch" type="search" autocomplete="off" placeholder="जैसे: Maths, Mock Test, Resume, किताब"><p id="szToolCount"></p>';
+ wrap.appendChild(search);
+ var no=document.createElement('div');no.className='sz-no-tool';no.id='szNoTool';
+ no.textContent='इस नाम का tool नहीं मिला। ऊपर खोज खाली करके सारे tools देखो।';
+ wrap.appendChild(no);
+ var sections={};
+ CATS.forEach(function(c){
+  var sec=document.createElement('section');sec.className='sz-cat';sec.dataset.cat=c[0];
+  var h=document.createElement('h2');h.textContent=c[1];sec.appendChild(h);
+  var p=document.createElement('p');p.textContent=c[2];sec.appendChild(p);
+  var grid=document.createElement('div');grid.className='sz-cat-grid';sec.appendChild(grid);
+  sections[c[0]]={sec:sec,grid:grid};wrap.appendChild(sec);
+ });
+ var seen={},kept=0,order=Object.keys(INFO);
+ cards.sort(function(a,b){return order.indexOf(keyOf(a))-order.indexOf(keyOf(b));});
+ cards.forEach(function(a){
+  var key=keyOf(a),info=INFO[key];
+  if(!info||seen[key])return; /* ek hi tool ka dohra link homepage par nahi */
+  seen[key]=1;kept++;
+  a.dataset.toolKey=key;
+  a.dataset.search=((a.textContent||'')+' '+info[3]).toLowerCase();
+  var desc=document.createElement('span');desc.className='sz-card-desc';desc.textContent=info[1];a.appendChild(desc);
+  var badge=document.createElement('span');badge.className='sz-status '+info[2];badge.textContent=STATUS[info[2]];a.appendChild(badge);
+  var open=document.createElement('span');open.className='sz-open';open.textContent='Open Tool →';a.appendChild(open);
+  sections[info[0]].grid.appendChild(a);
+ });
+ hero.parentNode.insertBefore(wrap,hero.nextSibling);
+ document.querySelectorAll('.wrap > .grid').forEach(function(g){g.remove();});
+ document.querySelectorAll('.wrap > h2.sec').forEach(function(h){
+  if((h.textContent||'').indexOf('नौकरी और Document')>=0)h.remove();
+ });
+ var input=document.getElementById('szToolSearch'),count=document.getElementById('szToolCount');
+ function filter(){
+  var q=(input.value||'').trim().toLowerCase(),shown=0;
+  wrap.querySelectorAll('a.card').forEach(function(a){
+   var ok=!q||(a.dataset.search||'').indexOf(q)>=0;
+   a.style.display=ok?'':'none';if(ok)shown++;
+  });
+  wrap.querySelectorAll('.sz-cat').forEach(function(sec){
+   var any=Array.prototype.some.call(sec.querySelectorAll('a.card'),function(a){return a.style.display!=='none';});
+   sec.style.display=any?'':'none';
+  });
+  no.style.display=shown?'none':'block';
+  count.textContent=q?shown+' tool मिले।':'कुल '+kept+' tools — category चुनो या नाम खोजो।';
+ }
+ input.addEventListener('input',filter);filter();
+}
+var HELP={
+ 'panel-login':['internet','Email और password लिखकर Login करो। नया account हो तो नाम लिखकर “Naya Account Banao” दबाओ। बिना login भी पढ़ाई free है; login से progress account से जुड़ती है।'],
+ 'panel-dashboard':['available','यहाँ सिर्फ़ तुम्हारे असली test, score, गलत सवाल और target दिखते हैं। कोई fake rank या progress नहीं है।'],
+ 'panel-school':['beta','पहले class, फिर subject और chapter चुनो। कुछ chapter के notes अभी बाकी हैं — वहाँ साफ़ लिखा मिलेगा; official NCERT book का link वहीं है।'],
+ 'panel-exam':['beta','अपनी परीक्षा चुनो, फिर विषय और chapter पढ़कर practice करो। ये MNP practice सवाल हैं, official paper नहीं।'],
+ 'panel-library':['available','किताब चुनकर “Padho” से यहीं पढ़ो या Download करो। MNP books और official links अलग-अलग साफ़ लिखे हैं।'],
+ 'panel-notes':['beta','तैयार notes पढ़ो या अपने notes लिखकर save करो। AI से बने notes को पढ़कर जाँचो — वे अपने-आप Verified नहीं होते।'],
+ 'panel-test':['available','Test चुनो, समय देखकर सवाल हल करो और अंत में result व सही जवाब देखो।'],
+ 'panel-quiz':['available','रोज़ का quiz शुरू करो, हर सवाल का जवाब चुनो। एक दिन का score और streak तुम्हारे असली जवाबों से बनता है।'],
+ 'panel-video':['beta','Video चलाओ; सवाल आने पर video रुकेगा, जवाब चुनकर आगे बढ़ो। अभी सीमित असली video lessons हैं।'],
+ 'panel-doubt':['internet','सवाल आसान भाषा में लिखो या साफ़ photo लगाओ। AI जवाब देगा; ज़रूरी तथ्य official source से भी जाँचो।'],
+ 'panel-maths':['available','Chapter चुनो, formula और उदाहरण पढ़ो, फिर practice सवाल हल करो।'],
+ 'panel-reasoning':['available','Topic चुनो और level के हिसाब से सवाल हल करो; गलत होने पर explanation पढ़ो।'],
+ 'panel-papers':['beta','Practice Paper और Official Sample Paper अलग-अलग label के साथ हैं। Practice paper को official पुराना paper मत समझो।'],
+ 'panel-current':['beta','हर ख़बर के साथ तारीख़ और असली source है। पुरानी ख़बर Archive में है, उसे आज की ख़बर मत समझो।'],
+ 'panel-english':['available','रोज़ का शब्द पढ़ो, grammar सीखो और छोटी practice से अपनी तैयारी जाँचो।'],
+ 'panel-ai':['internet','ऊपर से काम चुनो, फिर अपना सवाल लिखो। AI से गलती हो सकती है — exam की तारीख़ और तथ्य official source से confirm करो।'],
+ 'panel-tools':['available','जिस हिसाब की ज़रूरत हो, उस tool में number भरो और button दबाओ। गलत या खाली number पर साफ़ संदेश आएगा।'],
+ 'panel-about':['available','यहाँ Mahakal Net Point और Student Zone की जानकारी है।'],
+ 'jobs-sec':['beta','ऊपर New Forms, Admit Card, Result या Answer Key चुनो। ये 17 Dec 2026 की list है — apply से पहले official notification ज़रूर देखो।'],
+ 'vgquiz-sec':['available','Subject चुनो, सवाल सुनो/पढ़ो और सही option दबाओ। आवाज़ बंद या चालू कर सकते हो।'],
+ 'mocktest-sec':['available','Test चुनकर शुरू करो; timer ऊपर दिखेगा। सवाल छोड़ना हो तो Mark for Review करो, अंत में result और review मिलेगा। ये practice test हैं, official paper नहीं।'],
+ 'doctools-sec':['beta','ऊपर Resume, Passport Photo, ID Card या JPG to PDF चुनो। जानकारी/photo तुम्हारे phone में ही रहती है; तैयार होने पर Download दबाओ।']
+};
+function ensureHelp(panel){
+ if(!panel||!HELP[panel.id])return;
+ if(!panel.querySelector(':scope > .sz-back')){
+  var back=document.createElement('button');
+  back.type='button';back.className='sz-back';back.textContent='← Back';
+  back.addEventListener('click',function(){if(window.szGoHome)szGoHome(true);else location.hash='';});
+  panel.insertBefore(back,panel.firstChild);
+ }
+ if(panel.querySelector(':scope > .sz-tool-help'))return;
+ var info=HELP[panel.id],d=document.createElement('details');
+ d.className='sz-tool-help';
+ var sum=document.createElement('summary');
+ sum.textContent='ℹ️ Help — ये tool कैसे काम करता है?';
+ var badge=document.createElement('span');
+ badge.className='sz-status '+info[0];badge.textContent=STATUS[info[0]];
+ sum.appendChild(badge);d.appendChild(sum);
+ var p=document.createElement('p');p.textContent=info[1];d.appendChild(p);
+ var backBtn=panel.querySelector(':scope > .sz-back');
+ if(backBtn&&backBtn.nextSibling)panel.insertBefore(d,backBtn.nextSibling);
+ else panel.appendChild(d);
+}
+function buildHelp(){
+ document.querySelectorAll('.apppanel,.sz-sec').forEach(function(panel){
+  ensureHelp(panel);
+  if(window.MutationObserver&&!panel.dataset.szHelpWatch){
+   panel.dataset.szHelpWatch='1';
+   var busy=false;
+   new MutationObserver(function(){
+    if(busy)return;busy=true;
+    setTimeout(function(){ensureHelp(panel);busy=false;},0);
+   }).observe(panel,{childList:true});
+  }
+ });
+}
+function init(){buildHome();buildHelp();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
 </body></html>
