@@ -2119,7 +2119,7 @@ function schChapterListHtml(){
  if(!chs.length)return '<div class="notebox">Is class/subject ke chapter abhi nahi jode gaye hain. Admin Panel se jode ja sakte hain.</div>';
  return '<h3>📖 Class '+schClass+' '+schSubject+' — Chapter List</h3><div class="grid2">'
  +chs.map((c,i)=>{const t=schTopicFor(c),done=s.done[schKey(c)];
-   return '<div class="acard"><b>'+(i+1)+'. '+esc(c)+'</b><p>'+(done?'✅ Poora ho gaya':'⏳ Baaki hai')+' • '+(t?'Notes + Practice taiyaar':'Notes jald aayenge')+'</p>'
+   return '<div class="acard"><b>'+(i+1)+'. '+esc(c)+'</b><p>'+(done?'✅ Completed':'⚪ Not Started')+' • '+(t?'Notes + Practice taiyaar':'Notes jald aayenge')+'</p>'
    +'<button class="abtn" onclick="schOpenChapter('+i+')">📖 Chapter Kholo</button></div>';}).join('')+'</div>';
 }
 function schOpenChapter(i){schChapter=schChapters()[i];schView='chapter';renderSchool();}
@@ -8543,4 +8543,330 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<script id="school-fix-js">
+/* ===== School Learning fix (2026-12-18): sirf School tool, design/rang wahi ===== */
+(function(){
+"use strict";
+var schSearch='',schFilter='all';
+function schT(hi,en){return schMedium==='English'?en:hi;}
+function schX(){var s=schState();s.started=s.started||{};s.read=s.read||{};s.practiced=s.practiced||{};s.reports=s.reports||[];s.sel=s.sel||null;s.last=s.last||null;return s;}
+function schSaveSel(){var s=schX();s.sel={cls:schClass,board:schBoard,medium:schMedium,stream:schStream,subject:schSubject};saveProgress();}
+function schRestoreSel(){try{var s=schX();if(s.sel){if(s.sel.cls>=6&&s.sel.cls<=12)schClass=+s.sel.cls;if(['HBSE','CBSE','NCERT'].indexOf(s.sel.board)>=0)schBoard=s.sel.board;if(['Hindi','English'].indexOf(s.sel.medium)>=0)schMedium=s.sel.medium;if(SCH_STREAMS[s.sel.stream])schStream=s.sel.stream;if(s.sel.subject)schSubject=s.sel.subject;}}catch(e){}}
+/* Admin chapter: board/medium mile to wahi dikhe, unpublished na dikhe */
+var _schChaptersOrig=schChapters;
+schChapters=function(){
+ var base=(SCH_CHAPTERS[schSubject]&&(SCH_CHAPTERS[schSubject][schClass]||[]))||[];
+ var extra=schAdminData().chapters.filter(function(c){return +c.cls===schClass&&c.subject===schSubject&&c.published!==false&&(!c.board||c.board===schBoard)&&(!c.medium||c.medium===schMedium);}).map(function(c){return c.title;});
+ return base.concat(extra.filter(function(x){return base.indexOf(x)<0;}));
+};
+function schAvailSubjects(){
+ return schSubjects().filter(function(sub){
+  var has=SCH_CHAPTERS[sub]&&SCH_CHAPTERS[sub][schClass]&&SCH_CHAPTERS[sub][schClass].length;
+  var adm=schAdminData().chapters.some(function(c){return +c.cls===schClass&&c.subject===sub&&c.published!==false;});
+  return has||adm;
+ });
+}
+function schAdminChapter(ch){return schAdminData().chapters.find(function(c){return +c.cls===schClass&&c.subject===schSubject&&c.title===ch&&c.published!==false&&(!c.board||c.board===schBoard)&&(!c.medium||c.medium===schMedium);})||null;}
+function schContent(ch){
+ var t=schTopicFor(ch),a=schAdminChapter(ch);
+ var notes=!!(t||(a&&a.notes));
+ var qs=0;try{qs=schChapterQs(ch).qs.length;}catch(e){qs=0;}
+ return {topic:t,admin:a,notes:notes,practice:qs,any:notes||qs>0};
+}
+function schStatus(ch){
+ var s=schX(),k=schKey(ch),c=schContent(ch);
+ if(s.done[k])return {id:'completed',label:schT('✅ Completed — पूरा हो गया','✅ Completed'),content:c};
+ if(!c.any)return {id:'coming',label:schT('🕘 Content Coming Soon — Notes/Practice अभी नहीं है','🕘 Content Coming Soon'),content:c};
+ if(s.started[k]||s.read[k]||s.practiced[k])return {id:'progress',label:schT('▶️ In Progress — पढ़ाई जारी है','▶️ In Progress'),content:c};
+ return {id:'notstarted',label:schT('⚪ Not Started — अभी शुरू नहीं किया','⚪ Not Started'),content:c};
+}
+function schChapterPct(ch){
+ var s=schX(),k=schKey(ch);if(s.done[k])return 100;
+ var c=schContent(ch),need=0,got=0;
+ if(c.notes){need++;if(s.read[k])got++;}
+ if(c.practice>0){need++;if(s.practiced[k])got++;}
+ if(!need)return s.read[k]?50:0;
+ return Math.round(got/need*100);
+}
+function schCounts(){
+ var chs=schChapters(),r={total:chs.length,completed:0,progress:0,notstarted:0,coming:0};
+ chs.forEach(function(c){r[schStatus(c).id]++;});
+ r.pct=r.total?Math.round(r.completed/r.total*100):0;return r;
+}
+schHead=function(){
+ var subs=schAvailSubjects();
+ if(subs.length&&subs.indexOf(schSubject)<0)schSubject=subs[0];
+ var cnt=schCounts(),s=schX();
+ var h='<style>#schoolApp .sch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:560px){#schoolApp .sch-grid{grid-template-columns:1fr}}@media(min-width:1024px){#schoolApp .sch-grid{grid-template-columns:repeat(3,1fr)}}#schoolApp .sch-badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#eff6ff;border:1.5px solid #bfdbfe;color:#0b3d91;font-weight:700;font-size:14px;margin:2px 4px 2px 0}</style>'
+ +'<h2>🎓 School Learning Zone (Class 6–12)</h2>'
+ +'<p>'+schT('पहले Class, फिर Board, Medium और Subject चुनो — Chapter उसी हिसाब से आएँगे। Notes हमारे अपने शब्दों में हैं (Practice), किताब official NCERT link से मिलेगी।','Choose Class, Board, Medium and Subject — chapters will update accordingly. Notes are our own practice material; the book is from the official NCERT link.')+'</p>'
+ +'<div class="alabel">1. '+schT('Class चुनो','Choose Class')+'</div><div class="chips">'+[6,7,8,9,10,11,12].map(function(c){return '<button class="chip'+(c===schClass?' on':'')+'" onclick="schSet(\'class\','+c+')">Class '+c+'</button>';}).join('')+'</div>'
+ +'<div class="alabel">2. '+schT('Board चुनो','Choose Board')+'</div><div class="chips">'+['HBSE','CBSE','NCERT'].map(function(b){return '<button class="chip'+(b===schBoard?' on':'')+'" onclick="schSet(\'board\',\''+b+'\')">'+b+'</button>';}).join('')+'</div>'
+ +'<div class="alabel">3. '+schT('Medium चुनो','Choose Medium')+'</div><div class="chips">'+['Hindi','English'].map(function(m){return '<button class="chip'+(m===schMedium?' on':'')+'" onclick="schSet(\'medium\',\''+m+'\')">'+m+' Medium</button>';}).join('')+'</div>';
+ if(schClass>=11)h+='<div class="alabel">Stream</div><div class="chips">'+Object.keys(SCH_STREAMS).map(function(x){return '<button class="chip'+(x===schStream?' on':'')+'" onclick="schSet(\'stream\',\''+x+'\')">'+x+'</button>';}).join('')+'</div>';
+ h+='<div class="alabel">4. '+schT('Subject चुनो (सिर्फ़ जिनके Chapter हैं)','Choose Subject (only subjects with chapters)')+'</div>';
+ if(!subs.length)h+='<div class="notebox">'+schT('इस Class के लिए अभी कोई Subject उपलब्ध नहीं है। दूसरी Class चुनो या बाद में फिर देखो।','No subject is available for this class yet. Choose another class.')+' <button class="abtn light" onclick="renderSchool()">🔁 '+schT('दोबारा देखो','Retry')+'</button></div>';
+ else h+='<div class="chips">'+subs.map(function(x){var n=(SCH_CHAPTERS[x]&&SCH_CHAPTERS[x][schClass]||[]).length;return '<button class="chip'+(x===schSubject?' on':'')+'" onclick="schSet(\'subject\',\''+x+'\')">'+x+(n?' ('+n+')':'')+'</button>';}).join('')+'</div>';
+ h+='<p><b>Class '+schClass+' • '+schBoard+' • '+schMedium+' Medium • '+esc(schSubject)+'</b></p>'
+ +'<p>'+schT('कुल','Total')+' '+cnt.total+' Chapter • ✅ '+cnt.completed+' '+schT('पूरे','Completed')+' • ▶️ '+cnt.progress+' In Progress • ⚪ '+cnt.notstarted+' Not Started • 🕘 '+cnt.coming+' Coming Soon</p>'
+ +'<div class="progressbar"><i style="width:'+cnt.pct+'%"></i></div><p>'+schT('Overall Progress','Overall Progress')+': <b>'+cnt.pct+'%</b></p>';
+ if(s.last&&s.last.chapter&&schChapters().indexOf(s.last.chapter)>=0&&s.last.cls===schClass&&s.last.subject===schSubject&&schView!=='chapter')
+  h+='<p><button class="abtn green" onclick="schOpenChapter('+schChapters().indexOf(s.last.chapter)+')">▶️ '+schT('वहीं से आगे पढ़ो','Continue Learning')+': '+esc(s.last.chapter)+'</button></p>';
+ h+='<p style="font-size:14px">'+(window.szUser?schT('✅ Login है — progress तुम्हारे account से जुड़ी है।','✅ Logged in — progress is linked to your account.'):schT('ℹ️ बिना login progress इसी phone/browser में save होती है, cloud में नहीं। Login करने पर account से जुड़ेगी।','ℹ️ Without login, progress saves only in this phone/browser, not the cloud.'))+'</p>';
+ return h;
+};
+schSet=function(kind,val){
+ if(kind==='class'){val=+val;if(val<6||val>12)return;schClass=val;}
+ else if(kind==='board'){if(['HBSE','CBSE','NCERT'].indexOf(val)<0)return;schBoard=val;}
+ else if(kind==='medium'){if(['Hindi','English'].indexOf(val)<0)return;schMedium=val;try{localStorage.setItem('sz_noteLang',val==='English'?'en':'hi');}catch(e){} if(window.szLangButtons)szLangButtons();}
+ else if(kind==='stream'){if(!SCH_STREAMS[val])return;schStream=val;}
+ else if(kind==='subject'){schSubject=val;}
+ else return;
+ var subs=schAvailSubjects();if(subs.length&&subs.indexOf(schSubject)<0)schSubject=subs[0];
+ schChapter=null;schSearch='';schFilter='all';
+ if(schView==='chapter'||schView==='quiz'){clearInterval(schQuizInt);schView='home';}
+ schSaveSel();renderSchool();
+};
+var _schGoOrig=schGo;
+schGo=function(view){if(view!=='quiz')clearInterval(schQuizInt);_schGoOrig(view);};
+function schFilteredChapters(){
+ var chs=schChapters(),q=schSearch.trim().toLowerCase();
+ return chs.map(function(c,i){return {c:c,i:i,st:schStatus(c)};}).filter(function(x){
+  if(schFilter!=='all'&&x.st.id!==schFilter)return false;
+  if(q&&x.c.toLowerCase().indexOf(q)<0&&String(x.i+1)!==q)return false;
+  return true;
+ });
+}
+function schChapterCardsHtml(){
+ var list=schFilteredChapters();
+ if(!schChapters().length)return '<div class="notebox">'+schT('इस Class/Subject के Chapter अभी नहीं जोड़े गए हैं।','No chapters added for this class/subject yet.')+' <button class="abtn light" onclick="renderSchool()">🔁 '+schT('दोबारा देखो','Retry')+'</button></div>';
+ if(!list.length)return '<div class="notebox">'+schT('इस खोज/filter में कोई Chapter नहीं मिला।','No chapter found for this search/filter.')+' <button class="abtn light" onclick="schClearSearch()">'+schT('सब Chapter दिखाओ','Show all chapters')+'</button></div>';
+ return '<div class="sch-grid">'+list.map(function(x){
+  var c=x.st.content,pct=schChapterPct(x.c);
+  return '<div class="acard"><b>'+(x.i+1)+'. '+esc(x.c)+'</b>'
+  +'<p><span class="sch-badge">'+x.st.label+'</span></p>'
+  +'<p>📝 Notes: <b>'+(c.notes?schT('उपलब्ध है','Available'):schT('अभी नहीं है','Not available'))+'</b><br>✏️ Practice: <b>'+(c.practice>0?c.practice+' '+schT('सवाल','questions'):schT('अभी नहीं है','Not available'))+'</b></p>'
+  +'<div class="progressbar"><i style="width:'+pct+'%"></i></div><p>'+schT('तुम्हारी progress','Your progress')+': '+pct+'%</p>'
+  +'<button class="abtn" onclick="schOpenChapter('+x.i+')">📖 '+schT('Chapter खोलो','Open Chapter')+'</button></div>';
+ }).join('')+'</div>';
+}
+window.schClearSearch=function(){schSearch='';schFilter='all';renderSchool();};
+window.schSearchInput=function(v){schSearch=v;var b=document.getElementById('schChapterListBox');if(b)b.innerHTML=schChapterCardsHtml();};
+window.schSetFilter=function(f){schFilter=f;renderSchool();};
+schChapterListHtml=function(){
+ var filters=[['all',schT('सब','All')],['notstarted','Not Started'],['progress','In Progress'],['completed','Completed'],['coming','Coming Soon']];
+ return '<h3>📖 Class '+schClass+' '+esc(schSubject)+' — Chapter List</h3>'
+ +'<input class="ainput" id="schSearchIn" placeholder="'+schT('Chapter खोजो — नाम या number लिखो','Search chapter — name or number')+'" value="'+esc(schSearch)+'" oninput="schSearchInput(this.value)">'
+ +'<div class="chips">'+filters.map(function(f){return '<button class="chip'+(schFilter===f[0]?' on':'')+'" onclick="schSetFilter(\''+f[0]+'\')">'+f[1]+'</button>';}).join('')+'</div>'
+ +'<div id="schChapterListBox">'+schChapterCardsHtml()+'</div>';
+};
+schOpenChapter=function(i){
+ var chs=schChapters();if(i<0||i>=chs.length)return;
+ schChapter=chs[i];schView='chapter';
+ var s=schX(),k=schKey(schChapter);
+ if(!s.done[k]&&!s.started[k])s.started[k]=new Date().toLocaleDateString('hi-IN');
+ s.last={cls:schClass,board:schBoard,medium:schMedium,subject:schSubject,chapter:schChapter};
+ schSaveSel();renderSchool();
+ var el=document.getElementById('panel-school');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.schMarkRead=function(){
+ if(!schChapter)return;var s=schX();s.read[schKey(schChapter)]=new Date().toLocaleDateString('hi-IN');saveProgress();renderSchool();
+};
+schToggleDone=function(){
+ if(!schChapter)return;var s=schX(),k=schKey(schChapter);
+ if(s.done[k]){delete s.done[k];saveProgress();renderSchool();return;}
+ var c=schContent(schChapter),baki=[];
+ if(c.notes&&!s.read[k])baki.push(schT('Notes पढ़कर "Notes पढ़ लिए" दबाओ','read the notes and tap "Notes read"'));
+ if(c.practice>0&&!s.practiced[k])baki.push(schT('Practice या Chapter Test पूरा करो','complete Practice or Chapter Test'));
+ if(!c.any&&!s.read[k])baki.push(schT('Official किताब से पढ़कर "पढ़ लिया" दबाओ','read from the official book and tap "Read"'));
+ if(baki.length){alert(schT('Chapter पूरा mark करने से पहले: ','Before marking complete: ')+baki.join(' + '));return;}
+ s.done[k]=new Date().toLocaleDateString('hi-IN');saveProgress();renderSchool();
+};
+window.schReportToggle=function(){var b=document.getElementById('schReportBox');if(b)b.style.display=b.style.display==='none'?'block':'none';};
+window.schReportSend=function(){
+ var inp=document.getElementById('schReportIn'),msg=inp?inp.value.trim():'';
+ if(!msg){alert(schT('पहले लिखो कि क्या गलती है।','Please write what is wrong.'));return;}
+ var s=schX();s.reports.unshift({cls:schClass,board:schBoard,medium:schMedium,subject:schSubject,chapter:schChapter,msg:msg,date:new Date().toLocaleString('hi-IN'),by:(window.szUser&&window.szUser.email)||'guest'});
+ s.reports=s.reports.slice(0,100);saveProgress();
+ alert(schT('धन्यवाद! तुम्हारी report save हो गई, admin देखेगा।','Thank you! Your report is saved for the admin.'));renderSchool();
+};
+schChapterHtml=function(ch){
+ if(!ch||schChapters().indexOf(ch)<0)return schChapterListHtml();
+ var idx=schChapters().indexOf(ch),st=schStatus(ch),c=st.content,t=c.topic,s=schX(),k=schKey(ch),done=!!s.done[k];
+ var bm=progress.bookmarks.indexOf(schSubject+':'+ch)>=0;
+ var h='<div class="acard"><h3>📖 '+(idx+1)+'. Class '+schClass+' '+esc(schSubject)+' — '+esc(ch)+'</h3>'
+ +'<p><span class="sch-badge">'+st.label+'</span> <span class="sch-badge">'+schBoard+' • '+schMedium+' Medium</span></p>'
+ +'<p style="font-size:14px">'+schT('जानकारी','Content')+': Board '+schBoard+' • Class '+schClass+' • '+esc(schSubject)+' • '+esc(ch)+'<br>'
+ +schT('प्रकार','Type')+': '+(c.admin?schT('Admin द्वारा जोड़ा गया','Added by admin'):schT('Practice — MNP के अपने शब्दों में, Official नहीं','Practice — MNP own words, not official'))
+ +' • '+schT('जाँच','Verification')+': '+schT('Official किताब से मिलाकर पढ़ो','Cross-check with the official book')+'</p>'
+ +'<h4>📌 '+schT('Chapter परिचय — इसमें क्या पढ़ोगे','Introduction — what you will learn')+'</h4>';
+ if(t)h+='<p style="font-size:17px">'+esc(schNote(t,0))+'</p>';
+ else if(c.admin&&c.admin.notes)h+='<p style="font-size:17px">'+esc(c.admin.notes)+'</p>';
+ else h+='<div class="notebox">📭 '+schT('इस Chapter के Notes/Practice अभी तैयार नहीं हैं — जल्द जोड़े जाएँगे। तब तक नीचे official किताब से पढ़ो। झूठे notes नहीं दिखाए गए हैं।','Notes/Practice for this chapter are not ready yet. Read from the official book below meanwhile.')+'</div>';
+ if(t){
+  h+='<div class="chips"><button class="szLangBtn chip" data-lang="hi" onclick="setNoteLang(\'hi\')">हिंदी</button><button class="szLangBtn chip" data-lang="en" onclick="setNoteLang(\'en\')">English</button></div>'
+  +'<h4>📝 '+schT('आसान Notes','Easy Notes')+'</h4><p style="font-size:17px">'+esc(schNote(t,1))+'</p>'
+  +'<h4>🧮 '+schT('सूत्र / मुख्य नियम','Formula / Main Rule')+'</h4><div class="notebox" style="font-size:18px"><b>'+esc(schNote(t,2))+'</b></div>'
+  +'<h4>✍️ '+schT('हल किया उदाहरण और Trick','Solved Example & Trick')+'</h4><p style="font-size:17px">'+esc(schNote(t,3))+'</p>'
+  +'<p>'+schT('आम गलती से बचो: सवाल को धीरे पढ़ो, दिया क्या है और निकालना क्या है — पहले ये लिखो, फिर formula लगाओ।','Avoid common mistakes: read slowly, write what is given and what to find, then apply the formula.')+'</p>'
+  +'<h4>⭐ '+schT('महत्वपूर्ण प्रश्न','Important Question')+'</h4><p style="font-size:17px">'+esc(schNote(t,4))+'</p>'
+  +'<h4>🔁 '+schT('Revision — एक नज़र में','Revision — at a glance')+'</h4><div class="notebox"><b>'+esc(schNote(t,2))+'</b><br>'+esc(schNote(t,0))+'</div>';
+ }
+ h+='<p><button class="abtn light" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📚 '+schT('Official NCERT किताब यहीं खोलो','Open Official NCERT Book Here')+'</button> '
+ +'<button class="abtn yellow" onclick="toggleBookmark(\''+schSubject+':'+ch.replace(/'/g,'')+'\');renderSchool()">'+(bm?'🔖 '+schT('Bookmark हटाओ','Remove Bookmark'):'🔖 Bookmark')+'</button></p>'
+ +'<p>'+(s.read[k]?'✅ '+schT('Notes पढ़ लिए — save है','Notes read — saved'):'<button class="abtn green" onclick="schMarkRead()">✅ '+(c.any?schT('Notes पढ़ लिए','Notes Read'):schT('किताब से पढ़ लिया','Read from Book'))+'</button>')
+ +' '+(s.practiced[k]?'✅ '+schT('Practice/Test पूरा — save है','Practice/Test done — saved'):'')
+ +' <button class="abtn '+(done?'light':'green')+'" onclick="schToggleDone()">'+(done?'↩ '+schT('बाकी mark करो','Mark Pending'):'✅ '+schT('Chapter पूरा mark करो','Mark Chapter Complete'))+'</button></p>'
+ +'<p style="font-size:14px">'+schT('पूरा mark करने का नियम: Notes पढ़ो + Practice/Test पूरा करो। सिर्फ़ Chapter खोलने से पूरा नहीं होता।','Complete rule: read notes + finish practice/test. Just opening the chapter does not complete it.')+'</p>'
+ +'<p><button class="abtn green" onclick="schStartChapterQuiz(false)"'+(c.practice>0?'':' disabled style="opacity:.5"')+'>✏️ Practice MCQs'+(c.practice>0?' ('+c.practice+')':'')+'</button> '
+ +'<button class="abtn" onclick="schStartChapterQuiz(true)"'+(c.practice>0?'':' disabled style="opacity:.5"')+'>🏆 Chapter Test (Timer)</button> '
+ +'<button class="abtn light" onclick="schGo(\'flashcards\')">🃏 Flashcards</button> '
+ +'<button class="abtn light" onclick="schGo(\'video\')">▶️ Video</button> '
+ +'<button class="abtn light" onclick="schGo(\'doubt\')">❓ Doubt</button></p>'
+ +(c.practice>0?'':'<p>'+schT('इस Chapter के Practice सवाल अभी नहीं हैं, इसलिए Practice/Test button बंद है।','No practice questions for this chapter yet, so Practice/Test is disabled.')+'</p>')
+ +'<p><button class="abtn light" onclick="schReportToggle()">⚠️ '+schT('गलती बताओ (Report)','Report a Mistake')+'</button></p>'
+ +'<div id="schReportBox" style="display:none"><textarea class="atext" id="schReportIn" rows="3" placeholder="'+schT('क्या गलती है, यहाँ लिखो...','Write what is wrong...')+'"></textarea>'
+ +'<button class="abtn green" onclick="schReportSend()">'+schT('Report भेजो','Send Report')+'</button></div>'
+ +'<p>'+(idx>0?'<button class="abtn light" onclick="schOpenChapter('+(idx-1)+')">⬅ '+schT('पिछला Chapter','Previous')+': '+esc(schChapters()[idx-1])+'</button> ':'')
+ +(idx<schChapters().length-1?'<button class="abtn" onclick="schOpenChapter('+(idx+1)+')">'+schT('अगला Chapter','Next')+': '+esc(schChapters()[idx+1])+' ➡</button>':'')+'</p></div>';
+ return h;
+};
+var SCH_FEAT_DESC={
+ library:['Digital Books — official किताबें और FREE PDF यहीं खोलो।','Open Books'],
+ notes:['Chapter-wise आसान Notes पढ़ो।','Read Notes'],
+ practice:['Chapter के MCQ हल करो, जवाब तुरंत जाँचो।','Start Practice'],
+ testseries:['Timer के साथ test दो, result और solution देखो।','Start Test'],
+ video:['Video lesson देखकर समझो।','Watch Video'],
+ papers:['Practice paper और official sample paper।','Open Papers'],
+ doubt:['अपना सवाल लिखो, आसान जवाब पाओ।','Ask Doubt'],
+ revision:['Formula और मुख्य बिंदु एक साथ दोहराओ।','Start Revision'],
+ flashcards:['Card पलटकर याद करो और दोहराओ।','Open Flashcards'],
+ dashboard:['तुम्हारी असली progress, score और history।','View Progress'],
+ planner:['रोज़ का target और काम की list बनाओ।','Open Planner'],
+ bookmarks:['Save किए Chapter और सवाल यहाँ मिलेंगे।','View Bookmarks']};
+var _renderSchoolOrig=renderSchool;
+renderSchool=function(){
+ var box=document.getElementById('schoolApp');if(!box)return;
+ try{
+  var h=schHead();
+  if(schView==='home'){
+   h+='<h3>📌 School Learning — '+schT('क्या करना है, चुनो','Choose what to do')+'</h3><div class="sch-grid">'
+   +SCH_FEATURES.map(function(f){var d=SCH_FEAT_DESC[f[0]]||['','Open'];return '<div class="acard"><b style="font-size:19px">'+f[1]+' '+f[2]+'</b><p>'+d[0]+'</p><button class="abtn" onclick="schGo(\''+f[0]+'\')">'+d[1]+' →</button></div>';}).join('')
+   +'<div class="acard"><b style="font-size:19px">🛠️ Admin Panel</b><p>'+schT('सिर्फ़ admin login के लिए।','Only for admin login.')+'</p><button class="abtn" onclick="schGo(\'admin\')">Open →</button></div></div>'
+   +schChapterListHtml();
+  }else{
+   h+='<button class="abtn light" onclick="schGo(\'home\')">⬅ School Home</button>';
+   if(schView==='library')h+=schLibraryHtml();
+   else if(schView==='notes')h+=schChapter?schChapterHtml(schChapter):schChapterListHtml();
+   else if(schView==='practice')h+=schPracticeHtml();
+   else if(schView==='testseries')h+=schTestSeriesHtml();
+   else if(schView==='video')h+=schVideoHtml();
+   else if(schView==='papers')h+=schPapersHtml();
+   else if(schView==='doubt')h+=schDoubtHtml();
+   else if(schView==='revision')h+=schRevisionHtml();
+   else if(schView==='flashcards')h+=schFlashHtml();
+   else if(schView==='dashboard')h+=schDashboardHtml();
+   else if(schView==='planner')h+=schPlannerHtml();
+   else if(schView==='bookmarks')h+=schBookmarksHtml();
+   else if(schView==='chapter')h+=schChapterHtml(schChapter);
+   else if(schView==='quiz')h+='<div id="schQuizBox"></div>';
+   else if(schView==='admin')h+=schAdminHtml();
+   else h+=schChapterListHtml();
+  }
+  box.innerHTML=h;
+  if(schView==='quiz')schRenderQuiz();
+  if(window.szLangButtons)szLangButtons();
+ }catch(e){
+  box.innerHTML='<div class="notebox">'+schT('Content load नहीं हो पाया। कृपया दोबारा प्रयास करो।','Content could not load. Please try again.')+' <button class="abtn" onclick="renderSchool()">🔁 '+schT('दोबारा प्रयास करो','Retry')+'</button></div>';
+ }
+};
+/* Practice/Test पूरा होने पर chapter progress save */
+var _schStartChapterQuizOrig=schStartChapterQuiz;
+schStartChapterQuiz=function(timed){
+ var key=schChapter?schKey(schChapter):null;
+ _schStartChapterQuizOrig(timed);
+ if(schView==='quiz'&&schQuiz&&key)schQuiz.chapterKey=key;
+};
+var _schSubmitQuizOrig=schSubmitQuiz;
+schSubmitQuiz=function(){
+ var key=(schQuiz&&schQuiz.chapterKey)||null,wasDone=!!(schQuiz&&schQuiz.done);
+ _schSubmitQuizOrig();
+ if(key&&!wasDone&&schQuiz&&schQuiz.done){var s=schX();s.practiced[key]=new Date().toLocaleDateString('hi-IN');saveProgress();}
+};
+/* Dashboard me asal school progress */
+var _schDashboardOrig=schDashboardHtml;
+schDashboardHtml=function(){
+ var cnt=schCounts();
+ return '<div class="acard"><b>📚 Class '+schClass+' '+esc(schSubject)+' '+schT('Progress','Progress')+'</b>'
+ +'<p>'+schT('कुल','Total')+' '+cnt.total+' • ✅ '+cnt.completed+' '+schT('पूरे','Completed')+' • ▶️ '+cnt.progress+' In Progress • ⚪ '+cnt.notstarted+' Not Started • 🕘 '+cnt.coming+' Coming Soon</p>'
+ +'<div class="progressbar"><i style="width:'+cnt.pct+'%"></i></div><p>Overall: <b>'+cnt.pct+'%</b></p></div>'
+ +_schDashboardOrig();
+};
+/* Admin: validation + reports + publish/unpublish */
+var _schAdminOrig=schAdminHtml;
+schAdminHtml=function(){
+ if(!schIsAdmin())return _schAdminOrig();
+ var d=schAdminData(),s=schX();
+ var extra='<div class="acard"><b>⚠️ Student Reports ('+s.reports.length+')</b>'
+ +(s.reports.length?s.reports.map(function(r,i){return '<p><b>Class '+r.cls+' '+esc(r.subject)+' — '+esc(r.chapter||'')+'</b> ('+esc(r.date)+', '+esc(r.by)+')<br>'+esc(r.msg)+' <button class="abtn light" onclick="schAdminReportDone('+i+')">हटाओ</button></p>';}).join(''):'<p>अभी कोई report नहीं है।</p>')+'</div>'
+ +'<div class="acard"><b>📖 Admin Chapter — Publish स्थिति</b>'
+ +((d.chapters||[]).length?d.chapters.map(function(c,i){return '<p>Class '+c.cls+' '+esc(c.subject)+' — '+esc(c.title)+' '+(c.board?'('+esc(c.board)+(c.medium?', '+esc(c.medium):'')+') ':'')+'<b>'+(c.published===false?'Unpublished':'Published')+'</b> <button class="abtn light" onclick="schAdminTogglePub('+i+')">'+(c.published===false?'Publish करो':'Unpublish करो')+'</button></p>';}).join(''):'<p>Admin से जोड़ा कोई chapter नहीं है।</p>')+'</div>';
+ return _schAdminOrig()+extra;
+};
+window.schAdminReportDone=function(i){if(!schIsAdmin())return;schX().reports.splice(i,1);saveProgress();renderSchool();};
+window.schAdminTogglePub=function(i){if(!schIsAdmin())return;var d=schAdminData();if(!d.chapters[i])return;d.chapters[i].published=d.chapters[i].published===false?true:false;schSaveAdmin(d);renderSchool();};
+function schAllSubjects(){var out=[];Object.keys(SCH_CHAPTERS).forEach(function(k){if(out.indexOf(k)<0)out.push(k);});return out;}
+schAdminAddChapter=function(){
+ if(!schIsAdmin()){alert('सिर्फ़ admin ही chapter जोड़ सकता है।');return;}
+ var cls=+$('admChCls').value,sub=$('admChSub').value.trim(),title=$('admChTitle').value.trim(),notes=$('admChNotes').value.trim();
+ if(cls<6||cls>12){alert('Class 6 से 12 के बीच लिखो।');return;}
+ if(schAllSubjects().indexOf(sub)<0){alert('Subject सही नाम से लिखो, जैसे Maths, Science, Hindi।');return;}
+ if(!title){alert('Chapter का नाम लिखो।');return;}
+ var d=schAdminData();
+ var dup=(SCH_CHAPTERS[sub]&&SCH_CHAPTERS[sub][cls]||[]).indexOf(title)>=0||d.chapters.some(function(c){return +c.cls===cls&&c.subject===sub&&c.title.toLowerCase()===title.toLowerCase();});
+ if(dup){alert('ये chapter पहले से है, दोबारा मत जोड़ो।');return;}
+ d.chapters.push({cls:cls,subject:sub,title:title,notes:notes,board:schBoard,medium:schMedium,published:true,verified:'Needs Review',added:new Date().toLocaleDateString('hi-IN')});
+ schSaveAdmin(d);alert('Chapter jud gaya ✅ ('+schBoard+', '+schMedium+' Medium)');renderSchool();
+};
+schAdminAddMcq=function(){
+ if(!schIsAdmin()){alert('सिर्फ़ admin ही MCQ जोड़ सकता है।');return;}
+ var sub=$('admQSub').value.trim(),ch=$('admQCh').value.trim(),q=$('admQQ').value.trim();
+ var opts=[$('admQO1').value.trim(),$('admQO2').value.trim(),$('admQO3').value.trim(),$('admQO4').value.trim()];
+ if(schAllSubjects().indexOf(sub)<0){alert('Subject सही नाम से लिखो।');return;}
+ var known=false;Object.keys(SCH_CHAPTERS[sub]||{}).forEach(function(cls){if(SCH_CHAPTERS[sub][cls].indexOf(ch)>=0)known=true;});
+ if(schAdminData().chapters.some(function(c){return c.subject===sub&&c.title===ch;}))known=true;
+ if(!known){alert('Chapter का नाम बिल्कुल वैसा लिखो जैसा list में है, वरना सवाल दिखेगा नहीं।');return;}
+ if(!q){alert('सवाल लिखो।');return;}
+ if(opts.some(function(o){return !o;})){alert('चारों option लिखो।');return;}
+ if(new Set(opts).size<4){alert('चारों option अलग-अलग रखो।');return;}
+ if(!$('admQExpl').value.trim()){alert('Explanation ज़रूर लिखो।');return;}
+ var d=schAdminData();
+ if(d.mcqs.some(function(m){return m.q.toLowerCase()===q.toLowerCase();})){alert('ये सवाल पहले से है।');return;}
+ d.mcqs.push({subject:sub,chapter:ch,q:q,opts:opts,ans:+$('admQAns').value,expl:$('admQExpl').value.trim()});
+ schSaveAdmin(d);alert('MCQ jud gaya ✅');renderSchool();
+};
+var _schAdminAddLinkOrig=schAdminAddLink;
+schAdminAddLink=function(){
+ if(!schIsAdmin()){alert('सिर्फ़ admin ही link जोड़ सकता है।');return;}
+ _schAdminAddLinkOrig();
+};
+schAdminImport=function(inp){
+ if(!schIsAdmin()){alert('सिर्फ़ admin ही import कर सकता है।');return;}
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){try{
+   var d=JSON.parse(r.result);
+   if(!d||typeof d!=='object'||Array.isArray(d))throw 0;
+   ['chapters','mcqs','videos','papers','books'].forEach(function(k){if(d[k]!=null&&!Array.isArray(d[k]))throw 0;d[k]=d[k]||[];});
+   d.chapters=d.chapters.filter(function(c){return c&&c.cls>=6&&c.cls<=12&&c.subject&&c.title;});
+   d.mcqs=d.mcqs.filter(function(m){return m&&m.q&&Array.isArray(m.opts)&&m.opts.length===4&&m.ans>=0&&m.ans<=3;});
+   schSaveAdmin(d);alert('Import हो गया ✅');renderSchool();
+  }catch(e){alert('File सही नहीं है। सही file चुनो और दोबारा try करो।');}};
+ r.readAsText(f);
+};
+schRestoreSel();
+try{localStorage.setItem('sz_noteLang',schMedium==='English'?'en':'hi');}catch(e){}
+renderSchool();
+})();
+</script>
 </body></html>
