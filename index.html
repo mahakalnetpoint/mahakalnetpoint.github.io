@@ -192,7 +192,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 
 <section class="apppanel" id="panel-school"><div id="schoolApp"></div></section>
 
-<section class="apppanel" id="panel-exam"><h2>🏆 Competitive Exams</h2><div class="grid2" id="examGrid"></div><div id="examView"></div></section>
+<section class="apppanel" id="panel-exam"><div id="examApp"></div></section>
 
 <section class="apppanel" id="panel-library"><h2>📚 Free Digital Library</h2><input class="ainput" id="libSearch" placeholder="🔍 Book, notes ya formula khojo..." oninput="renderLibrary()"><div class="chips" id="libChips"></div><div id="libList"></div><div id="libView"></div></section>
 
@@ -2293,25 +2293,528 @@ function schAdminImport(inp){
  r.readAsText(f);
 }
 
-/* ---------- Competitive Exams ---------- */
-const EXAMS=[
- {n:'Haryana CET Group C',subs:['gk','reasoning','math','science'],syl:'Haryana GK, Bharat GK, Maths, Reasoning, Science, Hindi, English, Computer'},
- {n:'Haryana CET Group D',subs:['gk','reasoning','math'],syl:'Haryana GK, Samanya Gyan, Maths, Reasoning, Hindi'},
- {n:'Haryana Police Constable',subs:['gk','reasoning','science'],syl:'GK, Haryana GK, Reasoning, Science, Maths, Computer'},
- {n:'SSC (GD / CHSL / CGL)',subs:['gk','reasoning','math','science'],syl:'GK, Reasoning, Maths, English'},
- {n:'Railway (RRB NTPC / Group D)',subs:['gk','math','science','reasoning'],syl:'GK, Science, Maths, Reasoning'},
- {n:'Banking (IBPS / SBI)',subs:['math','reasoning'],syl:'Maths, Reasoning, English, Banking GK'}
+/* ---------- Competitive Exams Zone (advanced) ---------- */
+const CE_ADMIN_EMAIL='pklhu007@gmail.com';
+let ce={exam:0,view:'home',sub:'haryanagk',chap:0,lang:'hi',hgk:0,wrongFilter:'Sab',caCat:'Exam Updates'};
+let ceTest=null,ceTestInt=null,cePractice=null;
+function ceAdminData(){return store.get('ceAdmin',{mcqs:[],notes:[],current:[],videos:[],papers:[],neg:0.25,syllabus:{}});}
+function ceSaveAdmin(d){store.set('ceAdmin',d);}
+function ceIsAdmin(){const u=window.szUser;return !!(u&&u.email&&String(u.email).toLowerCase()===CE_ADMIN_EMAIL);}
+function ceState(){if(!progress.ce)progress.ce={stats:{},done:{},bookmarks:[],studySec:0};const s=progress.ce;s.stats=s.stats||{};s.done=s.done||{};s.bookmarks=s.bookmarks||[];return s;}
+const CE_EXAMS=[
+ {n:'Haryana CET Group C',icon:'🏆',subs:['haryanagk','indiagk','history','geography','polity','science','maths','reasoning','hindi','english','computer','current'],note:'Group C posts ke liye CET. Pattern aur syllabus latest official notification se confirm karo.',link:'https://hssc.gov.in'},
+ {n:'Haryana CET Group D',icon:'🎯',subs:['haryanagk','indiagk','maths','reasoning','hindi','science','current'],note:'Group D posts ke liye CET. Haryana GK aur basic Maths par zyada dhyaan do.',link:'https://hssc.gov.in'},
+ {n:'Haryana CET Mains',icon:'📘',subs:['haryanagk','history','geography','polity','science','maths','reasoning','hindi','english','computer','current'],note:'Mains me subject ki gehri taiyaari chahiye. Post ke hisaab se syllabus badal sakta hai.',link:'https://hssc.gov.in'},
+ {n:'Haryana Police',icon:'👮',subs:['haryanagk','indiagk','history','geography','polity','science','maths','reasoning','hindi','english','computer','current'],note:'Constable bharti: likhit pariksha ke saath sharirik mapdand bhi hota hai. Official notification zaroor padho.',link:'https://haryanapolice.gov.in'}
 ];
-function renderExams(){
- $('examGrid').innerHTML=EXAMS.map((e,i)=>'<div class="acard"><b>'+e.n+'</b><p>'+e.syl+'</p><button class="abtn" onclick="openExam('+i+')">Taiyaari Shuru Karo</button></div>').join('');
+/* chapter: [title, hindi notes, english notes, important fact, trick/formula] */
+const CE_SUBJECTS=[
+{id:'haryanagk',n:'Haryana GK',icon:'🌾',ch:[
+ ['Haryana Parichay','Haryana 1 November 1966 ko Punjab se alag hokar bana. Rajdhani Chandigarh hai, jo Punjab ke saath saajhi hai. Kul 22 jile aur 6 mandal hain.','Haryana was formed on 1 November 1966. Chandigarh is its capital, shared with Punjab. It has 22 districts and 6 divisions.','Haryana Diwas: 1 November. Rajya pashu: Kala Hiran, Rajya pakshi: Kala Teetar.','Trick: 1966 + 1 Nov = Haryana Diwas, exam me har saal poochha jata hai.'],
+ ['Haryana Itihaas','Kurukshetra Mahabharat ka yuddh sthal hai. Panipat me teen bade yuddh hue — 1526, 1556 aur 1761. 1857 ki kranti me Rao Tularam ne Rewari se netritva kiya.','Kurukshetra is linked with the Mahabharata. Three battles were fought at Panipat in 1526, 1556 and 1761. Rao Tularam led from Rewari in 1857.','Panipat ki pehli ladai: Babar aur Ibrahim Lodi ke beech.','Trick: Panipat saal yaad rakho — 26, 56, 61 (1526, 1556, 1761).'],
+ ['Haryana Bhugol','Yamuna purab seema par behti hai, Ghaggar uttar me. Morni pahadiyaan sabse unchi hain, Karoh choti sabse unchi choti hai. Dakshin me Aravalli ki pahadiyaan hain.','The Yamuna flows along the eastern border and the Ghaggar in the north. Karoh peak in Morni hills is the highest point.','Sabse bada jila kshetrafal me: Sirsa. Sabse chhota: Panchkula (kshetrafal ke hisaab se aksar poochha jata hai).','Map par nadiyaan dekho: Yamuna purab, Ghaggar uttar, Sahibi dakshin-pashchim.'],
+ ['Sanskrati aur Mele','Surajkund mela Faridabad me lagta hai, duniya bhar ke hastshilp ke liye mashhoor hai. Gita Jayanti Kurukshetra me manayi jati hai. Saang, Raagni aur Teej Haryana ki pehchan hain.','Surajkund Mela in Faridabad is famous for handicrafts. Gita Jayanti is celebrated at Kurukshetra. Saang and Raagni are folk forms.','Surajkund Mela har saal February me lagta hai.','Mela-jila jodi yaad rakho: Surajkund-Faridabad, Gita Jayanti-Kurukshetra.'],
+ ['Khel aur Khiladi','Kushti Haryana ka rajkiya khel hai. Neeraj Chopra (javelin, Panipat), Sakshi Malik (kushti), Bajrang Punia aur Vinesh Phogat Haryana ke mashhoor khiladi hain.','Wrestling is the state sport. Neeraj Chopra, Sakshi Malik, Bajrang Punia and Vinesh Phogat are famous sportspersons from Haryana.','Neeraj Chopra ne Tokyo Olympics me javelin me sona jeeta.','Khiladi-khel jodi ki list banao, yahi exam me aati hai.'],
+ ['Yojana aur Shasan','Haryana me Panchayati Raj vyavastha hai — Gram Panchayat, Panchayat Samiti, Zila Parishad. Parivar Pehchan Patra (Family ID) rajya ki badi pehchan vyavastha hai.','Haryana has a three-tier Panchayati Raj system. Family ID (Parivar Pehchan Patra) is a key state system.','Punjab evam Haryana Uchch Nyayalaya Chandigarh me hai.','Teen star yaad rakho: Gaon, Block, Jila.']]},
+{id:'indiagk',n:'Indian GK',icon:'🇮🇳',ch:[
+ ['Bharat Parichay','Bharat kshetrafal me duniya ka 7va bada desh hai. Rajdhani New Delhi, rashtriya pashu Baagh, rashtriya pakshi Mor hai.','India is the seventh largest country by area. New Delhi is the capital, tiger is the national animal and peacock the national bird.','Rashtriya gaan: Jana Gana Mana. Rashtriya geet: Vande Mataram.','7va bada desh, 28 rajya — ye ank exam ke pakke hain.'],
+ ['Samvidhan ki Baatein','Samvidhan 26 November 1949 ko apnaya gaya, 26 January 1950 ko lagu hua. Dr. B. R. Ambedkar masooda samiti ke adhyaksh the.','The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950. Dr. B. R. Ambedkar chaired the drafting committee.','Samvidhan Diwas: 26 November. Gantantra Diwas: 26 January.','1949 apnaya, 1950 lagu — do saal alag-alag yaad rakho.'],
+ ['Nadiyaan aur Pahad','Ganga Bharat ki sabse lambi nadi hai. Himalaya uttar me hai, Everest duniya ki sabse unchi choti hai.','The Ganga is the longest river of India. The Himalayas lie in the north and Everest is the highest peak in the world.','Sabse lambi nadi: Ganga. Sabse badi jheel (khaare paani): Chilika.','Nadi-kinare ke shahar jodi me yaad karo.'],
+ ['Vigyan aur Antariksh','ISRO Bharat ki antariksh sanstha hai. Chandrayaan-3 ne 2023 me chaand ke dakshin dhruv ke paas safal landing ki.','ISRO is the space agency of India. Chandrayaan-3 landed near the south pole of the Moon in 2023.','ISRO ka mukhyalaya Bengaluru me hai.','2023 Chandrayaan-3, ye taaza sawal pakka banta hai.']]},
+{id:'history',n:'Indian History',icon:'🏛️',ch:[
+ ['Prachin Bharat','Sindhu Ghati sabhyata ki khoj me Harappa aur Mohenjo-daro mukhya sthal hain. Ashok Maurya vansh ke prasiddh samrat the.','Harappa and Mohenjo-daro are main sites of the Indus Valley Civilisation. Ashoka was a famous Mauryan emperor.','Ashok ke shilalekh Brahmi lipi me hain.','Harappa-Ravi nadi, Mohenjo-daro-Sindhu nadi.'],
+ ['Madhyakaal','Mughal samrajya ki sthapna Babar ne 1526 me Panipat ke yuddh ke baad ki. Akbar ne Din-e-Ilahi chalaya.','Babur founded the Mughal Empire after Panipat in 1526. Akbar started Din-i-Ilahi.','Taj Mahal Shah Jahan ne banwaya.','Samrat-kaam jodi: Babar-sthapna, Akbar-Din-e-Ilahi, Shah Jahan-Taj Mahal.'],
+ ['Swatantrata Sangram','1857 ki kranti pehli badi bagawat thi. Gandhiji ne 1930 me Dandi March kiya. Bharat 15 August 1947 ko azaad hua.','The revolt of 1857 was the first major uprising. Gandhi led the Dandi March in 1930. India became free on 15 August 1947.','Jallianwala Bagh hatyakand: 13 April 1919.','Saal ki line banao: 1857, 1919, 1930, 1942, 1947.'],
+ ['Aadhunik Bharat','Samvidhan sabha ke adhyaksh Dr. Rajendra Prasad the. Sardar Patel ko Lauh Purush kaha jata hai.','Dr. Rajendra Prasad presided over the Constituent Assembly. Sardar Patel is called the Iron Man of India.','Pehle Rashtrapati: Dr. Rajendra Prasad. Pehle Pradhan Mantri: Jawaharlal Nehru.','Pehla wala sawal har exam me aata hai, list bana lo.']]},
+{id:'haryanahist',n:'Haryana History',icon:'📜',ch:[
+ ['Prachin Kaal','Kurukshetra me Mahabharat ka yuddh hua, yahin Geeta ka updesh diya gaya. Rakhigarhi (Hisar) Sindhu sabhyata ka bada sthal hai.','The Mahabharata war and the Gita discourse are linked with Kurukshetra. Rakhigarhi in Hisar is a major Indus site.','Rakhigarhi Hisar jile me hai.','Kurukshetra-Geeta, Rakhigarhi-Sindhu sabhyata.'],
+ ['1857 aur Haryana','Rao Tularam ne Rewari se angrezon ke khilaf morcha sambhala. Jhajjar aur Ballabhgarh ke nawabon ne bhi hissa liya.','Rao Tularam led resistance from Rewari in 1857. Nawabs of Jhajjar and Ballabhgarh also took part.','Rao Tularam ko Haryana ka veer kaha jata hai.','Rewari-Rao Tularam jodi pakki yaad rakho.'],
+ ['Rajya Gathan','Haryana 1 November 1966 ko Punjab se alag rajya bana. Pehle mukhyamantri Bhagwat Dayal Sharma the.','Haryana became a separate state on 1 November 1966. Bhagwat Dayal Sharma was the first Chief Minister.','Pehle rajyapal: Dharma Vira.','Pehla CM, pehla Rajyapal — dono naam ek saath yaad karo.']]},
+{id:'geography',n:'Geography',icon:'🗺️',ch:[
+ ['Bharat ka Bhugol','Bharat ke uttar me Himalaya, dakshin me Hind Mahasagar hai. Kark rekha Bharat ke beech se guzarti hai.','The Himalayas are in the north and the Indian Ocean in the south. The Tropic of Cancer passes through India.','Sabse dakshini bindu: Indira Point.','Kark rekha wale rajya gin kar yaad karo.'],
+ ['Nadiyaan','Ganga, Yamuna, Brahmaputra uttar ki badi nadiyaan hain. Godavari dakshin ki sabse lambi nadi hai, use Dakshin Ganga kehte hain.','Ganga, Yamuna and Brahmaputra are major northern rivers. Godavari is the longest peninsular river.','Godavari ko Dakshin Ganga kaha jata hai.','Uttar ki nadi barf se, dakshin ki nadi barsaat se bharti hai.'],
+ ['Mausam aur Jalvayu','Bharat me dakshin-pashchim mansoon June se September tak barsaat lata hai. Sabse zyada barsaat Mawsynram me hoti hai.','The south-west monsoon brings rain from June to September. Mawsynram receives the highest rainfall.','Mansoon ka matlab hai mausami hawaon ka rukh badalna.','June-September mansoon, ye chaar mahine pakke.'],
+ ['Haryana Bhugol','Haryana ke purab me Yamuna, uttar me Ghaggar behti hai. Morni pahadiyaan Panchkula me hain.','The Yamuna is in the east and Ghaggar in the north of Haryana. Morni hills are in Panchkula.','Karoh choti sabse unchi hai.','Map khol kar jile aur nadi saath-saath dekho.']]},
+{id:'polity',n:'Constitution & Polity',icon:'⚖️',ch:[
+ ['Mool Adhikar','Samvidhan ke Bhaag 3 me mool adhikar diye gaye hain. Anuchhed 14 se 32 tak ye adhikar hain.','Fundamental Rights are in Part 3 of the Constitution, Articles 14 to 32.','Anuchhed 21 jeevan ka adhikar deta hai.','14-32 mool adhikar, ye range yaad rakho.'],
+ ['Sansad aur Rashtrapati','Sansad me Lok Sabha, Rajya Sabha aur Rashtrapati hote hain. Lok Sabha ka karyakaal 5 saal ka hota hai.','Parliament consists of Lok Sabha, Rajya Sabha and the President. Lok Sabha term is five years.','Rajya Sabha kabhi bhang nahi hoti.','Lok Sabha 5 saal, Rajya Sabha sthayi.'],
+ ['Panchayati Raj','73ve samvidhan sanshodhan se panchayaton ko samvaidhanik darja mila. Gram Sabha gaon ke sab matdataon ki sabha hai.','The 73rd Amendment gave constitutional status to Panchayats. Gram Sabha includes all voters of the village.','Panchayati Raj Diwas: 24 April.','73va sanshodhan = panchayat, 74va = nagarpalika.'],
+ ['Nyaypalika','Sarvochch Nyayalaya Delhi me hai. Uchch Nyayalaya rajya star par hota hai.','The Supreme Court is in Delhi. High Courts work at state level.','Punjab-Haryana High Court Chandigarh me hai.','Supreme Court ke nyayadhishon ki niyukti Rashtrapati karte hain.']]},
+{id:'science',n:'General Science',icon:'🔬',ch:[
+ ['Bhautik Vigyan','Bal ki ikai Newton, urja ki Joule, shakti ki Watt hai. Ohm ka niyam V=IR hai.','Unit of force is newton, energy is joule and power is watt. Ohms law is V=IR.','Prakash ki chaal lagbhag 3 lakh km per second hai.','Ikaiyon ki jodi list bana kar roz dohrao.'],
+ ['Rasayan Vigyan','Paani ka sutra H2O, namak ka NaCl hai. Amliya ka pH 7 se kam hota hai.','Formula of water is H2O and common salt is NaCl. Acids have pH below 7.','Neembu amliya hai, sabun kshaariya.','pH 7 se kam amliya, zyada kshaariya.'],
+ ['Jeev Vigyan','Koshika jeevan ki sabse chhoti ikai hai. Mitochondria ko urja ghar kehte hain. Hriday ke 4 koshth hote hain.','The cell is the smallest unit of life. Mitochondria is the powerhouse. The heart has four chambers.','Paudhe prakash sanshleshan se khana banate hain.','Koshika ke bhaag aur unke kaam jodi me yaad karo.'],
+ ['Manav Sharir','Manav sharir me 206 haddiyan hoti hain. Khoon ka samuh khojne wale Karl Landsteiner the.','The human body has 206 bones. Karl Landsteiner discovered blood groups.','Vitamin D ki kami se rickets hota hai.','Vitamin-kami-bimari ki table exam ki pasand hai.']]},
+{id:'maths',n:'Mathematics',icon:'🧮',ch:[]},
+{id:'reasoning',n:'Reasoning',icon:'🧠',ch:[]},
+{id:'hindi',n:'Hindi',icon:'📚',ch:[
+ ['Sangya Sarvanaam','Sangya naam batane wala shabd hai. Sarvanaam sangya ki jagah aata hai, jaise vah, main, tum.','A noun names a person or thing. A pronoun replaces a noun.','Ganga vyakti vachak sangya hai.','Naam dikhe to sangya, uski jagah wala shabd sarvanaam.'],
+ ['Sandhi Samaas','Vidya + Aalaya = Vidyalaya deergh sandhi hai. Neelkamal me karmadharaya samaas hai.','Joining of sounds is sandhi. Compound words form samaas.','Sandhi me varn judte hain, samaas me shabd.','Pehle shabd todo, phir niyam lagao.'],
+ ['Muhavare','Aankh ka taara matlab bahut pyara. Naak me dam karna matlab pareshan karna.','Idioms have meanings different from literal words.','Muhavare ka arth hamesha lakshanik hota hai.','Roz 5 muhavare arth ke saath likho.'],
+ ['Varnamala','Hindi me 11 swar hote hain. K se M tak sparsh vyanjan hain.','Hindi has 11 vowels.','Anuswar aur visarg ayogavah hain.','Swar 11, ye ank pakka yaad rakho.']]},
+{id:'english',n:'English',icon:'🔤',ch:[
+ ['Tense','Present me roz ka kaam, past me beeta kaam, future me aane wala kaam bataya jata hai.','Tense shows time: present, past and future.','Yesterday ke saath past tense lagta hai.','Samay batane wala shabd pehchano, tense khud samajh aayega.'],
+ ['Noun Pronoun Verb','Noun naam hai, pronoun noun ki jagah aata hai, verb kaam batata hai.','A noun names, a pronoun replaces a noun and a verb shows action.','He ke saath is, they ke saath are lagta hai.','Subject ek hai ya zyada, verb usi hisaab se chuno.'],
+ ['Article Preposition','An honest man me an lagta hai kyunki awaaz swar jaisi hai. Book is on the table.','Use an before vowel sounds. On is used for surfaces.','The book is on the table.','Awaaz dekho, akshar nahi — an honest man.'],
+ ['Vocabulary','Receive sahi vartani hai. Good ka comparative better hota hai.','Receive is the correct spelling. Comparative of good is better.','Can ke baad hamesha pehli form lagti hai: can speak.','Roz 10 shabd arth ke saath yaad karo.']]},
+{id:'computer',n:'Computer Knowledge',icon:'💻',ch:[
+ ['Computer Parichay','CPU computer ka dimaag hai. Keyboard input, monitor output device hai.','CPU is the brain of the computer. Keyboard is input and monitor is output.','CPU ka poora naam Central Processing Unit hai.','Input-Process-Output, yahi computer ka kaam hai.'],
+ ['Hardware Software','Hardware chhoo sakte hain, software program hota hai. Windows ek operating system hai.','Hardware is physical parts, software is programs. Windows is an operating system.','MS Word me document banta hai, Excel me table aur hisaab.','Word likhne ke liye, Excel hisaab ke liye.'],
+ ['Internet Suraksha','OTP aur password kisi ko mat batao. Anjaan link par click mat karo.','Never share OTP or password. Do not click unknown links.','Bank kabhi phone par OTP nahi maangta.','OTP maange to samjho dhokha hai.'],
+ ['Shortcut Keys','Ctrl+C copy, Ctrl+V paste, Ctrl+S save, Ctrl+P print ke liye hai.','Ctrl+C copy, Ctrl+V paste, Ctrl+S save, Ctrl+P print.','Ctrl+Z galti wapas leta hai.','C copy, V paste, S save, P print — akshar se yaad rakho.']]},
+{id:'current',n:'Current Affairs',icon:'📰',ch:[
+ ['Exam Updates','Taaza form, admit card aur result ki jankari neeche date aur source ke saath di gayi hai.','Latest form, admit card and result updates are given below with date and source.','Har update ke saath source likha hai, jhoothi khabar nahi hai.','Form bharne se pehle official site par date confirm karo.']]}
+];
+const CE_MATHS=[
+ ['Number System','Ankon ka yog 3/9 se kate to sankhya bhi kat ti hai.','Divisibility by 3 and 9 depends on digit sum.','Sabse chhoti 3-ank sankhya 100 hai.','1 se 100 tak ka yog = 5050. Trick: 100x101/2.'],
+ ['Simplification','BODMAS: Bracket, Of, Divide, Multiply, Add, Subtract.','Follow BODMAS order.','10+6/2x3 = 19.','Pehle bracket, phir bhaag-guna, aakhir jod-ghatao.'],
+ ['Percentage','Percentage = Hissa/Kul x 100.','Percentage = Part/Whole x 100.','50% aadha, 25% chauthai hota hai.','200 ka 15% = 20+10 = 30.'],
+ ['Profit and Loss','Laabh% = Laabh/Kray Mulya x 100.','Profit% is calculated on cost price.','Hamesha kharid par percentage nikalo.','400 me kharida 500 me becha = 25% laabh.'],
+ ['Ratio and Proportion','a:b = c:d ho to a x d = b x c.','Cross products are equal in proportion.','2:3 me kul 5 hisse.','500 ko 2:3 me baanto = 200 aur 300.'],
+ ['Average','Average = Kul Yog / Sankhya.','Average = Sum / Count.','Beech wali sankhya ke aas-paas dekho.','10,20,30 ka average 20.'],
+ ['Time and Work','1 din ka kaam = 1/kul din.','One day work = 1/total days.','A 10 din, B 15 din: saath me 6 din.','1/10+1/15 = 1/6.'],
+ ['Time Speed Distance','Chal = Doori/Samay.','Speed = Distance/Time.','km/h se m/s: 5/18 se guna.','60 km 2 ghante me = 30 km/h.'],
+ ['Simple and Compound Interest','Sadharan byaj = Mool x Dar x Samay/100. Chakravirdhi me byaj par bhi byaj lagta hai.','SI = PRT/100. CI earns interest on interest.','2 saal ka antar CI-SI exam me aata hai.','1000 par 10% 2 saal SI = 200.'],
+ ['Algebra','x ko akela karo, ulta kaam karo.','Isolate x using inverse operations.','(a+b)² = a²+2ab+b².','x+5=12 to x=7.'],
+ ['Geometry','Tribhuj ke konon ka yog 180 degree.','Angles of a triangle add to 180 degrees.','Pythagoras: Karn² = Aadhar²+Lamb².','3-4-5 tribhuj yaad rakho.'],
+ ['Mensuration','Aayat kshetrafal = Lambai x Chaudai.','Area of rectangle = length x breadth.','Varg parimaap = 4 x bhuja.','Bhuja 9 wale varg ka parimaap 36.'],
+ ['Trigonometry','sin = Lamb/Karn, cos = Aadhar/Karn, tan = Lamb/Aadhar.','sin, cos, tan are ratios in a right triangle.','sin²θ+cos²θ = 1.','tan 45° = 1, sin 30° = 1/2.'],
+ ['Data Interpretation','Table/graph se sankhya sahi padhna hi DI hai. Pehle kul, phir hissa dekho.','Read tables and graphs carefully.','Percentage wale sawal DI me sabse zyada aate hain.','Pehle unit dekho — hazaar hai ya lakh.']];
+const CE_REASON=[
+ ['Analogy','Pehle jode ka sambandh pehchano, wahi dusre par lagao.','Find the relation in first pair, apply to second.','Kitab : Panna :: Ped : Patta.','Sambandh shabdon me bolo, jawab saaf hoga.'],
+ ['Classification','Jo baakiyon se alag hai wahi jawab hai.','Find the odd one out.','Sankhya, akshar ya shabd — aadhar pehchano.','Pehle samanta dekho, alag khud dikhega.'],
+ ['Number Series','Antar dekho, phir antar ka antar.','Check differences between terms.','1,4,9,16 vargon ki series hai.','3,6,11,18 me antar 3,5,7 — agla 27.'],
+ ['Alphabet Series','A=1 se Z=26 tak jagah yaad rakho. EJOTY trick: 5,10,15,20,25.','Use letter positions A=1 to Z=26.','EJOTY se jagah turant milti hai.','Ulta akshar: A-Z, B-Y jodi banti hai.'],
+ ['Coding-Decoding','Akshar kitna aage-peeche gaya, wahi niyam lagao.','Find the shift pattern and apply it.','CAT = 3+1+20 = 24.','Har akshar ka antar alag se likho.'],
+ ['Blood Relations','Parivaar ka naksha banao. Papa ke bhai chacha, maa ke bhai mama.','Draw a family tree.','Iklota beta matlab bolne wala khud.','Naksha banate hi sawal aasan ho jata hai.'],
+ ['Direction Test','Uttar upar, dakshin neeche, purab dayein, pashchim bayein.','North up, south down, east right, west left.','Dayein mudna ghadi ki disha hai.','Har mod par nayi disha likho.'],
+ ['Ranking','Kul = upar se rank + neeche se rank - 1.','Total = rank from top + rank from bottom - 1.','Upar 5va, neeche 10va: kul 14.','Ek ghataana mat bhoolo.'],
+ ['Calendar','Aam saal 1 odd day, leap saal 2 odd day.','Ordinary year has 1 odd day, leap year 2.','400 saal me odd day 0.','Leap saal 4 se kat ta hai.'],
+ ['Clock','Minute ki sui 360 degree ghante me, ghante ki sui 30 degree.','Minute hand moves 360 degrees per hour.','Dono suiyon ke beech ka kon formula se nikalo.','3 baje kon 90 degree hota hai.'],
+ ['Syllogism','Kathan ko sach maano, Venn diagram banao.','Assume statements true, draw Venn diagram.','Sab A, B hain matlab A ka ghara B ke andar.','Apni jankari mat lagao, sirf kathan dekho.'],
+ ['Non-Verbal Reasoning','Aakriti me ghumav, ulta hona aur hisso ki ginti dekho.','Watch rotation, flipping and number of parts.','Har kadam me kya badla, wahi niyam hai.','Ek-ek badlav alag gin kar dekho.']];
+const CE_HGK=[
+ ['Haryana History','Kurukshetra Mahabharat se juda hai. Panipat me 1526, 1556, 1761 me teen yuddh hue. Rao Tularam 1857 ke veer the.','1 Nov 1966 ko Haryana bana.'],
+ ['Haryana Geography','Yamuna purab me, Ghaggar uttar me. Morni pahadiyaan sabse unchi, Karoh choti sabse unchi choti hai.','22 jile, 6 mandal.'],
+ ['Haryana Culture','Saang, Raagni, Teej, Surajkund mela aur Gita Jayanti Haryana ki sanskrati hai.','Surajkund-Faridabad, Gita Jayanti-Kurukshetra.'],
+ ['Art and Literature','Pandit Lakhmi Chand Saang ke mashhoor kalakar the. Surdas ka sambandh Sihi (Faridabad) se mana jata hai.','Lakhmi Chand ko Saang Samrat kaha jata hai.'],
+ ['Districts','Haryana me 22 jile hain. Sirsa kshetrafal me sabse bada jila hai. Gurugram IT aur udyog ka kendra hai.','Hisar ispat ke liye mashhoor hai.'],
+ ['Rivers and Lakes','Yamuna, Ghaggar, Sahibi, Markanda mukhya nadiyaan hain. Brahma Sarovar Kurukshetra me hai.','Damdama jheel Gurugram ke paas hai.'],
+ ['Fairs and Festivals','Surajkund mela February me, Gita Jayanti December ke aas-paas Kurukshetra me hoti hai.','Teej barsaat ke mausam me manayi jati hai.'],
+ ['Sports and Players','Kushti rajkiya khel hai. Neeraj Chopra, Sakshi Malik, Bajrang Punia, Vinesh Phogat mashhoor khiladi hain.','Neeraj Chopra Panipat se hain.'],
+ ['Important Personalities','Chaudhary Chhotu Ram ko Deenbandhu kaha jata hai. Kalpana Chawla Karnal se thi, pehli Bharatiya mahila antariksh yatri.','Kalpana Chawla-Karnal jodi pakki hai.'],
+ ['Government Schemes','Parivar Pehchan Patra (Family ID) se yojanaon ka labh milta hai. Meri Fasal Mera Byora kisaanon ke liye hai.','Yojana ka naam aur labharthi jodi me yaad karo.'],
+ ['Politics and Administration','Vidhan Sabha Chandigarh me hai. Panchayati Raj ke teen star hain. Punjab-Haryana High Court Chandigarh me hai.','Pehle CM Bhagwat Dayal Sharma the.']];
+function cePool(sub){
+ const sch=k=>(typeof SCH_BANK!=='undefined'&&SCH_BANK[k])?SCH_BANK[k].map(q=>({q:[q[0],q[1][0],q[1][1],q[1][2],q[1][3],q[2],q[3]],sub:sub})):[];
+ const bank=(arr,s)=>arr.map(q=>({q:q,sub:s||sub}));
+ let pool=[];
+ if(sub==='haryanagk'||sub==='haryanahist')pool=bank(QBANK.gk.slice(0,25)).concat(bank((QSTATE.haryana||[])),bank(typeof VGQ_ST!=='undefined'?(VGQ_ST.haryana||[]):[]),bank(typeof VGQ_ST2!=='undefined'?(VGQ_ST2.haryana||[]):[]));
+ else if(sub==='indiagk')pool=bank(QBANK.gk.slice(25)).concat(bank(typeof VGQ_IN!=='undefined'?VGQ_IN:[]));
+ else if(sub==='history')pool=bank(typeof VGQ_HIST!=='undefined'?VGQ_HIST:[]).concat(sch('history'));
+ else if(sub==='geography')pool=bank(typeof VGQ_GEO!=='undefined'?VGQ_GEO:[]).concat(sch('geography'));
+ else if(sub==='polity')pool=sch('political').concat(bank(QBANK.gk.slice(25)));
+ else if(sub==='science')pool=bank(QBANK.science).concat(bank(typeof VGQ_SCI!=='undefined'?VGQ_SCI:[]),sch('science'));
+ else if(sub==='maths')pool=bank(QBANK.math).concat(bank(typeof VGQ_MATH!=='undefined'?VGQ_MATH:[]),ceGenMaths());
+ else if(sub==='reasoning')pool=bank(QBANK.reasoning).concat(ceGenReason());
+ else if(sub==='hindi')pool=sch('hindi');
+ else if(sub==='english')pool=sch('english');
+ else if(sub==='computer')pool=sch('computer').concat(ceComputerQs());
+ else if(sub==='current')pool=bank(typeof VGQ_CUR!=='undefined'?VGQ_CUR:[]);
+ const adm=ceAdminData().mcqs.filter(m=>m.sub===sub).map(m=>({q:[m.q,m.o[0],m.o[1],m.o[2],m.o[3],m.ans,m.expl||''],sub:sub}));
+ const seen={},out=[];pool.concat(adm).forEach(x=>{if(x.q&&x.q[0]&&!seen[x.q[0]]){seen[x.q[0]]=1;out.push(x);}});
+ return out;
 }
-function openExam(i){
- const e=EXAMS[i];
- $('examView').innerHTML='<div class="acard"><h3>'+e.n+'</h3><p><b>Syllabus:</b> '+e.syl+'</p>'
- +'<button class="abtn green" onclick="startTest(\''+e.n+' Practice Test\',pickQs(EXAMS['+i+'].subs,20),20,\'exam'+i+'\')">📝 20 Sawal Practice Test</button>'
- +'<button class="abtn" onclick="startTest(\''+e.n+' Full Mock\',pickQs(EXAMS['+i+'].subs,50),45,\'examfull'+i+'\')">🏆 50 Sawal Full Mock Test</button>'
- +'<button class="abtn light" onclick="showPanel(\'jobs\')">💼 Latest Form Dekho</button></div>';
- $('examView').scrollIntoView({behavior:'smooth'});
+function ceOpt(ans,wrongs,expl,sub,q){const opts=shuf([ans].concat(wrongs.slice(0,3)));return{q:[q,opts[0],opts[1],opts[2],opts[3],opts.indexOf(ans),expl],sub:sub};}
+function ceGenMaths(){
+ const out=[];
+ for(let i=0;i<10;i++){const n=20+i*10,p=[10,20,25,50][i%4];out.push(ceOpt(String(n*p/100),[String(n*p/100+5),String(n*p/100-5),String(n/2)],n+' ka '+p+'% = '+n+'x'+p+'/100 = '+(n*p/100),'maths',n+' ka '+p+'% kitna hota hai?'));}
+ for(let i=0;i<8;i++){const a=3+i,b=4+i;out.push(ceOpt(String(a*b),[String(a*b+a),String(a*b-b),String(a+b)],a+'x'+b+' = '+(a*b),'maths',a+' x '+b+' = ?'));}
+ for(let i=0;i<8;i++){const a=10+i*5,b=20+i*5,c=30+i*5;out.push(ceOpt(String((a+b+c)/3),[String((a+b+c)/3+5),String((a+b+c)/3-5),String(b+10)],'Yog '+(a+b+c)+' ko 3 se bhaag = '+((a+b+c)/3),'maths',a+', '+b+', '+c+' ka average kitna hai?'));}
+ for(let i=0;i<6;i++){const d=60+i*30,t=2+(i%3);out.push(ceOpt(String(d/t)+' km/h',[String(d/t+10)+' km/h',String(d/t-5)+' km/h',String(d)+' km/h'],'Chal = Doori/Samay = '+d+'/'+t+' = '+(d/t)+' km/h','maths',d+' km doori '+t+' ghante me tay ho to chal kitni hai?'));}
+ for(let i=0;i<6;i++){const p=1000*(i+1),r=5+i;out.push(ceOpt('₹'+(p*r*2/100),['₹'+(p*r/100),'₹'+(p*r*2/100+100),'₹'+(p/10)],'Byaj = '+p+'x'+r+'x2/100 = '+(p*r*2/100),'maths','₹'+p+' par '+r+'% dar se 2 saal ka sadharan byaj kitna hai?'));}
+ return out;
+}
+function ceGenReason(){
+ const out=[];
+ for(let i=0;i<8;i++){const a=2+i,d=3+i;const seq=[a,a+d,a+2*d,a+3*d];out.push(ceOpt(String(a+4*d),[String(a+4*d+1),String(a+4*d-1),String(a+5*d)],'Har baar '+d+' badh raha hai, agla '+(a+4*d),'reasoning','Series poori karo: '+seq.join(', ')+', ?'));}
+ for(let i=0;i<6;i++){const a=1+i;const seq=[a*a,(a+1)*(a+1),(a+2)*(a+2)];out.push(ceOpt(String((a+3)*(a+3)),[String((a+3)*(a+3)+2),String((a+3)*(a+3)-2),String((a+4)*(a+4))],'Ye vargon ki series hai, agla '+(a+3)+' ka varg = '+((a+3)*(a+3)),'reasoning','Series poori karo: '+seq.join(', ')+', ?'));}
+ const words=[['CAT',24],['DOG',26],['PEN',35],['BOOK',43],['RAM',32],['SUN',54]];
+ words.forEach(w=>out.push(ceOpt(String(w[1]),[String(w[1]+2),String(w[1]-2),String(w[1]+5)],'Aksharon ki jagah ka yog = '+w[1]+' (A=1, B=2...)','reasoning','Agar A=1, B=2 ho to '+w[0]+' ka code kya hoga?')));
+ for(let i=0;i<5;i++){const t=5+i,b=10+i;out.push(ceOpt(String(t+b-1),[String(t+b),String(t+b-2),String(t+b+1)],'Kul = '+t+'+'+b+'-1 = '+(t+b-1),'reasoning','Ek line me ek ladka upar se '+t+'va aur neeche se '+b+'va hai. Kul ladke kitne hain?'));}
+ return out;
+}
+function ceComputerQs(){
+ const raw=[
+ ['Ctrl+S kis kaam aata hai?',['Save','Print','Copy','Paste'],0,'Ctrl+S se file save hoti hai.'],
+ ['Excel me hisaab ke liye formula kis chinh se shuru hota hai?',['+','=','#','@'],1,'Excel formula = se shuru hota hai.'],
+ ['Internet par website kholne ke liye kya chahiye?',['Browser','Printer','Scanner','Speaker'],0,'Chrome jaise browser se website khulti hai.'],
+ ['1 GB me kitne MB hote hain?',['100','512','1024','2048'],2,'1 GB = 1024 MB hota hai.'],
+ ['Email bhejne ke liye kya zaroori hai?',['Email ID','Printer','Pen Drive','Camera'],0,'Email ID par hi email jata hai.'],
+ ['Computer band karne ka sahi tareeka hai?',['Seedha plug nikalna','Shut Down karna','Monitor band karna','Keyboard hatana'],1,'Shut Down se computer surakshit band hota hai.'],
+ ['PDF file kholne ke liye aam taur par kya use hota hai?',['PDF Reader','Paint','Calculator','Notepad'],0,'PDF Reader se PDF khulti hai.'],
+ ['Wi-Fi ka kaam hai?',['Bina taar internet','Print karna','Photo kheenchna','Charge karna'],0,'Wi-Fi bina taar ke internet deta hai.'],
+ ['Password kaisa hona chahiye?',['Apna naam','123456','Majboot aur alag','Mobile number'],2,'Majboot password me akshar, ank aur chinh hon.'],
+ ['Mouse kis prakar ka device hai?',['Input','Output','Storage','Processing'],0,'Mouse se computer ko nirdesh milta hai, ye input hai.']];
+ return raw.map(q=>({q:q,sub:'computer'}));
+}
+function ceSub(id){return CE_SUBJECTS.find(s=>s.id===id)||CE_SUBJECTS[0];}
+function ceChapters(sub){
+ if(sub==='maths')return CE_MATHS;
+ if(sub==='reasoning')return CE_REASON;
+ return ceSub(sub).ch;
+}
+function renderExams(){ceHome();}
+function ceNav(){
+ const items=[['home','🏠 Exam Home'],['subjects','📚 Subjects'],['hgk','🌾 Haryana GK Master'],['mock','📝 Mock Test'],['current','📰 Current Affairs'],['pyq','📄 PYQ Practice'],['wrong','❌ Wrong Notebook'],['perf','📊 Performance'],['admin','🛠️ Admin Panel']];
+ return '<div class="chips">'+items.map(i=>'<button class="chip'+(ce.view===i[0]?' on':'')+'" onclick="ceGo(\''+i[0]+'\')">'+i[1]+'</button>').join('')
+ +'<button class="chip'+(ce.lang==='hi'?' on':'')+'" onclick="ce.lang=\'hi\';ceRender()">हिंदी</button><button class="chip'+(ce.lang==='en'?' on':'')+'" onclick="ce.lang=\'en\';ceRender()">English</button></div>';
+}
+function ceGo(v){ce.view=v;ceRender();}
+function ceRender(){
+ const v=ce.view;
+ if(v==='home')ceHome();else if(v==='exam')ceExamDash();else if(v==='subjects')ceSubjects();
+ else if(v==='subject')ceSubject();else if(v==='chapter')ceChapter();else if(v==='hgk')ceHgk();
+ else if(v==='mock')ceMockSetup();else if(v==='current')ceCurrent();else if(v==='pyq')cePyq();
+ else if(v==='wrong')ceWrong();else if(v==='perf')cePerf();else if(v==='admin')ceAdmin();
+ const el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});
+}
+function ceHead(title,sub){return '<h2>🏆 Competitive Exams Zone</h2>'+ceNav()+'<h3>'+esc(title)+'</h3>'+(sub?'<p>'+esc(sub)+'</p>':'');}
+function ceHome(){
+ ce.view='home';
+ let h=ceHead('Exam chuno, taiyaari shuru karo','Haryana CET aur Police ki poori taiyaari yahin — notes, practice, mock test, sab Student Zone ke andar.');
+ const a=progress.ceAttempt;
+ if(a)h+='<div class="notebox">⏳ Tumhara adhoora mock test hai: <b>'+esc(a.title)+'</b> ('+Object.keys(a.answers||{}).length+'/'+a.items.length+' jawab).<br><button class="abtn green" onclick="ceResumeTest()">▶ Wahin Se Jaari Rakho</button> <button class="abtn light" onclick="progress.ceAttempt=null;saveProgress();ceHome()">Naya Test</button></div>';
+ h+='<div class="grid2">'+CE_EXAMS.map((e,i)=>'<div class="acard"><b>'+e.icon+' '+e.n+'</b><p>'+esc(e.note)+'</p><button class="abtn green" onclick="ce.exam='+i+';ceGo(\'exam\')">Dashboard Kholo</button></div>').join('')+'</div>';
+ h+='<div class="notebox">📌 Syllabus aur pattern samay-samay par badal sakta hai. Form bharne se pehle official notification zaroor padho — <a href="https://hssc.gov.in" target="_blank" rel="noopener">HSSC Official Site ↗</a> • <a href="https://haryanapolice.gov.in" target="_blank" rel="noopener">Haryana Police Official Site ↗</a></div>';
+ $('examApp').innerHTML=h;
+}
+function ceExamDash(){
+ const e=CE_EXAMS[ce.exam];const adm=ceAdminData();
+ const syl=adm.syllabus[e.n]||e.subs.map(id=>ceSub(id).n).join(', ');
+ let h=ceHead(e.icon+' '+e.n,e.note);
+ h+='<div class="acard"><b>📋 Syllabus (subject)</b><p>'+esc(syl)+'</p><p>Admin syllabus badal sakta hai. Aakhiri jaankari official notification se confirm karo.</p>'
+ +'<a class="abtn light" style="text-decoration:none" href="'+e.link+'" target="_blank" rel="noopener">Official Site ↗</a></div>';
+ h+='<h3>Subject chuno</h3><div class="grid2">'+e.subs.map(id=>{const s=ceSub(id);return '<div class="acard"><b>'+s.icon+' '+s.n+'</b><p>'+cePool(id).length+' practice sawal taiyaar</p><button class="abtn" onclick="ceOpenSubject(\''+id+'\')">Padho aur Practice Karo</button></div>';}).join('')+'</div>';
+ h+='<div class="acard"><b>📝 Test do</b><br><button class="abtn green" onclick="ceStartMock(\'full\')">🏆 Full Mock Test</button><button class="abtn" onclick="ceStartMock(\'daily\')">📅 Daily Practice</button><button class="abtn yellow" onclick="ceStartMock(\'speed\')">⚡ Speed Test</button></div>';
+ $('examApp').innerHTML=h;
+}
+function ceSubjects(){
+ let h=ceHead('📚 Saare Subject','Har subject me chapter notes, important fact, trick aur practice sawal hain.');
+ h+='<div class="grid2">'+CE_SUBJECTS.map(s=>'<div class="acard"><b>'+s.icon+' '+s.n+'</b><p>'+ceChapters(s.id).length+' chapter • '+cePool(s.id).length+' sawal</p><button class="abtn" onclick="ceOpenSubject(\''+s.id+'\')">Kholo</button></div>').join('')+'</div>';
+ $('examApp').innerHTML=h;
+}
+function ceOpenSubject(id){ce.sub=id;ce.view='subject';ceRender();}
+function ceSubject(){
+ const s=ceSub(ce.sub);const chs=ceChapters(ce.sub);const st=ceState();
+ let h=ceHead(s.icon+' '+s.n,chs.length+' chapter • '+cePool(ce.sub).length+' practice sawal taiyaar hain.');
+ h+='<button class="abtn green" onclick="ceStartMock(\'subject\')">📝 Subject Test Do</button>';
+ h+='<div class="grid2">'+chs.map((c,i)=>'<div class="acard"><b>'+(i+1)+'. '+esc(c[0])+'</b><p>'+(st.done[ce.sub+':'+i]?'✔ Padh liya':'Notes + practice sawal')+'</p><button class="abtn" onclick="ce.chap='+i+';ceGo(\'chapter\')">Chapter Kholo</button></div>').join('')+'</div>';
+ if(!chs.length)h+='<div class="notebox">Is subject ke chapter abhi jode ja rahe hain. Practice sawal neeche test me milenge.</div>';
+ $('examApp').innerHTML=h;
+}
+function ceChapter(){
+ const s=ceSub(ce.sub);const c=ceChapters(ce.sub)[ce.chap];if(!c){ceGo('subject');return;}
+ const notes=ce.lang==='en'?(c[2]||c[1]):c[1];
+ const admNotes=ceAdminData().notes.filter(n=>n.sub===ce.sub);
+ let h=ceHead(s.icon+' '+s.n+' — '+c[0],'');
+ h+='<div class="acard"><b>📖 Notes ('+(ce.lang==='en'?'English':'Hindi')+')</b><p style="font-size:17px;line-height:1.7">'+esc(notes)+'</p>'
+ +'<p><b>⭐ Important Fact:</b> '+esc(c[3]||'')+'</p><div class="formula">'+esc(c[4]||'')+'</div>'
+ +admNotes.map(n=>'<p><b>📌 '+esc(n.title)+':</b> '+esc(n.body)+'</p>').join('')
+ +'<button class="abtn green" onclick="ceState().done[\''+ce.sub+':'+ce.chap+'\']=1;saveProgress();ceChapter()">✔ Padh Liya, Mark Karo</button>'
+ +'<button class="abtn" onclick="ceDownloadNotes()">⬇ PDF Notes Download</button>'
+ +'<button class="abtn yellow" onclick="ceBookmark(\''+esc(s.n+' - '+c[0]).replace(/'/g,'')+'\')">🔖 Bookmark</button></div>';
+ const vids=VIDEOS.concat(ceAdminData().videos.map(v=>[v.title,v.url,'Video']));
+ h+='<div class="acard"><b>▶️ Video se samjho</b><br>'+vids.slice(0,3).map(v=>'<a class="abtn red" style="text-decoration:none" href="'+esc(v[1])+'" target="_blank" rel="noopener">'+esc(v[0])+' ↗</a>').join('')+'</div>';
+ h+='<div class="acard"><b>✍️ Chapter Practice — 20 sawal, turant jawab check</b><div id="cePracticeBox"></div><button class="abtn green" onclick="ceStartPractice()">▶ Practice Shuru Karo</button> <button class="abtn" onclick="ceStartMock(\'chapter\')">📝 Chapter Test (Timer Ke Saath)</button></div>';
+ h+='<button class="abtn light" onclick="ceGo(\'subject\')">⬅ Saare Chapter</button>';
+ $('examApp').innerHTML=h;
+}
+function ceBookmark(t){const st=ceState();if(!st.bookmarks.includes(t))st.bookmarks.push(t);saveProgress();alert('🔖 Bookmark ho gaya: '+t);}
+function ceDownloadNotes(){
+ const s=ceSub(ce.sub);const c=ceChapters(ce.sub)[ce.chap];
+ printHtml('<h2>'+esc(s.n)+' — '+esc(c[0])+'</h2><p style="font-size:17px;line-height:1.8">'+esc(c[1])+'</p><p><b>Important Fact:</b> '+esc(c[3]||'')+'</p><p><b>Trick/Formula:</b> '+esc(c[4]||'')+'</p><p>MNP Student Zone — Mahakal Net Point, Loharu</p>');
+}
+function ceStartPractice(){
+ const pool=shuf(cePool(ce.sub)).slice(0,20);
+ if(!pool.length){$('cePracticeBox').innerHTML='<div class="notebox">Is subject ke sawal abhi jode ja rahe hain.</div>';return;}
+ cePractice={items:pool,idx:0,score:0,answered:false};
+ ceRenderPractice();
+}
+function ceRenderPractice(){
+ const p=cePractice;const box=$('cePracticeBox');if(!box)return;
+ if(p.idx>=p.items.length){box.innerHTML='<h3>🎉 Practice Khatm! Score: '+p.score+' / '+p.items.length+'</h3><button class="abtn green" onclick="ceStartPractice()">🔁 Fir Practice Karo</button>';return;}
+ const q=p.items[p.idx].q;
+ box.innerHTML='<div class="qmeta"><span>Sawal '+(p.idx+1)+' / '+p.items.length+'</span><span>⭐ Score '+p.score+'</span></div><h3>'+esc(q[0])+'</h3>'
+ +[1,2,3,4].map(o=>'<button class="opt" onclick="ceAnswerPractice('+(o-1)+',this)">'+'ABCD'[o-1]+'. '+esc(q[o])+'</button>').join('')
+ +'<p id="cePracticeExpl"></p>';
+}
+function ceAnswerPractice(o,btn){
+ const p=cePractice;if(p.answered)return;p.answered=true;
+ const it=p.items[p.idx],q=it.q,ok=o===q[5];if(ok)p.score++;
+ ceRecordStat(it.sub,ok);
+ if(!ok)ceAddWrong(it,o);
+ document.querySelectorAll('#cePracticeBox .opt').forEach((b,i)=>{b.disabled=true;if(i===q[5])b.classList.add('right');else if(i===o)b.classList.add('wrong');});
+ $('cePracticeExpl').innerHTML=(ok?'✔ Sahi jawab! ':'✘ Galat. Sahi jawab: <b>'+esc(q[q[5]+1])+'</b>. ')+esc(q[6])
+ +'<br><button class="abtn" onclick="cePractice.idx++;cePractice.answered=false;ceRenderPractice()">Agla Sawal ➡</button>';
+}
+function ceRecordStat(sub,ok){
+ const st=ceState();if(!st.stats[sub])st.stats[sub]={att:0,ok:0};
+ st.stats[sub].att++;if(ok)st.stats[sub].ok++;saveProgress();
+}
+function ceAddWrong(it,picked){
+ progress.wrong.unshift({q:it.q[0],opts:[it.q[1],it.q[2],it.q[3],it.q[4]],right:it.q[5],expl:it.q[6],sub:it.sub,subName:ceSub(it.sub).n,date:new Date().toLocaleDateString('hi-IN')});
+ const seen={},out=[];progress.wrong.forEach(w=>{if(!seen[w.q]){seen[w.q]=1;out.push(w);}});
+ progress.wrong=out.slice(0,150);saveProgress();
+}
+/* ---- Mock test engine (Competitive Exams ke andar hi) ---- */
+function ceMockSetup(){
+ let h=ceHead('📝 Mock Test','Test ka prakar chuno. Jawab dete hi progress save hoti hai, beech me band ho jaye to wahin se jaari kar sakte ho.');
+ const a=progress.ceAttempt;
+ if(a)h+='<div class="notebox">⏳ Adhoora test: <b>'+esc(a.title)+'</b><br><button class="abtn green" onclick="ceResumeTest()">▶ Wahin Se Jaari Rakho</button></div>';
+ h+='<div class="acard"><label class="alabel">Exam</label><select class="aselect" id="ceMockExam">'+CE_EXAMS.map((e,i)=>'<option value="'+i+'"'+(i===ce.exam?' selected':'')+'>'+e.n+'</option>').join('')+'</select>'
+ +'<label class="alabel">Subject (subject test ke liye)</label><select class="aselect" id="ceMockSub">'+CE_SUBJECTS.map(s=>'<option value="'+s.id+'"'+(s.id===ce.sub?' selected':'')+'>'+s.n+'</option>').join('')+'</select>'
+ +'<label class="alabel">Negative Marking (har galat par katega)</label><select class="aselect" id="ceMockNeg"><option value="0">Koi negative nahi</option><option value="0.25" selected>0.25 number</option><option value="0.5">0.5 number</option><option value="1">1 number</option></select>'
+ +'<br><button class="abtn green" onclick="ce.exam=+$(\'ceMockExam\').value;ceStartMock(\'full\')">🏆 Full Mock (50 sawal)</button>'
+ +'<button class="abtn" onclick="ce.sub=$(\'ceMockSub\').value;ceStartMock(\'subject\')">📚 Subject Test (25 sawal)</button>'
+ +'<button class="abtn" onclick="ceStartMock(\'daily\')">📅 Daily Practice (20 sawal)</button>'
+ +'<button class="abtn yellow" onclick="ceStartMock(\'speed\')">⚡ Speed Test (20 sawal, 10 minute)</button></div>';
+ $('examApp').innerHTML=h;
+}
+function cePickForExam(n){
+ const e=CE_EXAMS[ce.exam];let pool=[];
+ e.subs.forEach(id=>{pool=pool.concat(cePool(id));});
+ const seen={},uniq=[];shuf(pool).forEach(x=>{if(!seen[x.q[0]]){seen[x.q[0]]=1;uniq.push(x);}});
+ return uniq.slice(0,n);
+}
+function ceShuffleOptions(it){
+ const q=it.q;const opts=[q[1],q[2],q[3],q[4]].map((t,i)=>({t:t,ok:i===q[5]}));
+ const s=shuf(opts);
+ return{sub:it.sub,q:[q[0],s[0].t,s[1].t,s[2].t,s[3].t,s.findIndex(o=>o.ok),q[6]]};
+}
+function ceStartMock(type){
+ const negEl=$('ceMockNeg');const neg=negEl?parseFloat(negEl.value):ceAdminData().neg;
+ let title,items,minutes;
+ if(type==='full'){title=CE_EXAMS[ce.exam].n+' Full Mock';items=cePickForExam(50);minutes=50;}
+ else if(type==='subject'){title=ceSub(ce.sub).n+' Subject Test';items=shuf(cePool(ce.sub)).slice(0,25);minutes=25;}
+ else if(type==='chapter'){const c=ceChapters(ce.sub)[ce.chap];title=ceSub(ce.sub).n+' — '+(c?c[0]:'')+' Chapter Test';items=shuf(cePool(ce.sub)).slice(0,20);minutes=20;}
+ else if(type==='speed'){title=CE_EXAMS[ce.exam].n+' Speed Test';items=cePickForExam(20);minutes=10;}
+ else{title='Daily Practice Test';items=cePickForExam(20);minutes=20;}
+ if(!items.length){alert('Sawal abhi jode ja rahe hain.');return;}
+ items=items.map(ceShuffleOptions);
+ ceTest={title:title,items:items,idx:0,answers:{},marked:{},neg:neg,endsAt:Date.now()+minutes*60000,minutes:minutes,startedAt:Date.now()};
+ ceSaveAttempt();ce.view='test';ceRenderTest();
+}
+function ceSaveAttempt(){
+ if(!ceTest)return;
+ progress.ceAttempt={title:ceTest.title,items:ceTest.items,idx:ceTest.idx,answers:ceTest.answers,marked:ceTest.marked,neg:ceTest.neg,endsAt:ceTest.endsAt,minutes:ceTest.minutes,startedAt:ceTest.startedAt};
+ saveProgress();
+}
+function ceResumeTest(){
+ const a=progress.ceAttempt;if(!a)return;
+ ceTest={title:a.title,items:a.items,idx:a.idx||0,answers:a.answers||{},marked:a.marked||{},neg:a.neg||0,endsAt:a.endsAt,minutes:a.minutes,startedAt:a.startedAt||Date.now()};
+ ce.view='test';ceRenderTest();
+}
+function ceRenderTest(){
+ if(!ceTest){ceGo('mock');return;}
+ const it=ceTest.items[ceTest.idx],q=it.q;
+ let h=ceHead('📝 '+ceTest.title,'Negative marking: har galat jawab par '+ceTest.neg+' number katega.');
+ h+='<div class="qmeta"><span>⏱ <span id="ceClock">'+fmtTime(ceTest.endsAt-Date.now())+'</span></span><span>Sawal '+(ceTest.idx+1)+' / '+ceTest.items.length+'</span><span>'+esc(ceSub(it.sub).n)+'</span></div>'
+ +'<div class="progressbar"><i style="width:'+Math.round(Object.keys(ceTest.answers).length/ceTest.items.length*100)+'%"></i></div>'
+ +'<h3>Q'+(ceTest.idx+1)+'. '+esc(q[0])+'</h3>'
+ +[1,2,3,4].map(o=>'<button class="opt'+(ceTest.answers[ceTest.idx]===o-1?' sel':'')+'" onclick="ceAnswerTest('+(o-1)+')">'+'ABCD'[o-1]+'. '+esc(q[o])+'</button>').join('')
+ +'<div><button class="abtn light" onclick="ceMoveTest(-1)">⬅ Pichla</button>'
+ +'<button class="abtn yellow" onclick="ceMarkTest()">🚩 Review Mark</button>'
+ +'<button class="abtn" onclick="ceMoveTest(1)">Agla ➡</button>'
+ +'<button class="abtn green" onclick="if(confirm(\'Test submit kar dein?\'))ceSubmitTest()">✅ Submit Karo</button></div>'
+ +'<div class="palette">'+ceTest.items.map((x,i)=>'<button class="'+(i===ceTest.idx?'cur ':'')+(ceTest.marked[i]?'mark':(ceTest.answers[i]!=null?'done':''))+'" onclick="ceTest.idx='+i+';ceSaveAttempt();ceRenderTest()">'+(i+1)+'</button>').join('')+'</div>'
+ +'<p>🟩 Jawab diya &nbsp; 🟧 Review ke liye mark &nbsp; Jawab dete hi save ho jata hai.</p>';
+ $('examApp').innerHTML=h;
+ clearInterval(ceTestInt);
+ ceTestInt=setInterval(()=>{const c=$('ceClock');if(!c||!ceTest){clearInterval(ceTestInt);return;}
+  const left=ceTest.endsAt-Date.now();c.textContent=fmtTime(left);
+  if(left<=0){clearInterval(ceTestInt);alert('⏰ Samay khatm! Test apne aap submit ho gaya.');ceSubmitTest();}},1000);
+}
+function ceAnswerTest(o){ceTest.answers[ceTest.idx]=o;ceSaveAttempt();ceRenderTest();}
+function ceMoveTest(d){ceTest.idx=Math.min(ceTest.items.length-1,Math.max(0,ceTest.idx+d));ceSaveAttempt();ceRenderTest();}
+function ceMarkTest(){ceTest.marked[ceTest.idx]=!ceTest.marked[ceTest.idx];ceSaveAttempt();ceRenderTest();}
+function ceSubmitTest(){
+ if(!ceTest)return;clearInterval(ceTestInt);
+ let correct=0,wrong=0;const bySub={};
+ const sols=ceTest.items.map((it,i)=>{
+  const q=it.q,a=ceTest.answers[i],ok=a===q[5];
+  if(ok)correct++;else if(a!=null){wrong++;ceAddWrong(it,a);}
+  if(a!=null)ceRecordStat(it.sub,ok);
+  if(!bySub[it.sub])bySub[it.sub]={att:0,ok:0};
+  if(a!=null){bySub[it.sub].att++;if(ok)bySub[it.sub].ok++;}
+  return '<div class="acard"><b>Q'+(i+1)+'. '+esc(q[0])+'</b> <span class="tag">'+esc(ceSub(it.sub).n)+'</span>'
+  +[1,2,3,4].map(o=>'<div class="opt '+(o-1===q[5]?'right':(a===o-1?'wrong':''))+'">'+'ABCD'[o-1]+'. '+esc(q[o])+(o-1===q[5]?' ✔':'')+(a===o-1&&o-1!==q[5]?' ✘ tumhara jawab':'')+'</div>').join('')
+  +'<p>💡 '+esc(q[6])+'</p></div>';
+ }).join('');
+ const total=ceTest.items.length,attempted=Object.keys(ceTest.answers).length;
+ const acc=attempted?Math.round(correct/attempted*100):0;
+ const marks=Math.round((correct-wrong*ceTest.neg)*100)/100;
+ const mins=Math.max(1,Math.round((Date.now()-ceTest.startedAt)/60000));
+ ceState().studySec=(ceState().studySec||0)+mins*60;
+ progress.history.unshift({title:ceTest.title,date:new Date().toLocaleString('hi-IN'),score:correct,total:total,acc:acc,marks:marks});
+ progress.points+=correct*10;progress.ceAttempt=null;saveProgress();
+ let h=ceHead('🎉 Result — '+ceTest.title,'');
+ h+='<div class="statgrid"><div class="stat"><b>'+marks+'</b>Kul Number (Negative Ke Baad)</div>'
+ +'<div class="stat"><b>'+correct+'/'+total+'</b>Sahi Jawab</div><div class="stat"><b>'+wrong+'</b>Galat</div>'
+ +'<div class="stat"><b>'+(total-attempted)+'</b>Chhode Hue</div><div class="stat"><b>'+acc+'%</b>Accuracy</div>'
+ +'<div class="stat"><b>'+mins+' min</b>Samay Laga</div></div>';
+ h+='<h3>📊 Subject ke hisaab se result</h3>'+Object.keys(bySub).map(id=>{const b=bySub[id];const p=b.att?Math.round(b.ok/b.att*100):0;
+  return '<div class="jobrow"><div><b>'+esc(ceSub(id).n)+'</b><p>'+b.ok+'/'+b.att+' sahi</p></div><b>'+p+'%</b></div>';}).join('');
+ h+='<button class="abtn green" onclick="ceGo(\'mock\')">🔁 Dusra Test Do</button><button class="abtn" onclick="ceGo(\'wrong\')">❌ Galat Sawal Dekho</button><button class="abtn light" onclick="ceGo(\'perf\')">📊 Performance</button>'
+ +'<h3>📖 Har sawal ka solution</h3>'+sols;
+ $('examApp').innerHTML=h;
+ ceTest=null;ce.view='result';
+ window.scrollTo({top:Math.max(0,$('panel-exam').offsetTop-70),behavior:'smooth'});
+}
+function ceHgk(){
+ const c=CE_HGK[ce.hgk];
+ let h=ceHead('🌾 Haryana GK Master','11 hisso me poora Haryana GK — notes, fact aur practice.');
+ h+='<div class="chips">'+CE_HGK.map((x,i)=>'<button class="chip'+(i===ce.hgk?' on':'')+'" onclick="ce.hgk='+i+';ceHgk()">'+esc(x[0])+'</button>').join('')+'</div>';
+ h+='<div class="acard"><b>🌾 '+esc(c[0])+'</b><p style="font-size:17px;line-height:1.7">'+esc(c[1])+'</p><p><b>⭐ Yaad Rakho:</b> '+esc(c[2])+'</p>'
+ +'<button class="abtn green" onclick="ceOpenSubject(\'haryanagk\')">📚 Haryana GK Chapter Padho</button>'
+ +'<button class="abtn" onclick="ce.sub=\'haryanagk\';ceStartMock(\'subject\')">📝 Haryana GK Test Do</button></div>';
+ $('examApp').innerHTML=h;
+}
+function ceCurrent(){
+ const cats=['Exam Updates','Haryana','National','International','Sports','Schemes','Awards','Science'];
+ let h=ceHead('📰 Current Affairs','Date aur source ke saath asal update. Jhoothi khabar nahi lagayi jati.');
+ h+='<div class="chips">'+cats.map(c=>'<button class="chip'+(ce.caCat===c?' on':'')+'" onclick="ce.caCat=\''+c+'\';ceCurrent()">'+c+'</button>').join('')+'</div>';
+ const adm=ceAdminData().current.filter(x=>x.cat===ce.caCat);
+ if(adm.length)h+=adm.map(x=>'<div class="jobrow"><div><b>'+esc(x.title)+'</b><p>'+esc(x.date)+' • Source: '+esc(x.source)+'</p><p>'+esc(x.body||'')+'</p></div></div>').join('');
+ if(ce.caCat==='Exam Updates'||ce.caCat==='Haryana'){
+  h+='<h3>💼 Taaza Form / Admit Card / Result (17 Dec 2026 snapshot, Source: SarkariNetwork)</h3>'
+  +FORMS.slice(0,8).concat(ADMIT.slice(0,4),RESULTS.slice(0,4)).map(f=>'<div class="jobrow"><div><b>'+esc(f.t)+'</b><p>'+esc(f.d)+' • Source: SarkariNetwork</p></div><a class="abtn" style="text-decoration:none" href="'+esc(f.u)+'" target="_blank" rel="noopener">विवरण देखें ↗</a></div>').join('');
+ }else if(!adm.length){
+  h+='<div class="notebox">Is hisse ki taaza jankari abhi jodi ja rahi hai. Admin Panel se Prince date aur source ke saath jod sakta hai. Tab tak Exam Updates aur practice sawal dekho.</div>';
+ }
+ h+='<div class="acard"><b>❓ Current Affairs Practice Sawal</b><p>'+cePool('current').length+' sawal taiyaar hain.</p><button class="abtn green" onclick="ce.sub=\'current\';ceStartMock(\'subject\')">📝 Test Do</button></div>';
+ $('examApp').innerHTML=h;
+}
+function cePyq(){
+ let h=ceHead('📄 Previous Year Papers — Practice','Neeche purane pattern par bane practice paper hain, inhe official paper nahi kaha gaya hai. Official paper ke liye HSSC/Police site dekho.');
+ h+='<div class="grid2">'+CE_EXAMS.map((e,i)=>'<div class="acard"><b>'+e.icon+' '+e.n+' Practice Paper</b><p>50 sawal • 50 minute • purane pattern par • jawab test ke baad solution ke saath</p><button class="abtn green" onclick="ce.exam='+i+';ceStartMock(\'full\')">▶ Paper Do</button> <a class="abtn light" style="text-decoration:none" href="'+e.link+'" target="_blank" rel="noopener">Official Site ↗</a></div>').join('')+'</div>';
+ const adm=ceAdminData().papers;
+ if(adm.length)h+='<h3>Admin ke jode hue paper</h3>'+adm.map(p=>'<div class="jobrow"><div><b>'+esc(p.title)+'</b><p>'+esc(p.year||'')+'</p></div><a class="abtn" style="text-decoration:none" href="'+esc(p.url)+'" target="_blank" rel="noopener">Kholo ↗</a></div>').join('');
+ h+='<div class="acard"><b>🎯 Topic-wise PYQ Practice</b><p>Subject chuno, usi ke sawal practice karo.</p><div class="chips">'
+ +CE_SUBJECTS.map(s=>'<button class="chip" onclick="ce.sub=\''+s.id+'\';ceStartMock(\'subject\')">'+s.icon+' '+s.n+'</button>').join('')+'</div></div>';
+ $('examApp').innerHTML=h;
+}
+function ceWrong(){
+ const subs=['Sab'].concat([...new Set(progress.wrong.map(w=>w.subName||'Purane Sawal'))]);
+ let h=ceHead('❌ Wrong Question Notebook','Galat sawal yahan apne aap note hote hain. Dobara try karo, seekh kar hatao.');
+ h+='<div class="chips">'+subs.map(s=>'<button class="chip'+(ce.wrongFilter===s?' on':'')+'" onclick="ce.wrongFilter=\''+s.replace(/'/g,'')+'\';ceWrong()">'+esc(s)+'</button>').join('')+'</div>';
+ const list=progress.wrong.map((w,i)=>({w:w,i:i})).filter(x=>ce.wrongFilter==='Sab'||(x.w.subName||'Purane Sawal')===ce.wrongFilter);
+ if(!list.length)h+='<div class="notebox">Yahan abhi koi galat sawal nahi hai. Test doge to galat sawal yahan apne aap aa jayenge.</div>';
+ h+=list.slice(0,30).map(x=>{const w=x.w;return '<div class="acard"><b>'+esc(w.q)+'</b> <span class="tag">'+esc(w.subName||'Purana Sawal')+'</span><p>'+esc(w.date||'')+'</p>'
+  +'<div id="ceWrongBox'+x.i+'"></div>'
+  +'<button class="abtn green" onclick="ceRetryWrong('+x.i+')">🔁 Dobara Try Karo</button>'
+  +'<button class="abtn yellow" onclick="ceBookmark(\''+esc(w.q.slice(0,60)).replace(/'/g,'')+'\')">🔖 Bookmark</button>'
+  +'<button class="abtn light" onclick="progress.wrong.splice('+x.i+',1);saveProgress();ceWrong()">✔ Seekh Liya, Hatao</button></div>';}).join('');
+ const bm=ceState().bookmarks;
+ if(bm.length)h+='<h3>🔖 Bookmarked</h3>'+bm.map(b=>'<span class="tag">🔖 '+esc(b)+'</span>').join(' ');
+ $('examApp').innerHTML=h;
+}
+function ceRetryWrong(i){
+ const w=progress.wrong[i];const box=$('ceWrongBox'+i);if(!w||!box)return;
+ box.innerHTML=w.opts.map((o,oi)=>'<button class="opt" onclick="ceCheckWrong('+i+','+oi+',this)">'+'ABCD'[oi]+'. '+esc(o)+'</button>').join('')+'<p id="ceWrongExpl'+i+'"></p>';
+}
+function ceCheckWrong(i,o,btn){
+ const w=progress.wrong[i];const ok=o===w.right;
+ document.querySelectorAll('#ceWrongBox'+i+' .opt').forEach((b,bi)=>{b.disabled=true;if(bi===w.right)b.classList.add('right');else if(bi===o)b.classList.add('wrong');});
+ $('ceWrongExpl'+i).innerHTML=(ok?'✔ Is baar sahi! ':'✘ Fir galat. Sahi jawab: <b>'+esc(w.opts[w.right])+'</b>. ')+esc(w.expl);
+}
+function cePerf(){
+ const st=ceState();const hst=progress.history;
+ const totalQ=hst.reduce((a,x)=>a+x.total,0),totalOk=hst.reduce((a,x)=>a+x.score,0);
+ const acc=totalQ?Math.round(totalOk/totalQ*100):0;
+ let h=ceHead('📊 Performance Dashboard','Ye tumhari asal progress hai, is browser/account me save hai. Jhoothe number nahi hain.');
+ h+='<div class="statgrid"><div class="stat"><b>'+hst.length+'</b>Test Diye</div><div class="stat"><b>'+totalQ+'</b>Sawal Solve</div>'
+ +'<div class="stat"><b>'+acc+'%</b>Accuracy</div><div class="stat"><b>'+progress.points+'</b>Points</div>'
+ +'<div class="stat"><b>'+progress.streak+' din</b>Streak</div><div class="stat"><b>'+Math.round((st.studySec||0)/60)+' min</b>Test Samay</div></div>';
+ const rows=Object.keys(st.stats).map(id=>{const b=st.stats[id];return{id:id,att:b.att,p:b.att?Math.round(b.ok/b.att*100):0};}).filter(r=>r.att>0).sort((a,b)=>b.p-a.p);
+ if(rows.length){
+  h+='<h3>Subject ke hisaab se</h3>'+rows.map(r=>'<div class="jobrow"><div><b>'+esc(ceSub(r.id).n)+'</b><p>'+r.att+' sawal try kiye</p><div class="progressbar"><i style="width:'+r.p+'%"></i></div></div><b>'+r.p+'%</b></div>').join('');
+  const strong=rows.filter(r=>r.att>=10&&r.p>=70),weak=rows.filter(r=>r.att>=10&&r.p<50);
+  h+='<div class="acard"><b>💪 Majboot Subject:</b> '+(strong.length?strong.map(r=>ceSub(r.id).n).join(', '):'Abhi kam se kam 10 sawal har subject me karo, phir pata chalega.')+'</div>';
+  h+='<div class="acard"><b>📌 Kamzor Subject (zyada practice karo):</b> '+(weak.length?weak.map(r=>ceSub(r.id).n).join(', '):'Abhi koi subject kamzor nahi dikh raha.')+'</div>';
+ }else h+='<div class="notebox">Abhi test nahi diya hai. Pehla mock test do, yahan asal performance dikhegi.</div>';
+ h+='<h3>📝 Test History</h3>'+(hst.length?hst.slice(0,15).map(x=>'<div class="jobrow"><div><b>'+esc(x.title)+'</b><p>'+esc(x.date)+'</p></div><b>'+x.score+'/'+x.total+' ('+x.acc+'%)</b></div>').join(''):'<p>Abhi koi test nahi diya.</p>');
+ h+='<button class="abtn green" onclick="ceGo(\'mock\')">📝 Mock Test Do</button>';
+ $('examApp').innerHTML=h;
+}
+function ceAdmin(){
+ let h=ceHead('🛠️ Admin Panel','Sirf Prince ke login ('+CE_ADMIN_EMAIL+') par khulta hai.');
+ if(!ceIsAdmin()){
+  h+='<div class="notebox">🔒 Ye hissa sirf admin ke liye hai. Prince apne email se login kare to yahan sawal, notes, current affairs aur paper jod sakta hai.<br><button class="abtn" onclick="showPanel(\'login\')">👤 Login Karo</button></div>';
+  $('examApp').innerHTML=h;return;
+ }
+ const d=ceAdminData();
+ h+='<div class="notebox">✅ Admin login hai. Yahan joda gaya content is device par save hota hai aur turant dikhta hai. Sabke liye live karne ke liye Export karke Muse ko bhej do.</div>';
+ h+='<div class="acard"><b>➕ Naya MCQ jodo</b>'
+ +'<label class="alabel">Subject</label><select class="aselect" id="ceAdmSub">'+CE_SUBJECTS.map(s=>'<option value="'+s.id+'">'+s.n+'</option>').join('')+'</select>'
+ +'<label class="alabel">Sawal</label><input class="ainput" id="ceAdmQ" placeholder="Sawal likho">'
+ +[1,2,3,4].map(i=>'<label class="alabel">Option '+i+'</label><input class="ainput" id="ceAdmO'+i+'" placeholder="Option '+i+'">').join('')
+ +'<label class="alabel">Sahi jawab ka number (1-4)</label><input class="ainput" id="ceAdmAns" type="number" min="1" max="4" value="1">'
+ +'<label class="alabel">Explanation</label><input class="ainput" id="ceAdmExpl" placeholder="Jawab kyun sahi hai">'
+ +'<button class="abtn green" onclick="ceAdminAddMcq()">Sawal Jodo</button><p>Ab tak jode gaye sawal: '+d.mcqs.length+'</p></div>';
+ h+='<div class="acard"><b>📰 Current Affairs jodo</b>'
+ +'<label class="alabel">Category</label><select class="aselect" id="ceAdmCaCat"><option>Exam Updates</option><option>Haryana</option><option>National</option><option>International</option><option>Sports</option><option>Schemes</option><option>Awards</option><option>Science</option></select>'
+ +'<label class="alabel">Title</label><input class="ainput" id="ceAdmCaTitle" placeholder="Khabar ka title">'
+ +'<label class="alabel">Date</label><input class="ainput" id="ceAdmCaDate" type="date">'
+ +'<label class="alabel">Source</label><input class="ainput" id="ceAdmCaSource" placeholder="Kahan se li, jaise HSSC site">'
+ +'<label class="alabel">Detail</label><textarea class="atext" id="ceAdmCaBody" rows="3"></textarea>'
+ +'<button class="abtn green" onclick="ceAdminAddCurrent()">Current Affairs Jodo</button></div>';
+ h+='<div class="acard"><b>📄 Paper / Video link jodo</b>'
+ +'<label class="alabel">Title</label><input class="ainput" id="ceAdmLinkTitle" placeholder="Paper ya video ka naam">'
+ +'<label class="alabel">Saal (paper ke liye)</label><input class="ainput" id="ceAdmLinkYear" placeholder="2025">'
+ +'<label class="alabel">Link</label><input class="ainput" id="ceAdmLinkUrl" placeholder="https://...">'
+ +'<button class="abtn" onclick="ceAdminAddLink(\'papers\')">Paper Jodo</button><button class="abtn" onclick="ceAdminAddLink(\'videos\')">Video Jodo</button></div>';
+ h+='<div class="acard"><b>⚙️ Setting</b>'
+ +'<label class="alabel">Default Negative Marking</label><select class="aselect" id="ceAdmNeg"><option value="0">0</option><option value="0.25">0.25</option><option value="0.5">0.5</option><option value="1">1</option></select>'
+ +'<label class="alabel">Exam ka Syllabus badlo</label><select class="aselect" id="ceAdmExam">'+CE_EXAMS.map(e=>'<option>'+e.n+'</option>').join('')+'</select>'
+ +'<textarea class="atext" id="ceAdmSyl" rows="3" placeholder="Syllabus yahan likho"></textarea>'
+ +'<button class="abtn green" onclick="ceAdminSaveSetting()">Setting Save Karo</button>'
+ +'<button class="abtn yellow" onclick="ceAdminExport()">⬇ Export Content</button>'
+ +'<label class="alabel">Import Content</label><input class="ainput" type="file" accept=".json" onchange="ceAdminImport(this)"></div>';
+ $('examApp').innerHTML=h;
+ $('ceAdmNeg').value=String(d.neg);
+}
+function ceAdminAddMcq(){
+ const q=$('ceAdmQ').value.trim();const opts=[1,2,3,4].map(i=>$('ceAdmO'+i).value.trim());
+ const ans=Math.min(4,Math.max(1,parseInt($('ceAdmAns').value)||1))-1;
+ if(!q||opts.some(o=>!o)){alert('Sawal aur chaaron option likho');return;}
+ const d=ceAdminData();d.mcqs.push({sub:$('ceAdmSub').value,q:q,o:opts,ans:ans,expl:$('ceAdmExpl').value.trim()});
+ ceSaveAdmin(d);alert('✅ Sawal jud gaya');ceAdmin();
+}
+function ceAdminAddCurrent(){
+ const t=$('ceAdmCaTitle').value.trim();if(!t){alert('Title likho');return;}
+ const d=ceAdminData();d.current.unshift({cat:$('ceAdmCaCat').value,title:t,date:$('ceAdmCaDate').value||todayKey(),source:$('ceAdmCaSource').value.trim()||'Admin',body:$('ceAdmCaBody').value.trim()});
+ ceSaveAdmin(d);alert('✅ Current affairs jud gaya');ceAdmin();
+}
+function ceAdminAddLink(type){
+ const t=$('ceAdmLinkTitle').value.trim(),u=$('ceAdmLinkUrl').value.trim();
+ if(!t||!/^https?:\/\//.test(u)){alert('Title aur sahi link likho');return;}
+ const d=ceAdminData();d[type].push({title:t,year:$('ceAdmLinkYear').value.trim(),url:u});
+ ceSaveAdmin(d);alert('✅ Jud gaya');ceAdmin();
+}
+function ceAdminSaveSetting(){
+ const d=ceAdminData();d.neg=parseFloat($('ceAdmNeg').value);
+ const syl=$('ceAdmSyl').value.trim();if(syl)d.syllabus[$('ceAdmExam').value]=syl;
+ ceSaveAdmin(d);alert('✅ Setting save ho gayi');
+}
+function ceAdminExport(){
+ const blob=new Blob([JSON.stringify(ceAdminData(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.download='mnp-competitive-admin-content.json';a.href=URL.createObjectURL(blob);a.click();
+}
+function ceAdminImport(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=function(){try{ceSaveAdmin(JSON.parse(r.result));alert('✅ Import ho gaya');ceAdmin();}catch(e){alert('File sahi nahi hai');}};
+ r.readAsText(f);
 }
 
 /* ---------- Digital Library ---------- */
