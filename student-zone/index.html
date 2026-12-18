@@ -194,7 +194,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 
 <section class="apppanel" id="panel-exam"><div id="examApp"></div></section>
 
-<section class="apppanel" id="panel-library"><h2>📚 Free Digital Library</h2><input class="ainput" id="libSearch" placeholder="🔍 Book, notes ya formula khojo..." oninput="renderLibrary()"><div class="chips" id="libChips"></div><div id="libList"></div><div id="libView"></div></section>
+<section class="apppanel" id="panel-library"><div id="libraryApp"></div></section>
 
 <section class="apppanel" id="panel-test"><h2>📋 Mock Test Series</h2><div id="testHome"></div><div id="testBox"></div></section>
 
@@ -2817,30 +2817,419 @@ function ceAdminImport(inp){
  r.readAsText(f);
 }
 
-/* ---------- Digital Library ---------- */
-let libFilter='Sab';
-function libraryItems(){
- const books=[
-  {t:'गणित की जादुई ट्रिक्स',cat:'PDF Books',d:'35 Maths Tricks Book (PDF) — FREE Download',href:window.BOOK1},
-  {t:'Mathematics Master Book',cat:'PDF Books',d:'39 Chapter, poori Maths (PDF) — FREE Download',href:window.BOOK2}];
- const notes=Object.keys(NOTES).map(k=>({t:k+' — Notes',cat:'Chapter Notes',d:NOTES[k].slice(0,90)+'...',note:k}));
- const formulas=MATHS_TOPICS.map(m=>({t:m.n+' — Formula Sheet',cat:'Formula Sheets',d:m.f,maths:m.n}));
- return books.concat(notes,formulas);
+/* ---------- Free Digital Library (advanced) ---------- */
+const LIB_ADMIN_EMAIL='pklhu007@gmail.com';
+function libIsAdmin(){const u=window.szUser;return !!(u&&u.email&&String(u.email).toLowerCase()===LIB_ADMIN_EMAIL);}
+function libAdminData(){return store.get('libAdmin',{resources:[],reports:[],cats:[]});}
+function libSaveAdmin(d){store.set('libAdmin',d);}
+function libUser(){return store.get('libUser',{shelf:{'Meri Bookshelf':[]},bookmarks:[],fav:[],history:[],progress:{},pageBookmarks:[],views:{},downloads:{}});}
+function libSaveUser(u){store.set('libUser',u);}
+let libView={name:'home'},libLang=store.get('libLang','hi'),libSearchQ='',libSort='latest',libF={cat:'',lang:'',exam:'',subject:'',type:'',cls:'',board:''};
+let libReader={id:'',page:1,zoom:100};
+const LIB_CATS=[
+ ['school','🎓','School Books','Class 6–12 ki kitaabein aur official link'],
+ ['exambooks','🏆','Competitive Exam Books','CET, Police, SSC ki taiyaari'],
+ ['notes','📝','Study Notes','Chapter aur topic notes'],
+ ['pyq','📄','Previous Year Papers','Practice aur official sample paper'],
+ ['maths','🧮','Mathematics Resources','Formula, trick aur practice'],
+ ['reasoning','🧠','Reasoning Resources','Trick aur practice set'],
+ ['current','📰','Current Affairs','Date aur source ke saath update'],
+ ['gov','🏛️','Government Documents','Official syllabus aur notification link'],
+ ['reference','📖','Reference Books','Hamari asal books'],
+ ['formula','📐','Formula Sheets','Formula ek jagah'],
+ ['hindi','🇮🇳','Hindi Resources','Hindi medium material'],
+ ['english','🔤','English Resources','English medium material']];
+const LIB_MATHS_TOPICS=['Number System','Simplification','LCM and HCF','Percentage','Ratio and Proportion','Average','Profit and Loss','Simple Interest','Compound Interest','Time and Work','Speed and Distance','Algebra','Geometry','Mensuration','Trigonometry','Data Interpretation'];
+const LIB_REASON_TOPICS=['Analogy','Classification','Coding-Decoding','Number Series','Alphabet Series','Blood Relations','Direction Test','Ranking','Calendar','Clock','Syllogism','Non-Verbal Reasoning'];
+const LIB_NOTE_TYPES=['Chapter-wise Notes','Topic-wise Notes','Handwritten Notes','Short Revision Notes','Important Questions','Formula Notes','Exam Preparation Notes','Subject-wise Notes','PDF Notes','Diagram and Chart Notes'];
+const LIB_EXAMS=['Haryana CET Group C','Haryana CET Group D','Haryana CET Mains','Haryana Police','SSC','Railway','Banking'];
+function libBaseResources(){
+ const R=[];
+ R.push({id:'book-tricks',t:'गणित की जादुई ट्रिक्स',cat:'reference',cats:['reference','exambooks','maths','hindi'],type:'PDF Book',subject:'Mathematics',exam:'Haryana CET Group C',lang:'Hindi',desc:'35 Maths Tricks Book — bina calculator tez hisaab ki tricks.',href:window.BOOK1,pdf:true,pages:278,size:'6.0 MB',author:'Mahakal Net Point',publisher:'MNP Loharu',year:2026,added:'2026-12-18',featured:true,download:true,read:true,icon:'🧮',kw:'maths tricks ganit jadui percentage square'});
+ R.push({id:'book-master',t:'Mathematics Master Book',cat:'reference',cats:['reference','exambooks','maths','school','hindi'],type:'PDF Book',subject:'Mathematics',exam:'Haryana CET Group D',lang:'Hindi',desc:'39 Chapter, poori Maths — basic se advanced tak, 780 MCQ ke saath.',href:window.BOOK2,pdf:true,pages:365,size:'8.7 MB',author:'Mahakal Net Point',publisher:'MNP Loharu',year:2026,added:'2026-12-18',featured:true,download:true,read:true,icon:'📘',kw:'mathematics master book maths chapter formula'});
+ SCH_TOPICS.forEach((t,i)=>{R.push({id:'note-'+i,t:t.t+' — Notes',cat:'notes',cats:['notes','school','hindi','english'],type:'Chapter-wise Notes',subject:t.t,lang:'Hindi/English',desc:t.def,body:t.exp+'\n\nFormula: '+t.f+'\n\nExample: '+t.ex+'\n\nImportant Question: '+t.imp,added:'2026-12-18',download:true,read:true,icon:'📝',kw:(t.t+' '+t.k.join(' ')).toLowerCase()});});
+ MATHS_TOPICS.forEach((m,i)=>{R.push({id:'formula-'+i,t:m.n+' — Formula Sheet',cat:'formula',cats:['formula','maths','notes','hindi'],type:'Formula Notes',subject:'Mathematics',topic:m.n,lang:'Hindi',desc:m.f,body:'Formula: '+m.f+'\n\nTrick: '+m.trick+'\n\nExample: '+m.ex,added:'2026-12-18',download:true,read:true,icon:'📐',kw:(m.n+' formula maths').toLowerCase()});});
+ REASON_TOPICS.forEach((m,i)=>{R.push({id:'reason-'+i,t:m.n+' — Reasoning Trick',cat:'reasoning',cats:['reasoning','notes','hindi'],type:'Topic-wise Notes',subject:'Reasoning',topic:m.n,lang:'Hindi',desc:m.t.slice(0,110)+'...',body:'Samjho: '+m.t+'\n\nExample: '+m.ex,added:'2026-12-18',download:true,read:true,icon:'🧠',kw:(m.n+' reasoning trick').toLowerCase()});});
+ const off=[
+  ['off-ncert','NCERT Official Textbooks','school','NCERT','https://ncert.nic.in/textbook.php','Class 1–12 ki NCERT kitaabein official website se padho/download karo.','NCERT','School'],
+  ['off-hbse','HBSE (Bhiwani Board) Official Website','school','HBSE','https://bseh.org.in/','Haryana Board ki official jaankari, syllabus aur notification.','HBSE','School'],
+  ['off-cbse','CBSE Academic — Sample Papers','pyq','CBSE','https://cbseacademic.nic.in/','CBSE ke official sample paper aur marking scheme.','CBSE','School'],
+  ['off-hssc','HSSC Official Website','gov','Haryana Staff Selection Commission','https://hssc.gov.in/','CET aur Haryana ki bharti ki official notification yahan dekho.','HSSC','Haryana CET Group C'],
+  ['off-police','Haryana Police Official Website','gov','Haryana Police','https://haryanapolice.gov.in/','Haryana Police ki official jaankari aur bharti update.','Haryana Police','Haryana Police']];
+ off.forEach(o=>{R.push({id:o[0],t:o[1],cat:o[2],cats:[o[2],'gov'],type:'Official Link',subject:o[7],exam:o[7],board:o[3],lang:'Hindi/English',desc:o[5],href:o[4],external:true,official:true,authority:o[3],added:'2026-12-18',download:false,read:true,icon:'🏛️',kw:(o[1]+' official').toLowerCase()});});
+ [['Haryana CET Practice Paper','Haryana CET Group C'],['Haryana Police Practice Paper','Haryana Police'],['SSC Practice Paper','SSC'],['Railway Practice Paper','Railway'],['Banking Practice Paper','Banking'],['Class 10 Maths Practice Paper','School']].forEach((p,i)=>{
+  R.push({id:'pyq-'+i,t:p[0],cat:'pyq',cats:['pyq','exambooks'],type:'Practice Paper',subject:'Mixed',exam:p[1],lang:'Hindi',desc:'Purane exam pattern par banaya gaya practice paper. Ye official previous year paper NAHI hai.',paper:i,added:'2026-12-18',download:false,read:true,icon:'📄',kw:(p[0]+' paper practice').toLowerCase()});});
+ (window.FORMS||FORMS).slice(0,10).forEach((f,i)=>{R.push({id:'ca-'+i,t:f.t,cat:'current',cats:['current'],type:'Exam Update',subject:'Current Affairs',lang:'Hindi',desc:f.d+' • Source: SarkariNetwork (17 Dec 2026 snapshot)',href:f.u,external:true,added:'2026-12-17',download:false,read:true,icon:'📰',kw:(f.t+' current affairs update').toLowerCase()});});
+ return R;
+}
+function libAll(){
+ const admin=libAdminData().resources.filter(r=>r.status==='published');
+ return libBaseResources().concat(admin);
+}
+function libById(id){return libAll().find(r=>r.id===id)||libAdminData().resources.find(r=>r.id===id);}
+function libCount(cat){return libAll().filter(r=>(r.cats||[r.cat]).includes(cat)).length;}
+function libCard(r){
+ const u=libUser(),bm=u.bookmarks.includes(r.id);
+ return '<div class="acard" style="display:flex;gap:12px;align-items:flex-start"><div style="font-size:44px;line-height:1">'+(r.icon||'📚')+'</div><div style="flex:1;min-width:0"><b style="font-size:18px">'+esc(r.t)+'</b>'
+ +'<div>'+(r.official?'<span class="tag" style="background:#e9f9ee">✔ Official</span>':'')+'<span class="tag">'+esc(r.type||'Resource')+'</span>'+(r.subject?'<span class="tag">'+esc(r.subject)+'</span>':'')+(r.lang?'<span class="tag">'+esc(r.lang)+'</span>':'')+(r.cls?'<span class="tag">Class '+esc(r.cls)+'</span>':'')+(r.board?'<span class="tag">'+esc(r.board)+'</span>':'')+(r.exam?'<span class="tag">'+esc(r.exam)+'</span>':'')+'</div>'
+ +'<p style="margin:6px 0">'+esc(r.desc||'')+'</p>'
+ +'<button class="abtn" onclick="libOpen(\''+r.id+'\')">📖 '+(libLang==='en'?'View / Read':'Dekho / Padho')+'</button>'
+ +(r.download&&r.href?'<a class="abtn green" style="text-decoration:none" href="'+esc(r.href)+'" download onclick="libCountDl(\''+r.id+'\')">⬇ Download'+(r.size?' ('+esc(r.size)+')':'')+'</a>':'')
+ +'<button class="abtn yellow" onclick="libToggleBookmark(\''+r.id+'\')">'+(bm?'🔖 Saved':'🔖 Bookmark')+'</button>'
+ +'</div></div>';
+}
+function libSection(title,items){
+ if(!items.length)return '';
+ return '<h3>'+title+'</h3>'+items.map(libCard).join('');
+}
+function libHead(){
+ const u=window.szUser;
+ return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:38px">📚</span><div style="flex:1"><h2 style="margin:0">Free Digital Library</h2><small>Explore, Read and Learn — खोजो, पढ़ो, सीखो</small></div>'
+ +'<button class="chip" onclick="libSetLang(\'hi\')">हिंदी</button><button class="chip" onclick="libSetLang(\'en\')">English</button>'
+ +'<button class="chip" onclick="libGo(\'history\')">🔔</button>'
+ +'<button class="chip" onclick="showPanel(\'login\')">👤 '+(u?esc(u.displayName||u.email||'Profile'):'Login')+'</button></div>'
+ +'<div class="acard" style="background:linear-gradient(100deg,#dff2ff,#e9f9ee);text-align:center"><h3 style="font-size:26px;margin:6px 0">Your Complete Digital Study Library</h3><p>Find educational books, notes, PDFs and exam preparation resources in one place.</p>'
+ +'<input class="ainput" id="libQ" list="libSuggest" placeholder="Search books, notes, subjects, exams or PDFs..." value="'+esc(libSearchQ)+'" oninput="libSearchQ=this.value;libRenderResults()">'
+ +'<datalist id="libSuggest">'+libAll().map(r=>'<option value="'+esc(r.t)+'">').join('')+'</datalist>'
+ +'<div class="chips" style="justify-content:center">'
+ +[['home','🏠 Library Home'],['shelf','📚 My Bookshelf'],['bookmarks','🔖 Bookmarks'],['history','🕘 Recently Viewed'],['admin','🛠️ Admin Library']].map(x=>'<button class="chip'+(libView.name===x[0]?' on':'')+'" onclick="libGo(\''+x[0]+'\')">'+x[1]+'</button>').join('')
+ +'</div></div><div id="libResults"></div>';
+}
+function libSetLang(l){libLang=l;store.set('libLang',l);renderLibrary();}
+function libGo(name,arg){libView={name:name,arg:arg};renderLibrary();const el=$('panel-library');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function libFiltered(){
+ let items=libAll();
+ const q=libSearchQ.trim().toLowerCase();
+ if(q)items=items.filter(r=>(r.t+' '+(r.desc||'')+' '+(r.subject||'')+' '+(r.exam||'')+' '+(r.author||'')+' '+(r.kw||'')).toLowerCase().includes(q));
+ if(libF.cat)items=items.filter(r=>(r.cats||[r.cat]).includes(libF.cat));
+ if(libF.lang)items=items.filter(r=>(r.lang||'').includes(libF.lang));
+ if(libF.exam)items=items.filter(r=>r.exam===libF.exam);
+ if(libF.subject)items=items.filter(r=>r.subject===libF.subject);
+ if(libF.type)items=items.filter(r=>r.type===libF.type);
+ if(libF.cls)items=items.filter(r=>!r.cls||String(r.cls)===String(libF.cls));
+ if(libF.board)items=items.filter(r=>!r.board||r.board===libF.board);
+ if(libSort==='latest')items.sort((a,b)=>String(b.added||'').localeCompare(String(a.added||'')));
+ if(libSort==='oldest')items.sort((a,b)=>String(a.added||'').localeCompare(String(b.added||'')));
+ if(libSort==='az')items.sort((a,b)=>a.t.localeCompare(b.t));
+ return items;
+}
+function libFilterBar(){
+ const subjects=[...new Set(libAll().map(r=>r.subject).filter(Boolean))];
+ const types=[...new Set(libAll().map(r=>r.type).filter(Boolean))];
+ const sel=(id,label,vals,cur)=>'<label class="alabel">'+label+'<select class="ainput" onchange="libF.'+id+'=this.value;libRenderResults()"><option value="">Sab</option>'+vals.map(v=>'<option '+(cur===v?'selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>';
+ return '<div class="grid2">'+sel('lang','Language',['Hindi','English'],libF.lang)+sel('exam','Exam',LIB_EXAMS,libF.exam)+sel('subject','Subject',subjects,libF.subject)+sel('type','Resource Type',types,libF.type)
+ +'<label class="alabel">Sort<select class="ainput" onchange="libSort=this.value;libRenderResults()"><option value="latest"'+(libSort==='latest'?' selected':'')+'>Latest First</option><option value="oldest"'+(libSort==='oldest'?' selected':'')+'>Oldest First</option><option value="az"'+(libSort==='az'?' selected':'')+'>Alphabetical</option></select></label></div>';
+}
+function libRenderResults(){
+ const box=$('libResults');if(!box)return;
+ if(libView.name!=='home'&&!libSearchQ){box.innerHTML='';return;}
+ if(!libSearchQ&&!libF.lang&&!libF.exam&&!libF.subject&&!libF.type){box.innerHTML='';return;}
+ const items=libFiltered();
+ box.innerHTML='<h3>🔍 Search Results ('+items.length+')</h3>'+libFilterBar()
+ +(items.length?items.map(libCard).join(''):'<div class="notebox">❌ No Results Found — kuch nahi mila. Dusra shabd try karo, jaise: Maths, Haryana, Formula, Notes.</div>');
+}
+function libHome(){
+ const u=libUser(),all=libAll();
+ let h='<div class="grid2">'+LIB_CATS.map(c=>'<div class="acard" style="text-align:center;cursor:pointer" onclick="libGo(\'cat\',\''+c[0]+'\')"><div style="font-size:40px">'+c[1]+'</div><b>'+c[2]+'</b><p>'+c[3]+'</p><span class="tag">'+libCount(c[0])+' resources</span><br><button class="abtn green">Explore →</button></div>').join('')+'</div>';
+ const recent=all.slice().sort((a,b)=>String(b.added||'').localeCompare(String(a.added||''))).slice(0,4);
+ h+=libSection('🆕 Recently Added / New Arrivals',recent);
+ h+=libSection('⭐ Featured Resources',all.filter(r=>r.featured));
+ const viewed=all.filter(r=>(u.views[r.id]||0)>0).sort((a,b)=>(u.views[b.id]||0)-(u.views[a.id]||0)).slice(0,4);
+ h+=libSection('👁️ Most Viewed (tumhare phone par)',viewed);
+ h+=libSection('📝 Popular Study Notes',all.filter(r=>r.cat==='notes').slice(0,4));
+ const hist=u.history.slice(0,3).map(x=>libById(x.id)).filter(Boolean);
+ h+=libSection('🕘 Continue Reading',hist);
+ return h;
+}
+function libCatPage(cat){
+ const c=LIB_CATS.find(x=>x[0]===cat)||['','📚',cat,''];
+ let h='<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button><h3>'+c[1]+' '+c[2]+'</h3><p>'+c[3]+'</p>';
+ if(cat==='school'){
+  h+='<div class="chips">'+[6,7,8,9,10,11,12].map(n=>'<button class="chip'+(libF.cls==n?' on':'')+'" onclick="libF.cls=\''+n+'\';renderLibrary()">Class '+n+'</button>').join('')+'</div>'
+  +'<div class="chips">'+['NCERT','HBSE','CBSE'].map(b=>'<button class="chip'+(libF.board===b?' on':'')+'" onclick="libF.board=\''+b+'\';renderLibrary()">'+b+'</button>').join('')+'</div>'
+  +'<p>Class '+(libF.cls||'6–12')+' • Board '+(libF.board||'sab')+' — subject chuno:</p><div class="chips">'
+  +['Maths','Science','English','Hindi','Social Science','Computer','Physics','Chemistry','Biology'].map(s=>'<button class="chip" onclick="libF.subject=\''+s+'\';libGo(\'searchcat\',\'school\')">'+s+'</button>').join('')+'</div>'
+  +'<div class="notebox">Copyright wali board kitaabein yahan copy nahi ki gayi hain. Official NCERT/HBSE/CBSE link se asal kitaab padho, aur hamare notes yahin padho.</div>';
+ }
+ if(cat==='exambooks'){
+  h+='<div class="chips">'+LIB_EXAMS.map(e=>'<button class="chip" onclick="libF.exam=\''+e+'\';libGo(\'searchcat\',\'exambooks\')">'+e+'</button>').join('')+'</div>';
+ }
+ if(cat==='notes'){
+  h+='<div class="chips">'+LIB_NOTE_TYPES.map(t=>'<button class="chip" onclick="libF.type=\''+t+'\';libGo(\'searchcat\',\'notes\')">'+t+' ('+libAll().filter(r=>r.type===t).length+')</button>').join('')+'</div>';
+ }
+ if(cat==='maths'||cat==='reasoning'){
+  const topics=cat==='maths'?LIB_MATHS_TOPICS:LIB_REASON_TOPICS;
+  h+='<div class="chips">'+topics.map(t=>'<button class="chip" onclick="libTopic(\''+cat+'\',\''+t+'\')">'+t+'</button>').join('')+'</div><div id="libTopicBox"></div>';
+ }
+ if(cat==='current'){
+  h+='<div class="chips">'+['Daily Current Affairs','Haryana Current Affairs','National','International','Government Schemes','Sports','Awards'].map(t=>'<button class="chip" onclick="libGo(\'searchcat\',\'current\')">'+t+'</button>').join('')+'</div>'
+  +'<div class="notebox">Neeche asal exam update hain, date aur source ke saath. Jhoothi khabar nahi lagayi gayi hai. Monthly PDF admin jodega to yahin dikhega.</div>';
+ }
+ if(cat==='gov')h+='<div class="notebox">✔ Official wale link sarkari website par jate hain. Hamare banaye notes ko government document nahi likha gaya hai.</div>';
+ if(cat==='pyq')h+='<div class="notebox">Practice paper aur official sample paper alag-alag saaf likhe hain. Unofficial ko official nahi bataya gaya hai.</div>';
+ const items=libAll().filter(r=>(r.cats||[r.cat]).includes(cat));
+ h+=items.length?items.map(libCard).join(''):'<div class="notebox">📭 Abhi is category me koi resource nahi hai. Admin jodega to yahin dikhega.</div>';
+ return h;
+}
+function libTopic(cat,topic){
+ const items=libAll().filter(r=>(r.topic===topic)||(r.t.toLowerCase().includes(topic.toLowerCase())));
+ $('libTopicBox').innerHTML='<h4>'+esc(topic)+'</h4>'+(items.length?items.map(libCard).join(''):'<div class="notebox">📭 Is topic ke notes abhi taiyaar nahi hain — jald jode jayenge. Tab tak Mathematics Master Book me ye chapter padho.</div>');
+ $('libTopicBox').scrollIntoView({behavior:'smooth'});
+}
+function libOpen(id){
+ const r=libById(id);if(!r)return;
+ const u=libUser();u.views[id]=(u.views[id]||0)+1;
+ u.history=[{id:id,at:new Date().toISOString()}].concat(u.history.filter(x=>x.id!==id)).slice(0,30);
+ libSaveUser(u);
+ libView={name:'detail',arg:id};renderLibrary();
+}
+function libCountDl(id){const u=libUser();u.downloads[id]=(u.downloads[id]||0)+1;libSaveUser(u);}
+function libToggleBookmark(id){
+ const u=libUser();
+ if(u.bookmarks.includes(id))u.bookmarks=u.bookmarks.filter(x=>x!==id);else u.bookmarks.unshift(id);
+ libSaveUser(u);renderLibrary();
+}
+function libDetail(id){
+ const r=libById(id);if(!r)return '<div class="notebox">Resource nahi mila.</div>';
+ const u=libUser(),prog=u.progress[id]||{};
+ const rows=[['Author',r.author],['Publisher',r.publisher],['Edition',r.edition],['Year',r.year],['Subject',r.subject],['Class',r.cls],['Board',r.board],['Exam',r.exam],['Language',r.lang],['Pages',r.pages],['File Type',r.pdf?'PDF':r.type],['File Size',r.size],['Added',r.added],['Authority',r.authority]].filter(x=>x[1]);
+ let h='<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button>'
+ +'<div class="acard" style="display:flex;gap:14px;flex-wrap:wrap"><div style="font-size:84px">'+(r.icon||'📚')+'</div><div style="flex:1;min-width:220px"><h3 style="margin:4px 0">'+esc(r.t)+'</h3><p>'+esc(r.desc||'')+'</p>'
+ +rows.map(x=>'<div><b>'+x[0]+':</b> '+esc(x[1])+'</div>').join('')
+ +(prog.page?'<p>📖 Tum page <b>'+prog.page+'</b> tak padh chuke ho'+(prog.at?' ('+esc(prog.at)+')':'')+'</p>':'')
+ +'<div style="margin-top:10px">'
+ +(r.pdf?'<button class="abtn green" onclick="libReadPdf(\''+r.id+'\')">📖 Read Online (yahin padho)</button>':'')
+ +(r.body?'<button class="abtn green" onclick="libReadText(\''+r.id+'\')">📖 Read Online</button>':'')
+ +(r.external?'<a class="abtn green" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(r.href)+'">🌐 Official Website Kholo ↗</a>':'')
+ +(r.paper!=null?'<button class="abtn green" onclick="startPaper('+r.paper+')">▶ Practice Paper Do</button>':'')
+ +(r.download&&r.href?'<a class="abtn" style="text-decoration:none" href="'+esc(r.href)+'" download onclick="libCountDl(\''+r.id+'\')">⬇ Download PDF'+(r.size?' ('+esc(r.size)+')':'')+'</a>':'<span class="tag">Download allowed nahi hai</span>')
+ +'<button class="abtn yellow" onclick="libToggleBookmark(\''+r.id+'\')">'+(u.bookmarks.includes(r.id)?'🔖 Saved':'🔖 Bookmark / Favorite')+'</button>'
+ +'<button class="abtn light" onclick="libShare(\''+r.id+'\')">🔗 Share</button>'
+ +'<button class="abtn red" onclick="libReport(\''+r.id+'\')">⚠️ Report Problem</button></div>'
+ +'<div style="margin-top:8px"><label class="alabel">My Bookshelf me jodo: <select class="ainput" id="libShelfSel">'+Object.keys(u.shelf).map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></label>'
+ +'<button class="abtn" onclick="libAddShelf(\''+r.id+'\')">📚 Bookshelf Me Jodo</button></div>'
+ +'</div></div><div id="libReader"></div>';
+ const rel=libAll().filter(x=>x.id!==r.id&&(x.subject===r.subject||x.cat===r.cat)).slice(0,4);
+ h+=libSection('🔗 Related Resources',rel);
+ return h;
+}
+function libShare(id){
+ const r=libById(id);const text=r.t+' — MNP Student Zone Free Digital Library: '+location.href.split('#')[0]+'#library';
+ if(navigator.share)navigator.share({title:r.t,text:text}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('✅ Link copy ho gaya'));
+}
+function libAddShelf(id){
+ const u=libUser(),c=$('libShelfSel').value;
+ if(!u.shelf[c].includes(id))u.shelf[c].unshift(id);
+ libSaveUser(u);alert('✅ "'+c+'" bookshelf me jud gaya');
+}
+function libReadText(id){
+ const r=libById(id);
+ $('libReader').innerHTML='<div class="acard"><h3>📖 '+esc(r.t)+'</h3><p style="font-size:18px;line-height:1.8;white-space:pre-wrap">'+esc(r.body||'')+'</p>'
+ +'<button class="abtn green" onclick="libDownloadText(\''+r.id+'\')">⬇ Notes Download Karo (.txt)</button></div>';
+ $('libReader').scrollIntoView({behavior:'smooth'});
+}
+function libDownloadText(id){
+ const r=libById(id);libCountDl(id);
+ const blob=new Blob([r.t+'\n\n'+(r.body||r.desc||'')+'\n\n— MNP Student Zone'],{type:'text/plain'});
+ const a=document.createElement('a');a.download=r.t.replace(/[^\w]+/g,'-')+'.txt';a.href=URL.createObjectURL(blob);a.click();
+}
+function libReadPdf(id){
+ const r=libById(id),u=libUser();
+ libReader={id:id,page:(u.progress[id]&&u.progress[id].page)||1,zoom:100};
+ libRenderReader();
+}
+function libPdfSrc(){
+ const r=libById(libReader.id);
+ return r.href+'#page='+libReader.page+'&zoom='+libReader.zoom;
+}
+function libRenderReader(){
+ const r=libById(libReader.id),u=libUser();
+ u.progress[r.id]={page:libReader.page,at:new Date().toLocaleDateString('hi-IN')};libSaveUser(u);
+ $('libReader').innerHTML='<div class="acard" id="libReaderCard"><h3>📖 '+esc(r.t)+'</h3>'
+ +'<div class="chips"><button class="chip" onclick="libPage(-1)">⬅ Pichla Page</button>'
+ +'<span class="tag" style="font-size:16px">Page <input type="number" min="1" '+(r.pages?'max="'+r.pages+'"':'')+' value="'+libReader.page+'" style="width:64px;font-size:16px" onchange="libGotoPage(this.value)"> / '+(r.pages||'?')+'</span>'
+ +'<button class="chip" onclick="libPage(1)">Agla Page ➡</button>'
+ +'<button class="chip" onclick="libZoom(25)">🔍+ Zoom In</button><button class="chip" onclick="libZoom(-25)">🔍− Zoom Out</button>'
+ +'<button class="chip" onclick="libFit(\'width\')">↔ Fit Width</button><button class="chip" onclick="libFit(\'page\')">▭ Fit Page</button>'
+ +'<button class="chip" onclick="libFullscreen()">⛶ Full Screen</button>'
+ +'<button class="chip" onclick="libBookmarkPage()">🔖 Is Page Ko Bookmark Karo</button>'
+ +(r.download?'<a class="chip" style="text-decoration:none" href="'+esc(r.href)+'" download onclick="libCountDl(\''+r.id+'\')">⬇ Download</a>':'')
+ +'<a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(r.href)+'">↗ Badi Screen Me Kholo</a></div>'
+ +'<p>PDF ke andar shabd khojna ho to "Badi Screen Me Kholo" dabakar browser ka Find (⋮ menu) use karo. Tumhara last page yaad rakha jata hai.</p>'
+ +'<iframe title="PDF Reader" src="'+esc(libPdfSrc())+'" style="width:100%;height:72vh;border:2px solid #bfdbfe;border-radius:12px;background:#fff"></iframe>'
+ +'<p>PDF na khule to internet check karo, ya Download karke padho.</p></div>';
+ $('libReader').scrollIntoView({behavior:'smooth'});
+}
+function libPage(d){const r=libById(libReader.id);libReader.page=Math.max(1,Math.min(r.pages||9999,libReader.page+d));libRenderReader();}
+function libGotoPage(v){const r=libById(libReader.id);libReader.page=Math.max(1,Math.min(r.pages||9999,parseInt(v)||1));libRenderReader();}
+function libZoom(d){libReader.zoom=Math.max(50,Math.min(300,libReader.zoom+d));libRenderReader();}
+function libFit(m){libReader.zoom=m==='width'?125:75;libRenderReader();}
+function libFullscreen(){const el=$('libReaderCard');if(el&&el.requestFullscreen)el.requestFullscreen();}
+function libBookmarkPage(){
+ const u=libUser();
+ u.pageBookmarks.unshift({id:libReader.id,page:libReader.page,at:new Date().toLocaleDateString('hi-IN')});
+ libSaveUser(u);alert('🔖 Page '+libReader.page+' bookmark ho gaya');
+}
+function libShelfPage(){
+ const u=libUser();
+ let h='<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button><h3>📚 My Bookshelf</h3>'
+ +'<p>'+(window.szUser?'Login hai — bookshelf tumhare account se judi hai.':'Bina login bookshelf is phone/browser me save hai. Login karne par account se judegi.')+'</p>'
+ +'<input class="ainput" id="libNewColl" placeholder="Nayi collection ka naam, jaise: Haryana CET Preparation"><button class="abtn green" onclick="libNewCollection()">➕ Collection Banao</button>';
+ Object.keys(u.shelf).forEach(c=>{
+  const items=u.shelf[c].map(libById).filter(Boolean);
+  h+='<h4>📁 '+esc(c)+' ('+items.length+') <button class="chip" onclick="libRenameCollection(\''+esc(c).replace(/'/g,"\\'")+'\')">✏️ Naam Badlo</button></h4>'
+  +(items.length?items.map(r=>libCard(r)+'<button class="abtn red" onclick="libRemoveShelf(\''+esc(c).replace(/'/g,"\\'")+'\',\''+r.id+'\')">Bookshelf Se Hatao</button>').join(''):'<div class="notebox">📭 Is collection me abhi kuch nahi hai. Kisi book par "Bookshelf Me Jodo" dabao.</div>');
+ });
+ return h;
+}
+function libNewCollection(){
+ const name=($('libNewColl').value||'').trim();if(!name){alert('Naam likho');return;}
+ const u=libUser();if(!u.shelf[name])u.shelf[name]=[];libSaveUser(u);renderLibrary();
+}
+function libRenameCollection(old){
+ const name=prompt('Naya naam likho:',old);if(!name||name===old)return;
+ const u=libUser();u.shelf[name]=u.shelf[old];delete u.shelf[old];libSaveUser(u);renderLibrary();
+}
+function libRemoveShelf(c,id){const u=libUser();u.shelf[c]=u.shelf[c].filter(x=>x!==id);libSaveUser(u);renderLibrary();}
+function libBookmarksPage(){
+ const u=libUser();
+ let items=u.bookmarks.map(libById).filter(Boolean);
+ let h='<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button><h3>🔖 My Bookmarks ('+items.length+')</h3>'+libFilterBar();
+ const q=libSearchQ.toLowerCase();
+ items=items.filter(r=>(!q||r.t.toLowerCase().includes(q))&&(!libF.subject||r.subject===libF.subject)&&(!libF.exam||r.exam===libF.exam)&&(!libF.type||r.type===libF.type));
+ h+=items.length?items.map(libCard).join(''):'<div class="notebox">📭 Abhi koi bookmark nahi hai. Kisi book/notes par 🔖 Bookmark dabao.</div>';
+ if(u.pageBookmarks.length)h+='<h4>🔖 Bookmark Kiye Page</h4>'+u.pageBookmarks.map(p=>{const r=libById(p.id);return r?'<div class="jobrow"><div><b>'+esc(r.t)+'</b> — Page '+p.page+' <small>('+esc(p.at)+')</small></div><button class="abtn" onclick="libOpen(\''+r.id+'\');setTimeout(function(){libReadPdf(\''+r.id+'\')},50)">📖 Wahi Page Kholo</button></div>':'';}).join('');
+ return h;
+}
+function libHistoryPage(){
+ const u=libUser();
+ let h='<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button><h3>🕘 Recently Viewed / Continue Reading</h3>';
+ if(!u.history.length)return h+'<div class="notebox">📭 Abhi kuch nahi padha. Library se koi book kholo, yahan dikhega.</div>';
+ h+=u.history.map(x=>{const r=libById(x.id);if(!r)return '';const p=u.progress[x.id]||{};
+  return '<div class="jobrow"><div><b>'+esc(r.t)+'</b><p>Last khola: '+esc(new Date(x.at).toLocaleString('hi-IN'))+(p.page?' • Page '+p.page+' tak padha':'')+'</p></div><button class="abtn green" onclick="libOpen(\''+r.id+'\')">▶ Continue Reading</button></div>';}).join('');
+ h+='<button class="abtn red" onclick="libClearHistory()">🗑️ Reading History Saaf Karo</button>';
+ return h;
+}
+function libClearHistory(){const u=libUser();u.history=[];libSaveUser(u);renderLibrary();}
+function libReport(id){
+ const r=libById(id);
+ const cats=['Incorrect PDF','Broken File','Wrong Book Details','Missing Pages','Unreadable Document','Wrong Category','Copyright or Permission Concern','Other Issue'];
+ const cat=prompt('Problem chuno (number likho):\n'+cats.map((c,i)=>(i+1)+'. '+c).join('\n'));
+ if(!cat)return;
+ const desc=prompt('Thoda detail likho (chaaho to):')||'';
+ const d=libAdminData();
+ d.reports.unshift({id:'rep-'+Date.now(),resourceId:id,title:r.t,cat:cats[parseInt(cat)-1]||'Other Issue',desc:desc,status:'Pending',at:new Date().toLocaleString('hi-IN'),by:(window.szUser&&window.szUser.email)||'Guest'});
+ libSaveAdmin(d);
+ alert('✅ Report mil gayi. Dhanyavaad! Admin ise check karega.');
+}
+function libAdminPage(){
+ if(!libIsAdmin()){
+  return '<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button><h3>🛠️ Admin Library Manager</h3><div class="notebox">🔒 Ye hissa sirf admin ke liye hai. Admin email (<b>'+LIB_ADMIN_EMAIL+'</b>) se login karo to yahan resource jod/edit/publish kar sakoge. '
+  +(window.szUser?'Abhi tum <b>'+esc(window.szUser.email||'')+'</b> se login ho — ye admin email nahi hai.':'Abhi login nahi hai.')
+  +'<br><button class="abtn" onclick="showPanel(\'login\')">👤 Login Karo</button></div>';
+ }
+ const d=libAdminData(),all=libAll(),u=libUser();
+ const views=Object.values(u.views).reduce((a,b)=>a+b,0),dls=Object.values(u.downloads).reduce((a,b)=>a+b,0);
+ let h='<button class="abtn light" onclick="libGo(\'home\')">⬅ Library Home</button><h3>🛠️ Admin Library Manager</h3>'
+ +'<div class="statgrid">'
+ +[['Published Resources',all.length],['Books',all.filter(r=>/Book/.test(r.type||'')).length],['Notes',all.filter(r=>r.cat==='notes').length],['PDFs',all.filter(r=>r.pdf).length],['Papers',all.filter(r=>r.cat==='pyq').length],['Views (is device)',views],['Downloads (is device)',dls],['Pending Reports',d.reports.filter(r=>r.status==='Pending').length],['Drafts',d.resources.filter(r=>r.status==='draft').length]]
+ .map(s=>'<div class="stat"><b style="font-size:26px">'+s[1]+'</b><br>'+s[0]+'</div>').join('')+'</div>'
+ +'<h4>➕ Naya Resource Jodo</h4><div class="grid2">'
+ +'<label class="alabel">Title*<input class="ainput" id="laTitle"></label>'
+ +'<label class="alabel">Category<select class="ainput" id="laCat">'+LIB_CATS.map(c=>'<option value="'+c[0]+'">'+c[2]+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Type<input class="ainput" id="laType" placeholder="PDF Book / Notes / Paper"></label>'
+ +'<label class="alabel">Subject<input class="ainput" id="laSubject"></label>'
+ +'<label class="alabel">Class<input class="ainput" id="laCls" placeholder="10"></label>'
+ +'<label class="alabel">Board<input class="ainput" id="laBoard" placeholder="HBSE / CBSE / NCERT"></label>'
+ +'<label class="alabel">Exam<input class="ainput" id="laExam" placeholder="Haryana CET Group C"></label>'
+ +'<label class="alabel">Language<select class="ainput" id="laLang"><option>Hindi</option><option>English</option><option>Hindi/English</option></select></label>'
+ +'<label class="alabel">Author<input class="ainput" id="laAuthor"></label>'
+ +'<label class="alabel">Publisher<input class="ainput" id="laPublisher"></label>'
+ +'<label class="alabel">Year<input class="ainput" id="laYear" type="number"></label>'
+ +'<label class="alabel">Pages<input class="ainput" id="laPages" type="number"></label>'
+ +'<label class="alabel">PDF / Link URL<input class="ainput" id="laUrl" placeholder="https://... ya books/..."></label>'
+ +'<label class="alabel">Keywords<input class="ainput" id="laKw"></label></div>'
+ +'<label class="alabel">Description<textarea class="ainput" id="laDesc" rows="2"></textarea></label>'
+ +'<label class="alabel">Notes ka text (PDF na ho to)<textarea class="ainput" id="laBody" rows="3"></textarea></label>'
+ +'<div class="chips"><label><input type="checkbox" id="laDownload" checked> Download Allowed</label><label><input type="checkbox" id="laFeatured"> Featured</label><label><input type="checkbox" id="laLogin"> Login Required</label></div>'
+ +'<button class="abtn green" onclick="libAdminAdd(\'published\')">✅ Publish Karo</button><button class="abtn yellow" onclick="libAdminAdd(\'draft\')">📝 Draft Rakho</button>'
+ +'<h4>📦 Bulk Upload (kai PDF ek saath — draft banege)</h4><input class="ainput" type="file" id="laBulk" accept=".pdf" multiple onchange="libBulk(this)"><p>File ka naam/size draft me save hoga. Publish karne se pehle har file ka URL/permission check karo — bina check publish nahi hoga.</p>'
+ +'<h4>🗂️ Category Jodo</h4><input class="ainput" id="laNewCat" placeholder="Nayi category ka naam"><button class="abtn" onclick="libAdminCat()">Category Jodo</button>'
+ +(d.cats.length?'<p>Tumhari categories: '+d.cats.map(esc).join(', ')+'</p>':'')
+ +'<h4>📚 Tumhare Jode Resource ('+d.resources.length+')</h4>'
+ +(d.resources.length?d.resources.map(r=>'<div class="jobrow"><div><b>'+esc(r.t)+'</b> <span class="tag">'+esc(r.status)+'</span><p>'+esc(r.desc||'')+'</p></div><div>'
+   +'<button class="abtn" onclick="libOpen(\''+r.id+'\')">👁️ Preview</button>'
+   +'<button class="abtn yellow" onclick="libAdminToggle(\''+r.id+'\')">'+(r.status==='published'?'Unpublish':'Publish')+'</button>'
+   +'<button class="abtn" onclick="libAdminFeature(\''+r.id+'\')">'+(r.featured?'⭐ Featured Hatao':'⭐ Featured Karo')+'</button>'
+   +'<button class="abtn red" onclick="libAdminDelete(\''+r.id+'\')">🗑️ Delete</button></div></div>').join('')
+  :'<div class="notebox">Abhi tumne koi resource nahi joda hai.</div>')
+ +'<h4>⚠️ Student Reports ('+d.reports.length+')</h4>'
+ +(d.reports.length?d.reports.map(r=>'<div class="jobrow"><div><b>'+esc(r.title)+'</b> <span class="tag">'+esc(r.cat)+'</span> <span class="tag">'+esc(r.status)+'</span><p>'+esc(r.desc||'')+'<br><small>'+esc(r.at)+' • '+esc(r.by)+'</small></p></div><div>'
+   +['Pending','Under Review','Resolved','Rejected'].map(s=>'<button class="chip'+(r.status===s?' on':'')+'" onclick="libReportStatus(\''+r.id+'\',\''+s+'\')">'+s+'</button>').join('')+'</div></div>').join('')
+  :'<div class="notebox">Koi report nahi aayi hai.</div>')
+ +'<h4>💾 Export / Import</h4><button class="abtn" onclick="libAdminExport()">⬇ Export JSON</button>'
+ +'<label class="abtn light" style="display:inline-block">⬆ Import JSON<input type="file" accept=".json" style="display:none" onchange="libAdminImport(this)"></label>'
+ +'<p>Note: Admin content abhi is browser/device me save hota hai. Sab students ke liye live karne ke liye Export file Muse ko bhejo, site me jod di jayegi.</p>';
+ return h;
+}
+function libAdminAdd(status){
+ const t=$('laTitle').value.trim();if(!t){alert('Title zaroor likho');return;}
+ const d=libAdminData();
+ const url=$('laUrl').value.trim();
+ d.resources.unshift({id:'res-'+Date.now(),t:t,cat:$('laCat').value,cats:[$('laCat').value],type:$('laType').value.trim()||'Resource',
+  subject:$('laSubject').value.trim(),cls:$('laCls').value.trim(),board:$('laBoard').value.trim(),exam:$('laExam').value.trim(),
+  lang:$('laLang').value,author:$('laAuthor').value.trim(),publisher:$('laPublisher').value.trim(),year:$('laYear').value,
+  pages:parseInt($('laPages').value)||'',href:url,pdf:/\.pdf($|\?)/i.test(url),external:/^https?:/i.test(url),
+  desc:$('laDesc').value.trim(),body:$('laBody').value.trim(),kw:$('laKw').value.trim().toLowerCase(),
+  download:$('laDownload').checked,featured:$('laFeatured').checked,loginRequired:$('laLogin').checked,
+  read:true,icon:'📚',added:new Date().toISOString().slice(0,10),status:status});
+ libSaveAdmin(d);alert(status==='published'?'✅ Publish ho gaya':'📝 Draft save ho gaya');renderLibrary();
+}
+function libBulk(inp){
+ const d=libAdminData();let n=0;
+ Array.from(inp.files).forEach(f=>{
+  if(d.resources.some(r=>r.t===f.name)){return;}
+  d.resources.unshift({id:'res-'+Date.now()+'-'+(n++),t:f.name.replace(/\.pdf$/i,''),cat:'notes',cats:['notes'],type:'PDF Notes',
+   subject:'',lang:'Hindi',desc:'Bulk upload draft — publish se pehle URL aur permission check karo.',size:(f.size/1048576).toFixed(1)+' MB',
+   pdf:true,download:false,read:false,icon:'📄',added:new Date().toISOString().slice(0,10),status:'draft'});
+ });
+ libSaveAdmin(d);alert('✅ '+n+' file draft me jud gayi. Check karke publish karo.');renderLibrary();
+}
+function libAdminCat(){
+ const name=$('laNewCat').value.trim();if(!name)return;
+ const d=libAdminData();if(!d.cats.includes(name))d.cats.push(name);libSaveAdmin(d);renderLibrary();
+}
+function libAdminToggle(id){const d=libAdminData();const r=d.resources.find(x=>x.id===id);if(r)r.status=r.status==='published'?'draft':'published';libSaveAdmin(d);renderLibrary();}
+function libAdminFeature(id){const d=libAdminData();const r=d.resources.find(x=>x.id===id);if(r)r.featured=!r.featured;libSaveAdmin(d);renderLibrary();}
+function libAdminDelete(id){if(!confirm('Ye resource delete kar dein?'))return;const d=libAdminData();d.resources=d.resources.filter(x=>x.id!==id);libSaveAdmin(d);renderLibrary();}
+function libReportStatus(id,s){const d=libAdminData();const r=d.reports.find(x=>x.id===id);if(r)r.status=s;libSaveAdmin(d);renderLibrary();}
+function libAdminExport(){
+ const blob=new Blob([JSON.stringify(libAdminData(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.download='mnp-library-admin-content.json';a.href=URL.createObjectURL(blob);a.click();
+}
+function libAdminImport(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=function(){try{libSaveAdmin(JSON.parse(r.result));alert('✅ Import ho gaya');renderLibrary();}catch(e){alert('File sahi nahi hai');}};
+ r.readAsText(f);
 }
 function renderLibrary(){
- const cats=['Sab','PDF Books','Chapter Notes','Formula Sheets'];
- $('libChips').innerHTML=cats.map(c=>'<button class="chip'+(c===libFilter?' on':'')+'" onclick="libFilter=\''+c+'\';renderLibrary()">'+c+'</button>').join('');
- const q=($('libSearch').value||'').toLowerCase();
- const items=libraryItems().filter(x=>(libFilter==='Sab'||x.cat===libFilter)&&(x.t.toLowerCase().includes(q)||x.d.toLowerCase().includes(q)));
- $('libList').innerHTML=items.length?items.map(x=>'<div class="jobrow"><div><b>'+esc(x.t)+'</b> <span class="tag">'+x.cat+'</span><p>'+esc(x.d)+'</p></div>'
-  +(x.href?'<a class="abtn green" style="text-decoration:none" href="'+x.href+'" download>⬇ FREE Download</a>'
-   :x.note?'<button class="abtn" onclick="openNote(\''+x.note.replace(/'/g,"")+'\')">📖 Padho</button>'
-   :'<button class="abtn" onclick="showPanel(\'maths\');openMaths(\''+x.maths.replace(/'/g,"")+'\')">🧮 Dekho</button>')
-  +'</div>').join(''):'<p>Kuch nahi mila — dusra shabd likh kar khojo.</p>';
+ const box=$('libraryApp');if(!box)return;
+ let body='';
+ if(libView.name==='home')body=libHome();
+ else if(libView.name==='cat')body=libCatPage(libView.arg);
+ else if(libView.name==='searchcat'){libF.cat=libView.arg;body='<button class="abtn light" onclick="libF={cat:\'\',lang:\'\',exam:\'\',subject:\'\',type:\'\',cls:\'\',board:\'\'};libGo(\'home\')">⬅ Library Home</button>'+libFilterBar()+(libFiltered().length?libFiltered().map(libCard).join(''):'<div class="notebox">📭 Is filter me kuch nahi mila.</div>');}
+ else if(libView.name==='detail')body=libDetail(libView.arg);
+ else if(libView.name==='shelf')body=libShelfPage();
+ else if(libView.name==='bookmarks')body=libBookmarksPage();
+ else if(libView.name==='history')body=libHistoryPage();
+ else if(libView.name==='admin')body=libAdminPage();
+ box.innerHTML=libHead()+body;
+ libRenderResults();
 }
 function openNote(k){
- $('libView').innerHTML='<div class="acard"><h3>📖 '+esc(k)+'</h3><p style="font-size:17px">'+esc(NOTES[k])+'</p><button class="abtn yellow" onclick="toggleBookmark(\'Note:'+k.replace(/'/g,"")+'\');renderLibrary()">🔖 Bookmark Karo</button></div>';
- $('libView').scrollIntoView({behavior:'smooth'});
+ const t=SCH_TOPICS.find(x=>x.t===k);
+ if(t)libOpen('note-'+SCH_TOPICS.indexOf(t));
 }
 
 /* ---------- Maths / Reasoning Zones ---------- */
