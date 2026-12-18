@@ -2033,7 +2033,7 @@ function schChapterHtml(ch){
  }else{
   h+='<div class="notebox">📭 Is chapter ke notes abhi taiyaar nahi hain — jald jode jayenge. Tab tak neeche official kitaab se padho aur subject practice do. Jhoothe notes nahi dikhaye gaye hain.</div>';
  }
- h+='<p><button class="abtn light" onclick="szOpenInSite(\'NCERT Official Kitaabein\',\'https://ncert.nic.in/textbook.php\')">📚 Official NCERT Kitaab Yahin Kholo</button> '
+ h+='<p><button class="abtn light" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📚 Official NCERT Kitaab Yahin Kholo</button> '
  +'<button class="abtn yellow" onclick="toggleBookmark(\''+schSubject+':'+ch.replace(/'/g,'')+'\');renderSchool()">'+(bm?'🔖 Bookmark Hatao':'🔖 Bookmark Karo')+'</button> '
  +'<button class="abtn '+(done?'light':'green')+'" onclick="schToggleDone()">'+(done?'↩ Baaki Mark Karo':'✅ Chapter Poora Mark Karo')+'</button></p>'
  +'<p><button class="abtn green" onclick="schStartChapterQuiz(false)">✏️ Practice MCQs</button> '
@@ -2050,11 +2050,11 @@ function schLibraryHtml(){
  +'<div class="grid2">'
  +'<div class="acard"><b>🧮 गणित की जादुई ट्रिक्स</b><p>35 Maths Tricks Book (PDF) — Mahakal Net Point ki apni kitaab, FREE</p><a class="abtn green" style="text-decoration:none" href="'+window.BOOK1+'" download>⬇ FREE Download</a></div>'
  +'<div class="acard"><b>📘 Mathematics Master Book</b><p>39 Chapter, poori Maths (PDF) — FREE</p><a class="abtn green" style="text-decoration:none" href="'+window.BOOK2+'" download>⬇ FREE Download</a></div>'
- +'<div class="acard"><b>🏛️ NCERT Official Kitaabein</b><p>Class '+schClass+' '+schSubject+' ki sarkari kitaab official website se FREE download karo. Button dabane par hamari website ke andar hi khulegi.</p><button class="abtn" onclick="szOpenInSite(\'NCERT Official Kitaabein\',\'https://ncert.nic.in/textbook.php\')">📖 NCERT Kitaab Yahin Kholo</button></div>'
- +'<div class="acard"><b>🏫 HBSE (BSEH Bhiwani) Official</b><p>Haryana Board ki e-books aur jaankari official website par hai.</p><button class="abtn" onclick="szOpenInSite(\'HBSE Official Website\',\'https://bseh.org.in/\')">📖 HBSE Yahin Kholo</button></div>'
+ +'<div class="acard"><b>🏛️ NCERT Official Kitaabein</b><p>Class '+schClass+' '+schSubject+' ki sarkari kitaab official website se FREE download karo. Button dabane par hamari website ke andar hi khulegi.</p><button class="abtn" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📖 NCERT Kitaab Yahin Kholo</button></div>'
+ +'<div class="acard"><b>🏫 HBSE (BSEH Bhiwani) Official</b><p>Haryana Board ki e-books aur jaankari official website par hai.</p><button class="abtn" onclick="szOpenInSite(\'HBSE Official Website\',\'https://bseh.org.in/\')">📖 HBSE Official Website Kholo</button></div>'
  +'<div class="acard"><b>🎓 CBSE Official Sample Papers</b><p>Class 10 aur 12 ke official sample paper aur marking scheme.</p>'
- +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 10 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html\')">Class 10 Sample Paper Yahin Kholo</button> '
- +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 12 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html\')">Class 12 Sample Paper Yahin Kholo</button></div>'
+ +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 10 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html\')">Class 10 Sample Paper Kholo</button> '
+ +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 12 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html\')">Class 12 Sample Paper Kholo</button></div>'
  +adminBooks.map(b=>'<div class="acard"><b>📕 '+esc(b.title)+'</b><p>'+esc(b.desc||'')+'</p><a class="abtn green" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(b.url)+'">Kholo ↗</a></div>').join('')
  +'</div><p>Kitaabein copy karke yahan nahi rakhi gayi hain — official link se seedha sarkari website se milengi, isliye hamesha taaza edition milega.</p>';
  return h;
@@ -3029,7 +3029,7 @@ function libDetail(id){
  +'<div style="margin-top:10px">'
  +(r.pdf?'<button class="abtn green" onclick="libReadPdf(\''+r.id+'\')">📖 Read Online (yahin padho)</button>':'')
  +(r.body?'<button class="abtn green" onclick="libReadText(\''+r.id+'\')">📖 Read Online</button>':'')
- +(r.external?'<button class="abtn green" onclick="szOpenInSite(\''+esc(r.t).replace(/'/g,'')+'\',\''+esc(r.href)+'\')">📖 Yahin Kholo / Padho</button><div class="notebox">ℹ️ <b>'+esc(r.t)+'</b><br>'+esc(r.desc||'')+'<br>Ye official jaankari hai — upar wala button dabane par hamari website ke andar hi khulega, bahar jaakar select nahi karna padega.</div>':'')
+ +(r.id==='off-ncert'?'<button class="abtn green" onclick="szOpenNcert(libF.cls||10,libF.subject||\'Maths\',\'Hindi\')">📖 NCERT Kitaab Yahin Kholo</button>':r.external?'<button class="abtn green" onclick="szOpenInSite(\''+esc(r.t).replace(/'/g,'')+'\',\''+esc(r.href)+'\')">📖 Yahin Kholo / Padho</button><div class="notebox">ℹ️ <b>'+esc(r.t)+'</b><br>'+esc(r.desc||'')+'<br>Upar wala button dabao — book ya official website seedha khulegi, khaali page nahi aayega.</div>':'')
  +(r.paper!=null?'<button class="abtn green" onclick="startPaper('+r.paper+')">▶ Practice Paper Do</button>':'')
  +(r.download&&r.href?'<a class="abtn" style="text-decoration:none" href="'+esc(r.href)+'" download onclick="libCountDl(\''+r.id+'\')">⬇ Download PDF'+(r.size?' ('+esc(r.size)+')':'')+'</a>':'<span class="tag">Download allowed nahi hai</span>')
  +'<button class="abtn yellow" onclick="libToggleBookmark(\''+r.id+'\')">'+(u.bookmarks.includes(r.id)?'🔖 Saved':'🔖 Bookmark / Favorite')+'</button>'
@@ -5570,19 +5570,72 @@ header{flex-wrap:nowrap}header .brand{min-width:0}header .brand b,header .brand 
  <div class="vbar"><button class="abtn sz-redback" onclick="szCloseViewer()">← Back</button><b id="szViewerTitle">Book</b>
  <a id="szViewerDl" class="abtn green" style="text-decoration:none;display:none" download>⬇ Download</a>
  <a id="szViewerExt" class="abtn light" style="text-decoration:none" target="_blank" rel="noopener">Official Site ↗</a></div>
- <div class="vnote">📖 Ye hamari website ke andar hi khula hai. Agar andar na dikhe to upar <b>Official Site</b> dabao, ya PDF hai to <b>Download</b> karo.</div>
+ <div class="vnote" id="szViewerNote">📖 Book yahin khulegi.</div>
+ <div id="szViewerFallback" style="padding:18px 14px;text-align:center;background:#fff"></div>
  <iframe id="szViewerFrame" title="Book / Official page"></iframe>
 </div>
 <script>
 window.szOpenInSite=function(title,url){
  var v=document.getElementById('szViewer');if(!v){window.open(url,'_blank');return;}
+ var abs;try{abs=new URL(url,location.href).href;}catch(e){abs=url;}
+ var isPdf=/\.pdf(\?|#|$)/i.test(abs);
  document.getElementById('szViewerTitle').textContent=title||'Book';
- var f=document.getElementById('szViewerFrame');f.src=url;
+ var f=document.getElementById('szViewerFrame'),fb=document.getElementById('szViewerFallback'),note=document.getElementById('szViewerNote');
  var dl=document.getElementById('szViewerDl');
- if(/\.pdf(\?|#|$)/i.test(url)){dl.style.display='';dl.href=url;}else dl.style.display='none';
- document.getElementById('szViewerExt').href=url;
+ document.getElementById('szViewerExt').href=abs;
+ if(isPdf){
+  dl.style.display='';dl.href=abs;
+  note.innerHTML='📖 Book neeche khul rahi hai. Na dikhe to <b>Download</b> dabao.';
+  fb.innerHTML='<a class="abtn green" style="text-decoration:none;font-size:19px;padding:14px 22px" href="'+abs+'" download>⬇ Book Download Karo</a> '
+   +'<a class="abtn" style="text-decoration:none;font-size:19px;padding:14px 22px" href="'+abs+'" target="_blank" rel="noopener">📖 Book Kholo</a>';
+  f.style.display='';f.src='https://docs.google.com/viewer?url='+encodeURIComponent(abs)+'&embedded=true';
+ }else{
+  dl.style.display='none';
+  note.innerHTML='🏛️ Ye sarkari website hai.';
+  fb.innerHTML='<div style="font-size:54px">🏛️</div><h3 style="margin:8px 0">'+(title||'Official Website')+'</h3>'
+   +'<p style="font-size:17px">Ye website hamari website ke andar nahi khulti.<br>Neeche wala bada button dabao, seedha wahi khulegi.</p>'
+   +'<a class="abtn green" style="text-decoration:none;font-size:20px;padding:16px 26px" href="'+abs+'" target="_blank" rel="noopener">🌐 Official Website Kholo ↗</a>';
+  f.style.display='none';f.src='about:blank';
+ }
  v.classList.add('on');document.body.style.overflow='hidden';
 };
 window.szCloseViewer=function(){var v=document.getElementById('szViewer');v.classList.remove('on');document.getElementById('szViewerFrame').src='about:blank';document.body.style.overflow='';};
+/* NCERT chapter PDF: official pattern ncert.nic.in/textbook/pdf/<code>.pdf
+   code = class letter + medium (e/h) + subject + part + chapter(2 digit) */
+window.szNcertPdf=function(cls,subject,medium,ch){
+ var cl={6:'f',7:'g',8:'h',9:'i',10:'j',11:'k',12:'l'}[cls];if(!cl)return null;
+ var md=(medium==='English')?'e':'h',part=1,code=null,n=ch;
+ if(subject==='Maths'){code=(cls===6?'gp':'mh');if(cls===12&&ch>6){part=2;n=ch-6;}}
+ else if(subject==='Science'&&cls>=7&&cls<=10){code='sc';}
+ else if(subject==='Physics'&&(cls===11||cls===12)){code='ph';if(ch>8){part=2;n=ch-8;}}
+ else if(subject==='Chemistry'&&cls===11){code='ch';if(ch>7){part=2;n=ch-7;}}
+ else if(subject==='Chemistry'&&cls===12){code='ch';if(ch>5){part=2;n=ch-5;}}
+ else if(subject==='Biology'&&(cls===11||cls===12)){code='bo';}
+ if(!code)return null;
+ return 'https://ncert.nic.in/textbook/pdf/'+cl+md+code+part+(n<10?'0':'')+n+'.pdf';
+};
+window.szOpenNcert=function(cls,subject,medium,count){
+ cls=+cls||10;subject=subject||'Maths';medium=medium||'Hindi';
+ var v=document.getElementById('szViewer');if(!v){window.open('https://ncert.nic.in/textbook.php','_blank');return;}
+ var title='NCERT Class '+cls+' '+subject+' ('+medium+' Medium)';
+ document.getElementById('szViewerTitle').textContent=title;
+ document.getElementById('szViewerDl').style.display='none';
+ document.getElementById('szViewerExt').href='https://ncert.nic.in/textbook.php';
+ document.getElementById('szViewerNote').innerHTML='📚 Chapter wala button dabao, book yahin khulegi.';
+ var f=document.getElementById('szViewerFrame');f.style.display='none';f.src='about:blank';
+ var fb=document.getElementById('szViewerFallback'),test=window.szNcertPdf(cls,subject,medium,1);
+ if(test){
+  var total=count||{Maths:13,Science:13,Physics:14,Chemistry:11,Biology:13}[subject]||10;
+  var btns='';
+  for(var i=1;i<=total;i++){var u=window.szNcertPdf(cls,subject,medium,i);
+   btns+='<button class="abtn" style="font-size:18px;padding:14px 18px;margin:5px" onclick="szOpenInSite(\''+title+' — Chapter '+i+'\',\''+u+'\')">📖 Chapter '+i+'</button>';}
+  fb.innerHTML='<div style="font-size:54px">📚</div><h3 style="margin:8px 0">'+title+'</h3><p style="font-size:17px">Kaunsa chapter padhna hai?</p>'+btns;
+ }else{
+  fb.innerHTML='<div style="font-size:54px">📚</div><h3 style="margin:8px 0">'+title+'</h3>'
+   +'<p style="font-size:17px">Is book ka seedha PDF yahan nahi hai.<br>Neeche wala bada button dabao, NCERT ki official website khulegi.</p>'
+   +'<a class="abtn green" style="text-decoration:none;font-size:20px;padding:16px 26px" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">📖 NCERT Book Kholo ↗</a>';
+ }
+ v.classList.add('on');document.body.style.overflow='hidden';
+};
 </script>
 </body></html>
