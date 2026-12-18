@@ -1392,7 +1392,7 @@ $("rsMake").addEventListener("click",function(){
 $("rsPrint").addEventListener("click",function(){
  var w=window.open("","_blank");
  if(!w){toastMsg("Popup allow करो, फिर Print दबाओ");return}
- w.document.write("<html><head><title>Resume</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h3{text-align:center;font-size:28px;margin:0}h4{color:#0b3d91;border-bottom:2px solid #ffd21f;margin:18px 0 6px}</style></head><body>"+$("resumePreview").innerHTML+"<script>window.onload=function(){window.print()}<\/script><script>window.BOOK1="../books/ganit-ki-jadui-tricks.pdf";window.BOOK2="../books/mathematics-master-book.pdf";</script>
+ w.document.write("<html><head><title>Resume</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h3{text-align:center;font-size:28px;margin:0}h4{color:#0b3d91;border-bottom:2px solid #ffd21f;margin:18px 0 6px}</style></head><body>"+$("resumePreview").innerHTML+"<script>window.onload=function(){window.print()}<\/script><script>window.BOOK1="books/ganit-ki-jadui-tricks.pdf";window.BOOK2="books/mathematics-master-book.pdf";</script>
 <script>
 
 /* ===== MNP Student Zone App — sab feature asal me chalte hain ===== */
@@ -1931,7 +1931,7 @@ document.addEventListener('DOMContentLoaded',szInit);
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",
@@ -1943,6 +1943,7 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+setPersistence(auth,browserLocalPersistence).catch(function(){});
 const db = getFirestore(app);
 window.szUser = null;
 window.szSyncProgress = function(p){
@@ -1982,7 +1983,7 @@ window.szAuth = async function(mode){
   }
 };
 onAuthStateChanged(auth,function(user){
-  window.szUser=user;
+  window.szUser=user; try{if(user)localStorage.setItem('mnp_user',JSON.stringify({name:user.displayName||'',email:user.email||''}));else localStorage.removeItem('mnp_user');}catch(e){}
   const btn=document.querySelector('.login');
   const logout=document.getElementById('logoutBtn');
   const forms=document.getElementById('authForms');
