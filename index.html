@@ -272,6 +272,8 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <button class="abtn red" id="logoutBtn" style="display:none" onclick="szAuth('logout\')">Logout</button>
 <p id="authMsg"></p></section>
 
+<section class="apppanel" id="panel-profile"><div id="profileApp"></div></section>
+
 <section class="apppanel" id="panel-dashboard"><h2>📊 Student Dashboard</h2><p id="dashWelcome"></p><div id="dashResume"></div><div class="statgrid" id="dashStats"></div>
 <h3>📝 Test History</h3><div id="dashHistory"></div>
 <h3>❌ Wrong Question Notebook</h3><div id="dashWrong"></div>
@@ -477,7 +479,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <a href="#dashboard"><span>📊</span>Dashboard</a>
 <a href="#library"><span>📚</span>Library</a>
 <a href="#mocktest-sec"><span>📝</span>Tests</a>
-<a href="#login"><span>👤</span>Profile</a>
+<a href="#profile"><span>👤</span>Profile</a>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -5525,8 +5527,15 @@ window.szAuth = async function(mode){
     else msg('⚠️ Login nahi ho paya. Internet check karke dobara try karo; dikkat rahe to thodi der baad aao.');
   }
 };
+window.szSaveProfile=async function(data){
+  if(!auth.currentUser)throw new Error('not-logged-in');
+  if(data.name)await updateProfile(auth.currentUser,{displayName:data.name});
+  await setDoc(doc(db,'users',auth.currentUser.uid),{name:data.name||'',mobile:data.mobile||'',profile:data.profile||{},updatedAt:Date.now()},{merge:true});
+  window.szProfileData=data.profile||{};
+};
+window.szSendPasswordReset=function(email){return sendPasswordResetEmail(auth,email);};
 onAuthStateChanged(auth,function(user){
-  window.szUser=user; try{if(user)localStorage.setItem('mnp_user',JSON.stringify({name:user.displayName||'',email:user.email||''}));else localStorage.removeItem('mnp_user');}catch(e){}
+  window.szUser=user; try{if(user){var oldM={};try{oldM=JSON.parse(localStorage.getItem('mnp_user')||'{}');}catch(x){}localStorage.setItem('mnp_user',JSON.stringify({name:user.displayName||oldM.name||'',email:user.email||'',mobile:oldM.mobile||'',uid:user.uid||''}));}else localStorage.removeItem('mnp_user');}catch(e){}
   const btn=document.querySelector('.login');
   const logout=document.getElementById('logoutBtn');
   const forms=document.getElementById('authForms');
@@ -5541,7 +5550,15 @@ onAuthStateChanged(auth,function(user){
     try{progress.name=user.displayName||'';}catch(e){}
     getDoc(doc(db,'users',user.uid)).then(function(snap){
       try{
-        const cloud=snap.exists()?snap.data().studentProgress:null;
+        const data=snap.exists()?snap.data():{};
+        window.szProfileData=data.profile||{};
+        if(data.name||data.mobile){
+          var mm={};try{mm=JSON.parse(localStorage.getItem('mnp_user')||'{}');}catch(x){}
+          mm.name=data.name||mm.name||user.displayName||'';mm.email=user.email||'';mm.mobile=data.mobile||mm.mobile||'';mm.uid=user.uid||'';
+          try{localStorage.setItem('mnp_user',JSON.stringify(mm));}catch(x){}
+        }
+        if(data.profile&&typeof progress!=='undefined'){progress.profile=Object.assign({},data.profile,progress.profile||{});if(data.name)progress.name=data.name;}
+        const cloud=data.studentProgress;
         if(cloud&&typeof progress!=='undefined'){
           const seen={};const hist=[];
           (cloud.history||[]).concat(progress.history||[]).forEach(function(h){const k=JSON.stringify(h);if(!seen[k]){seen[k]=1;hist.push(h);}});
@@ -5552,7 +5569,7 @@ onAuthStateChanged(auth,function(user){
           if(!progress.lastQuiz)progress.lastQuiz=cloud.lastQuiz||'';
         }
         saveProgress();
-        if(window.renderDashboard)try{renderDashboard();}catch(e){}
+        if(window.renderDashboard)try{renderDashboard();}catch(e){} if(window.renderProfile)try{renderProfile();}catch(e){}
       }catch(e){}
     }).catch(function(){try{saveProgress();}catch(e){}});
   }else{
@@ -8482,6 +8499,7 @@ function buildHome(){
 }
 var HELP={
  'panel-login':['internet','Email और password लिखकर Login करो। नया account हो तो नाम लिखकर “Naya Account Banao” दबाओ। बिना login भी पढ़ाई free है; login से progress account से जुड़ती है।'],
+ 'panel-profile':['internet','यहाँ तुम्हारी असली profile, chapter progress, XP, badges और recent activity दिखती है। Photo बदलने के लिए camera button दबाओ।'],
  'panel-dashboard':['available','यहाँ सिर्फ़ तुम्हारे असली test, score, गलत सवाल और target दिखते हैं। कोई fake rank या progress नहीं है।'],
  'panel-school':['beta','पहले class, फिर subject और chapter चुनो। कुछ chapter के notes अभी बाकी हैं — वहाँ साफ़ लिखा मिलेगा; official NCERT book का link वहीं है।'],
  'panel-exam':['beta','अपनी परीक्षा चुनो, फिर विषय और chapter पढ़कर practice करो। ये MNP practice सवाल हैं, official paper नहीं।'],
@@ -9821,4 +9839,423 @@ renderSchool=function(){
 renderSchool();
 })();
 </script>
+
+<style id="student-profile-css">
+#panel-profile{border:0;background:transparent;box-shadow:none;padding:0;margin:10px 0 22px}
+body:has(#panel-profile.on){background:linear-gradient(180deg,#eef6ff 0,#f8fbff 280px,#f4f9ff 100%)}
+body:has(#panel-profile.on)>header,body:has(#panel-profile.on)>.switch{display:none!important}
+.wrap:has(#panel-profile.on){max-width:1060px;padding:8px 14px 26px}
+#panel-profile>.sz-back,#panel-profile>.sz-tool-help{display:none!important}
+.szprof{max-width:1020px;margin:0 auto;color:#0b2a5b}
+.szprof *{box-sizing:border-box}
+.szprof-top{display:flex;align-items:center;gap:13px;padding:4px 4px 14px}
+.szprof-logo{width:66px;height:66px;flex:0 0 66px;border:3px solid #1565d8;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 4px 14px rgba(21,101,216,.14)}
+.szprof-logo i{font-style:normal;font-size:24px}.szprof-logo b{font-size:17px;color:#0b3d91;letter-spacing:.5px}
+.szprof-brand{flex:1;min-width:0}.szprof-brand b{display:block;font-size:29px;color:#0b3d91;line-height:1.12}.szprof-brand span{font-size:17px;font-weight:700;color:#24507f}
+.szprof-iconbtn{position:relative;width:48px;height:48px;border:0;background:transparent;color:#0b3d91;font-size:30px;cursor:pointer;border-radius:50%}
+.szprof-iconbtn:hover{background:#e8f2ff}.szprof-dot{position:absolute;top:0;right:0;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#e11d2e;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.szprof-banner{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(105deg,#075bd6,#0b78e8 58%,#064aa8);color:#fff;padding:24px;box-shadow:0 10px 26px rgba(6,74,168,.28);display:grid;grid-template-columns:168px minmax(0,1fr) 178px;gap:22px;align-items:center}
+.szprof-banner:before{content:"🎓";position:absolute;right:190px;top:8px;font-size:118px;opacity:.16;filter:grayscale(1)}
+.szprof-avatarwrap{position:relative;width:158px;height:158px;z-index:1}
+.szprof-avatar{width:158px;height:158px;border-radius:50%;border:5px solid #fff;background:linear-gradient(145deg,#ffe9a8,#bfe3ff);display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:900;color:#0b3d91;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.szprof-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.szprof-camera{position:absolute;right:2px;bottom:5px;width:48px;height:48px;border-radius:50%;border:4px solid #fff;background:#075bd6;color:#fff;font-size:21px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.szprof-info{position:relative;z-index:1;min-width:0}.szprof-name{font-size:39px;line-height:1.12;font-weight:900;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.szprof-tick{display:inline-flex;width:29px;height:29px;border-radius:50%;background:#38bdf8;color:#fff;align-items:center;justify-content:center;font-size:18px}
+.szprof-mobile{font-size:20px;font-weight:800;margin:9px 0 13px}.szprof-mobile button{background:transparent;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.szprof-pill{display:inline-block;background:#eef6ff;color:#0b3d91;border-radius:999px;padding:8px 17px;font-size:17px;font-weight:900}
+.szprof-quote{font-size:18px;font-style:italic;font-weight:700;margin-top:12px}
+.szprof-levelbox{position:relative;z-index:1;text-align:center}.szprof-crown{font-size:48px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.szprof-level{background:linear-gradient(180deg,#ffe66d,#ffc928);color:#111;border-radius:14px;padding:9px 12px;font-size:27px;font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.18)}
+.szprof-xp{margin-top:9px;background:#fff3bd;color:#5c4300;border-radius:999px;padding:8px 10px;font-size:15px;font-weight:900}
+.szprof-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.szprof-stat{background:#fff;border:1.5px solid #dbeafe;border-radius:18px;padding:17px 8px;text-align:center;box-shadow:0 4px 14px rgba(11,42,91,.07)}
+.szprof-stat i{font-style:normal;font-size:31px;display:block}.szprof-stat span{display:block;font-size:16px;font-weight:800;margin-top:5px}.szprof-stat b{display:block;font-size:29px;margin-top:3px}
+.szprof-stat.done{background:#f2fff5}.szprof-stat.doing{background:#fff7ed}.szprof-stat.remain{background:#f8fafc}
+.szprof-card{background:#fff;border:1.5px solid #dbeafe;border-radius:20px;padding:20px;box-shadow:0 4px 16px rgba(11,42,91,.07);margin:16px 0}
+.szprof-cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.szprof-cardhead h3{margin:0!important;font-size:24px;color:#0b3d91}
+.szprof-linkbtn{border:0;background:#e8f2ff;color:#1565d8;border-radius:999px;padding:9px 16px;font-weight:900;cursor:pointer;font-size:15px}
+.szprof-progress{display:grid;grid-template-columns:154px minmax(0,1fr);gap:24px;align-items:center}
+.szprof-ring{width:146px;height:146px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:auto;background:conic-gradient(#159947 var(--pct),#dbeafe 0)}
+.szprof-ringin{width:116px;height:116px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.szprof-ringin b{font-size:34px;line-height:1}.szprof-ringin span{font-size:13px;font-weight:800;line-height:1.25;margin-top:4px}
+.szprof-progmain{min-width:0}.szprof-progtop{display:flex;align-items:center;justify-content:space-between;gap:16px}.szprof-progtop b{font-size:22px}.szprof-progtop p{font-size:17px;margin-top:4px}
+.szprof-continue{border:0;background:#1565d8;color:#fff;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 5px 14px rgba(21,101,216,.25)}
+.szprof-bar{height:17px;background:#dbeafe;border-radius:99px;overflow:hidden;margin:20px 0 8px}.szprof-bar i{display:block;height:100%;background:linear-gradient(90deg,#1565d8,#159947);border-radius:99px}
+.szprof-count{text-align:right;font-weight:900;font-size:17px}
+.szprof-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.szprof-badge{display:flex;gap:13px;align-items:center;background:linear-gradient(145deg,#fff,#eef6ff);border:1.5px solid #dbeafe;border-radius:17px;padding:15px;min-height:96px}
+.szprof-badge.locked{opacity:.58;filter:grayscale(.35)}.szprof-badgeicon{font-size:43px;flex:0 0 54px;text-align:center}.szprof-badge b{font-size:18px;display:block}.szprof-badge span{font-size:14.5px;line-height:1.4;display:block;margin-top:3px;color:#475569;font-weight:700}
+.szprof-empty{grid-column:1/-1;background:#fffbeb;border:1.5px solid #fde68a;border-radius:15px;padding:16px;font-size:16px;line-height:1.55}
+.szprof-two{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.szprof-two .szprof-card{margin:0}
+.szprof-activity{position:relative;margin-left:8px}.szprof-act{display:grid;grid-template-columns:18px 34px minmax(0,1fr);gap:9px;position:relative;padding:0 0 18px}
+.szprof-act:before{content:"";position:absolute;left:8px;top:20px;bottom:-2px;width:2px;background:#bfdbfe}.szprof-act:last-child:before{display:none}
+.szprof-actdot{width:15px;height:15px;border-radius:50%;background:#1565d8;margin-top:5px;z-index:1}.szprof-acticon{font-size:25px}.szprof-act b{font-size:16.5px;line-height:1.35}.szprof-act span{display:block;color:#64748b;font-weight:700;font-size:14.5px;margin-top:2px}
+.szprof-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.szprof-quick button{border:1.5px solid #dbeafe;border-radius:16px;padding:16px 5px 13px;cursor:pointer;color:#0b2a5b;font-weight:900;font-size:14.5px;min-height:104px}
+.szprof-quick i{font-style:normal;font-size:34px;display:block;margin-bottom:8px}
+.szprof-accountrow{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:16px 0}
+.szprof-settingsbtn{background:#fff;border:1.5px solid #dbeafe;border-radius:17px;padding:17px;text-align:left;cursor:pointer;color:#0b2a5b;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(11,42,91,.06)}
+.szprof-settingsbtn i{font-style:normal;font-size:34px}.szprof-settingsbtn b{font-size:19px;display:block}.szprof-settingsbtn span{font-size:14.5px;color:#64748b;font-weight:700}.szprof-settingsbtn em{margin-left:auto;font-style:normal;font-size:28px}
+.szprof-logout{border:0;border-radius:17px;background:linear-gradient(180deg,#ff4d6d,#e11d48);color:#fff;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px rgba(225,29,72,.28);min-height:76px}
+.szprof-formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.szprof-formgrid label{font-weight:900}.szprof-formgrid input,.szprof-formgrid select{width:100%;margin-top:6px;padding:12px;border:2px solid #cfe2f7;border-radius:12px;font-size:16px;background:#fff;color:#0b2a5b}
+.szprof-msg{font-weight:800;line-height:1.55;margin-top:12px}.szprof-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.szprof-actions button{border:0;border-radius:999px;padding:12px 20px;font-weight:900;font-size:16px;cursor:pointer}.szprof-save{background:#159947;color:#fff}.szprof-light{background:#e8f2ff;color:#0b3d91}.szprof-dangerlight{background:#ffe9ec;color:#be123c}
+.szprof-faq p{line-height:1.65;margin:9px 0}.szprof-guest{text-align:center;padding:34px 22px}.szprof-guest .big{font-size:64px}.szprof-guest h3{font-size:28px;margin:8px 0}.szprof-guest p{font-size:17px;line-height:1.65;max-width:620px;margin:0 auto 20px}
+body:has(#panel-profile.on) .bottomnav{height:72px;align-items:stretch;border-top:1px solid #dbeafe;box-shadow:0 -4px 18px rgba(11,61,145,.10)}
+body:has(#panel-profile.on) .bottomnav a{color:#0b3d91;font-size:13px;padding:8px 0 6px;position:relative}
+body:has(#panel-profile.on) .bottomnav a span{font-size:25px;line-height:1.15}
+body:has(#panel-profile.on) .bottomnav a.on{color:#0b3d91;font-weight:900}
+body:has(#panel-profile.on) .bottomnav a.on:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:99px;background:#1565d8}
+@media(max-width:760px){
+ .szprof-brand b{font-size:23px}.szprof-brand span{font-size:14px}.szprof-logo{width:56px;height:56px;flex-basis:56px}.szprof-logo i{font-size:20px}.szprof-logo b{font-size:14px}.szprof-iconbtn{width:42px;height:42px;font-size:26px}
+ .szprof-banner{grid-template-columns:112px minmax(0,1fr) 112px;gap:13px;padding:18px 14px;border-radius:20px}.szprof-banner:before{right:105px;font-size:82px}
+ .szprof-avatarwrap,.szprof-avatar{width:108px;height:108px}.szprof-avatar{font-size:40px;border-width:4px}.szprof-camera{width:38px;height:38px;border-width:3px;font-size:17px;right:-2px;bottom:0}
+ .szprof-name{font-size:25px}.szprof-tick{width:23px;height:23px;font-size:14px}.szprof-mobile{font-size:15.5px;margin:6px 0 9px}.szprof-pill{font-size:13.5px;padding:6px 10px}.szprof-quote{font-size:14px;margin-top:8px}
+ .szprof-crown{font-size:34px}.szprof-level{font-size:19px;padding:7px 5px}.szprof-xp{font-size:12.5px;padding:6px 4px}
+ .szprof-stats{gap:8px}.szprof-stat{padding:13px 3px;border-radius:15px}.szprof-stat i{font-size:25px}.szprof-stat span{font-size:12.5px}.szprof-stat b{font-size:23px}
+ .szprof-card{padding:16px 14px;border-radius:18px}.szprof-cardhead h3{font-size:20px}.szprof-progress{grid-template-columns:112px minmax(0,1fr);gap:14px}.szprof-ring{width:108px;height:108px}.szprof-ringin{width:84px;height:84px}.szprof-ringin b{font-size:25px}.szprof-ringin span{font-size:11px}
+ .szprof-progtop{display:block}.szprof-progtop b{font-size:18px}.szprof-progtop p{font-size:14.5px}.szprof-continue{margin-top:11px;padding:11px 16px;font-size:15px}.szprof-bar{margin-top:14px}
+ .szprof-badges{grid-template-columns:1fr}.szprof-two{grid-template-columns:1fr}.szprof-quick{grid-template-columns:repeat(4,1fr);gap:7px}.szprof-quick button{font-size:12px;min-height:92px;padding:12px 2px}.szprof-quick i{font-size:29px}
+ .szprof-accountrow{gap:10px}.szprof-settingsbtn{padding:13px 10px;gap:8px}.szprof-settingsbtn i{font-size:27px}.szprof-settingsbtn b{font-size:16px}.szprof-settingsbtn span{font-size:12.5px}.szprof-logout{font-size:19px;min-height:70px}
+ .szprof-formgrid{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+ .szprof-banner{grid-template-columns:92px minmax(0,1fr) 88px;gap:9px;padding:15px 10px}.szprof-avatarwrap,.szprof-avatar{width:90px;height:90px}.szprof-avatar{font-size:34px}.szprof-camera{width:34px;height:34px}
+ .szprof-name{font-size:21px}.szprof-mobile{font-size:13.5px}.szprof-pill{font-size:12px}.szprof-quote{display:none}.szprof-level{font-size:16px}.szprof-xp{font-size:11px}
+ .szprof-progress{grid-template-columns:96px minmax(0,1fr);gap:10px}.szprof-ring{width:94px;height:94px}.szprof-ringin{width:72px;height:72px}.szprof-ringin b{font-size:21px}
+ .szprof-accountrow{grid-template-columns:1.25fr .75fr}.szprof-settingsbtn span{display:none}
+}
+</style>
+<script id="student-profile-js">
+(function(){
+"use strict";
+var settingsOpen=false,badgesAll=false,historyAll=false,faqOpen=false,msg='',lastSig='';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];});}
+function num(x){x=+x;return isFinite(x)?x:0;}
+function readJson(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function prog(){try{return progress||{};}catch(e){return readJson('sz_progress',{});}}
+function user(){
+ var m=readJson('mnp_user',null)||{},u=window.szUser||null;
+ if(!u&&!m.email)return null;
+ return {name:(u&&u.displayName)||m.name||'',email:(u&&u.email)||m.email||'',mobile:m.mobile||'',uid:(u&&u.uid)||m.uid||''};
+}
+function profileData(){
+ var p=prog(),u=user()||{},cloud=window.szProfileData||{};
+ var d={};[cloud,p.profile||{}].forEach(function(x){Object.keys(x||{}).forEach(function(k){if(x[k]!==''&&x[k]!=null)d[k]=x[k];});});
+ if(!d.name)d.name=u.name||p.name||'';
+ if(!d.mobile)d.mobile=u.mobile||cloud.mobile||'';
+ return d;
+}
+function selection(){
+ var p=prog(),d=profileData(),sel=((p.school||{}).sel)||{};
+ var cls=d.cls||sel.cls,board=d.board||sel.board,medium=d.medium||sel.medium,subject=d.subject||sel.subject;
+ try{if(!cls)cls=schClass;if(!board)board=schBoard;if(!medium)medium=schMedium;if(!subject)subject=schSubject;}catch(e){}
+ return {cls:+cls||10,board:board||'HBSE',medium:medium||'Hindi',subject:subject||'Maths',stream:sel.stream||'Science'};
+}
+function chapters(sel){
+ var base=[];
+ try{base=((SCH_CHAPTERS[sel.subject]||{})[sel.cls]||[]).slice();}catch(e){}
+ var adm=readJson('sz_adminContent',{chapters:[]});
+ (adm.chapters||[]).forEach(function(c){
+  if(+c.cls===sel.cls&&c.subject===sel.subject&&c.published!==false&&(!c.board||c.board===sel.board)&&(!c.medium||c.medium===sel.medium)&&base.indexOf(c.title)<0)base.push(c.title);
+ });
+ return base;
+}
+function chapterCounts(sel){
+ var p=prog(),s=p.school||{},done=s.done||{},started=s.started||{},read=s.read||{},practiced=s.practiced||{};
+ var list=chapters(sel),completed=0,inprogress=0;
+ list.forEach(function(ch){
+  var k=sel.cls+':'+sel.board+':'+sel.subject+':'+ch;
+  if(done[k])completed++;
+  else if(started[k]||read[k]||practiced[k])inprogress++;
+ });
+ var total=list.length,remaining=Math.max(0,total-completed-inprogress);
+ return {total:total,completed:completed,inprogress:inprogress,remaining:remaining,pct:total?Math.round(completed/total*100):0,list:list};
+}
+function xpData(){
+ var p=prog(),dq=p.dailyQuiz||{};
+ var xp=num(p.points)+num(dq.xp),level=Math.floor(xp/500)+1,next=level*500;
+ return {xp:xp,level:level,next:next,left:next-xp,streak:num(p.streak)||((dq.streakDays||[]).length?currentStreak(dq.streakDays):0)};
+}
+function currentStreak(days){
+ var set={};(days||[]).forEach(function(d){set[d]=1;});
+ function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ var d=new Date();if(!set[key(d)])d.setDate(d.getDate()-1);
+ var n=0;while(set[key(d)]){n++;d.setDate(d.getDate()-1);}return n;
+}
+function parseDate(v){
+ if(!v)return 0;if(typeof v==='number')return v<1e12?v*1000:v;
+ var s=String(v),m=s.match(/(\d{4})-(\d{2})-(\d{2})/);
+ if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();
+ m=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
+ if(m){var hh=+(m[4]||0);if(m[7]&&/pm/i.test(m[7])&&hh<12)hh+=12;if(m[7]&&/am/i.test(m[7])&&hh===12)hh=0;return new Date(+m[3],+m[2]-1,+m[1],hh,+(m[5]||0),+(m[6]||0)).getTime();}
+ var t=Date.parse(s);return isNaN(t)?0:t;
+}
+function fmtDate(v){
+ var ts=parseDate(v);if(!ts)return v?String(v):'तारीख़ दर्ज नहीं';
+ return new Date(ts).toLocaleString('hi-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function attempts(){
+ var p=prog(),out=[];
+ (p.history||[]).forEach(function(a){out.push({title:a.title||'Test',date:a.date,score:num(a.score),total:num(a.total),acc:num(a.acc),timeSec:num(a.timeSec)});});
+ ((p.dailyQuiz||{}).attempts||[]).forEach(function(a){out.push({title:a.title||'Daily Quiz',date:a.date,score:num(a.score),total:num(a.total),acc:num(a.acc),timeSec:num(a.timeSec)});});
+ ((p.mockAdv||{}).attempts||[]).forEach(function(a){out.push({title:a.title||'Mock Test',date:a.date,ts:a.ts,score:num(a.correct),total:num(a.total),acc:num(a.acc),timeSec:num(a.timeSec)});});
+ return out;
+}
+function badgeData(counts){
+ var p=prog(),dq=p.dailyQuiz||{},att=attempts();
+ var bestAcc=att.reduce(function(m,a){return Math.max(m,a.total>=5?a.acc:0);},0);
+ var answered=att.reduce(function(s,a){return s+a.total;},0);
+ var fast=att.some(function(a){return a.total>=10&&a.timeSec>0&&a.timeSec/a.total<=30&&a.acc>=70;});
+ var streak=xpData().streak;
+ var defs=[
+  {id:'quick',icon:'⭐',title:'Quick Learner',desc:'Complete 5 Chapters',got:counts.completed>=5,progress:Math.min(counts.completed,5)+'/5 chapters'},
+  {id:'champion',icon:'📘',title:'Quiz Champion',desc:'Score 90%+ in Test',got:bestAcc>=90,progress:bestAcc?'Best '+bestAcc+'%':'अभी test नहीं दिया'},
+  {id:'speed',icon:'🚀',title:'Speed Star',desc:'Finish Test Fast',got:fast,progress:'10+ सवाल, औसत 30 sec/सवाल और 70%+ accuracy'},
+  {id:'firstchapter',icon:'📖',title:'First Chapter',desc:'पहला Chapter पूरा करो',got:counts.completed>=1,progress:counts.completed+' chapter पूरे'},
+  {id:'q100',icon:'🎯',title:'100 Questions',desc:'100 सवाल हल करो',got:answered>=100,progress:Math.min(answered,100)+'/100 सवाल'},
+  {id:'streak7',icon:'🔥',title:'7 Day Streak',desc:'7 दिन लगातार पढ़ाई',got:streak>=7||!!(dq.badges||{}).streak7,progress:streak+'/7 दिन'}
+ ];
+ var dailyNames={first:['🌱','First Quiz Completed','पहला quiz पूरा किया'],streak30:['🏅','30 Day Streak','30 दिन लगातार daily quiz'],quiz50:['🎯','50 Quizzes Completed','कुल 50 quiz पूरे किए'],acc90:['💎','Accuracy Achievement','Quiz में 90% या ज़्यादा accuracy'],hgk:['🌾','Haryana GK Achievement','Haryana GK quiz में 80% या ज़्यादा'],maths:['🧮','Mathematics Achievement','Maths quiz में 80% या ज़्यादा'],consist:['📅','Consistency Achievement','एक महीने में 15 दिन quiz खेला']};
+ Object.keys(dq.badges||{}).forEach(function(id){
+  if(id==='streak7')return;
+  var n=dailyNames[id];if(n)defs.push({id:'dq-'+id,icon:n[0],title:n[1],desc:n[2],got:true,date:dq.badges[id],progress:'मिला: '+dq.badges[id]});
+ });
+ return defs;
+}
+function activity(){
+ var p=prog(),out=[],seen={};
+ function add(icon,title,date,detail){
+  var k=title+'|'+date;if(seen[k])return;seen[k]=1;
+  out.push({icon:icon,title:title,date:date,ts:parseDate(date),detail:detail||''});
+ }
+ (p.history||[]).forEach(function(a){add('✅','Attempted: '+(a.title||'Test'),a.date,(a.score!=null&&a.total?'Score '+a.score+'/'+a.total+' • ':'')+(a.acc!=null?a.acc+'% accuracy':''));});
+ ((p.dailyQuiz||{}).attempts||[]).forEach(function(a){add('❓','Completed: '+(a.title||'Daily Quiz'),a.date,'Score '+num(a.score)+'/'+num(a.total)+' • '+num(a.acc)+'% accuracy');});
+ var done=(p.school||{}).done||{};
+ Object.keys(done).forEach(function(k){
+  var parts=k.split(':');add('📘','Completed: '+parts.slice(3).join(':'),done[k],'Class '+parts[0]+' • '+parts[2]);
+ });
+ var lib=readJson('sz_libUser',{history:[]});
+ var bookNames={'book-tricks':'गणित की जादुई ट्रिक्स','book-master':'Mathematics Master Book','book-hindi':'हिंदी मास्टर बुक','book-formula':'Maths Formula Revision','book-science':'विज्ञान मास्टर बुक','book-reasoning':'रीजनिंग मास्टर बुक','book-gk':'GK मास्टर बुक'};
+ (lib.history||[]).forEach(function(x){add('📚','Read: '+(bookNames[x.id]||'Digital Library Book'),x.at,'Digital Library');});
+ return out.sort(function(a,b){return b.ts-a.ts;});
+}
+function notifCount(){
+ var p=prog(),dq=p.dailyQuiz||{},read=dq.notifRead||[];
+ var d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ var ids=['daily-'+today];Object.keys(dq.badges||{}).forEach(function(b){ids.push('badge-'+b);});
+ return ids.filter(function(id){return read.indexOf(id)<0;}).length;
+}
+function initials(name,email){
+ var s=(name||email||'Student').trim().split(/\s+/);
+ return ((s[0]||'S')[0]+(s[1]?s[1][0]:'')).toUpperCase();
+}
+function topHtml(){
+ var n=notifCount();
+ return '<div class="szprof-top"><div class="szprof-logo"><i>📖</i><b>MNP</b></div>'
+ +'<div class="szprof-brand"><b>MNP Student Zone</b><span>Learn • Practice • Grow</span></div>'
+ +'<button type="button" class="szprof-iconbtn" aria-label="Notifications" onclick="szProfileBell()">🔔'+(n?'<span class="szprof-dot">'+n+'</span>':'')+'</button>'
+ +'<button type="button" class="szprof-iconbtn" aria-label="Account Settings" onclick="szProfileSettings()">⚙️</button></div>';
+}
+function guestHtml(){
+ return '<div class="szprof">'+topHtml()
+ +'<div class="szprof-banner"><div class="szprof-avatarwrap"><div class="szprof-avatar">👤</div></div>'
+ +'<div class="szprof-info"><div class="szprof-name">Student Profile</div><div class="szprof-mobile">Login नहीं है</div>'
+ +'<span class="szprof-pill">अपनी असली progress देखने के लिए login करो</span><div class="szprof-quote">“Dream Big... Study Hard...”</div></div>'
+ +'<div class="szprof-levelbox"><div class="szprof-crown">👑</div><div class="szprof-level">Level —</div><div class="szprof-xp">🏆 Login के बाद XP दिखेगा</div></div></div>'
+ +'<div class="szprof-card szprof-guest"><div class="big">🎓</div><h3>पहले Login करो</h3>'
+ +'<p>Profile, chapter progress, badges और recent activity तुम्हारे account से जुड़ी है। बिना login भी सारी पढ़ाई free है, लेकिन यहाँ कोई नकली नाम, level या progress नहीं दिखाई जाएगी।</p>'
+ +'<button type="button" class="szprof-continue" onclick="szProfileOpen(\'login\')">▶ Login / Register करो</button></div></div>';
+}
+function settingsHtml(u,d,sel){
+ if(!settingsOpen)return '';
+ var clsOpts=[6,7,8,9,10,11,12].map(function(c){return '<option value="'+c+'"'+(c===sel.cls?' selected':'')+'>Class '+c+'</option>';}).join('');
+ var boardOpts=['HBSE','CBSE','NCERT'].map(function(b){return '<option'+(b===sel.board?' selected':'')+'>'+b+'</option>';}).join('');
+ var medOpts=['Hindi','English'].map(function(m){return '<option'+(m===sel.medium?' selected':'')+'>'+m+' Medium</option>';}).join('');
+ return '<div class="szprof-card" id="szProfileSettings"><div class="szprof-cardhead"><h3>⚙️ Account Settings</h3><button type="button" class="szprof-linkbtn" onclick="szProfileSettings()">Band Karo</button></div>'
+ +'<p style="line-height:1.6;margin-bottom:14px">Email: <b>'+esc(u.email)+'</b><br>Photo और जानकारी तुम्हारे account/profile में save होगी।</p>'
+ +'<div class="szprof-formgrid">'
+ +'<label>पूरा नाम<input id="szProfName" value="'+esc(d.name||u.name||'')+'" placeholder="तुम्हारा नाम"></label>'
+ +'<label>Mobile Number<input id="szProfMobile" type="tel" inputmode="numeric" maxlength="10" value="'+esc(d.mobile||'')+'" placeholder="10 अंकों का mobile"></label>'
+ +'<label>Class<select id="szProfClass">'+clsOpts+'</select></label>'
+ +'<label>Board<select id="szProfBoard">'+boardOpts+'</select></label>'
+ +'<label>Medium<select id="szProfMedium">'+medOpts+'</select></label>'
+ +'<label>Quote Line<input id="szProfQuote" maxlength="80" value="'+esc(d.quote||'Dream Big... Study Hard...')+'" placeholder="Dream Big... Study Hard..."></label>'
+ +'</div><div class="szprof-actions"><button type="button" class="szprof-save" onclick="szProfileSave()">✅ Profile Save करो</button>'
+ +(d.photo?'<button type="button" class="szprof-dangerlight" onclick="szProfileRemovePhoto()">Photo हटाओ</button>':'')
+ +'<button type="button" class="szprof-light" onclick="szProfilePassword()">📧 Password बदलने का link भेजो</button></div>'
+ +(msg?'<div class="szprof-msg">'+esc(msg)+'</div>':'')+'</div>';
+}
+function render(){
+ var box=$('profileApp');if(!box)return;
+ var u=user();
+ if(!u){box.innerHTML=guestHtml();lastSig='guest';return;}
+ var p=prog(),d=profileData(),sel=selection(),counts=chapterCounts(sel),xp=xpData();
+ var name=d.name||u.name||(u.email?u.email.split('@')[0]:'Student');
+ var mobile=String(d.mobile||'').replace(/\D/g,'');
+ var mobileHtml=mobile.length===10?'📞 +91 '+mobile.slice(0,5)+' '+mobile.slice(5):'📞 <button type="button" onclick="szProfileSettings(true)">Mobile number add करो</button>';
+ var quote=d.quote==null?'Dream Big... Study Hard...':d.quote;
+ var badges=badgeData(counts),earned=badges.filter(function(b){return b.got;});
+ var shownBadges=badgesAll?badges:earned.slice(0,3);
+ var badgeHtml=shownBadges.length?shownBadges.map(function(b){
+  return '<div class="szprof-badge'+(b.got?'':' locked')+'"><div class="szprof-badgeicon">'+b.icon+'</div><div><b>'+esc(b.title)+'</b><span>'+esc(b.desc)+'</span><span>'+(b.got?'✅ ':'🔒 ')+esc(b.progress||'')+'</span></div></div>';
+ }).join(''):'<div class="szprof-empty">🏅 <b>अभी कोई badge नहीं मिला है।</b><br>पहला chapter पूरा करो या Daily Quiz खेलो — शर्त पूरी होते ही असली badge यहाँ दिखेगा।</div>';
+ var acts=activity(),shownActs=historyAll?acts.slice(0,12):acts.slice(0,3);
+ var actHtml=shownActs.length?shownActs.map(function(a){
+  return '<div class="szprof-act"><span class="szprof-actdot"></span><span class="szprof-acticon">'+a.icon+'</span><div><b>'+esc(a.title)+'</b><span>'+esc(fmtDate(a.date))+(a.detail?' • '+esc(a.detail):'')+'</span></div></div>';
+ }).join(''):'<div class="szprof-empty">अभी कोई activity दर्ज नहीं है। Chapter पढ़ो, quiz खेलो या test दो — असली history यहाँ अपने आप आएगी।</div>';
+ var progMsg=counts.pct>=100?'शाबाश! ये subject पूरा हो गया।':counts.pct>0?'You’re on the right track!':'पढ़ाई शुरू करो, progress यहीं दिखेगी।';
+ var avatar=d.photo?'<img src="'+esc(d.photo)+'" alt="Student photo">':esc(initials(name,u.email));
+ var h='<div class="szprof">'+topHtml()
+ +'<div class="szprof-banner"><div class="szprof-avatarwrap"><div class="szprof-avatar">'+avatar+'</div>'
+ +'<button type="button" class="szprof-camera" aria-label="Profile photo badlo" onclick="document.getElementById(\'szProfilePhoto\').click()">📷</button>'
+ +'<input id="szProfilePhoto" type="file" accept="image/*" style="display:none" onchange="szProfilePhotoChanged(this)"></div>'
+ +'<div class="szprof-info"><div class="szprof-name">'+esc(name)+' <span class="szprof-tick" title="Login verified">✓</span></div>'
+ +'<div class="szprof-mobile">'+mobileHtml+'</div>'
+ +'<span class="szprof-pill">Class '+sel.cls+' • '+esc(sel.board)+' • '+esc(sel.medium)+' Medium</span>'
+ +(quote?'<div class="szprof-quote">“'+esc(quote)+'”</div>':'')+'</div>'
+ +'<div class="szprof-levelbox"><div class="szprof-crown">👑</div><div class="szprof-level">Level '+xp.level+'</div>'
+ +'<div class="szprof-xp">🏆 '+xp.xp+' XP'+(xp.streak?' • 🔥 '+xp.streak+' दिन streak':'')+'<br><small>अगले level के लिए '+xp.left+' XP</small></div></div></div>'
+ +'<div class="szprof-stats">'
+ +'<div class="szprof-stat"><i>📘</i><span>Total Chapters</span><b>'+counts.total+'</b></div>'
+ +'<div class="szprof-stat done"><i>✅</i><span>Completed</span><b>'+counts.completed+'</b></div>'
+ +'<div class="szprof-stat doing"><i>🕐</i><span>In Progress</span><b>'+counts.inprogress+'</b></div>'
+ +'<div class="szprof-stat remain"><i>⏳</i><span>Remaining</span><b>'+counts.remaining+'</b></div></div>'
+ +'<div class="szprof-card"><div class="szprof-cardhead"><h3>🎯 Your Learning Progress</h3></div>'
+ +'<div class="szprof-progress"><div class="szprof-ring" style="--pct:'+counts.pct+'%"><div class="szprof-ringin"><b>'+counts.pct+'%</b><span>Overall<br>Progress</span></div></div>'
+ +'<div class="szprof-progmain"><div class="szprof-progtop"><div><b>'+progMsg+'</b><p>Keep going to achieve your goal.</p><p style="color:#64748b;font-weight:700">Class '+sel.cls+' • '+esc(sel.subject)+'</p></div>'
+ +'<button type="button" class="szprof-continue" onclick="szProfileContinue()">Continue Learning →</button></div>'
+ +'<div class="szprof-bar"><i style="width:'+counts.pct+'%"></i></div><div class="szprof-count">'+counts.completed+' / '+counts.total+' Chapters</div></div></div></div>'
+ +'<div class="szprof-card"><div class="szprof-cardhead"><h3>🏆 Your Badges ('+earned.length+')</h3><button type="button" class="szprof-linkbtn" onclick="szProfileBadges()">'+(badgesAll?'कम दिखाओ':'View All →')+'</button></div>'
+ +'<div class="szprof-badges">'+badgeHtml+'</div></div>'
+ +'<div class="szprof-two"><div class="szprof-card"><div class="szprof-cardhead"><h3>🕐 Recent Activity</h3><button type="button" class="szprof-linkbtn" onclick="szProfileHistory()">'+(historyAll?'कम दिखाओ':'View History →')+'</button></div>'
+ +'<div class="szprof-activity">'+actHtml+'</div></div>'
+ +'<div class="szprof-card"><div class="szprof-cardhead"><h3>⭐ Quick Actions</h3></div><div class="szprof-quick">'
+ +'<button type="button" style="background:#f3eaff" onclick="szProfileNotes()"><i>📝</i>My Notes</button>'
+ +'<button type="button" style="background:#e9f9ee" onclick="szProfileBookmarks()"><i>🔖</i>Bookmarks</button>'
+ +'<button type="button" style="background:#fff4dd" onclick="szProfileOpen(\'dashboard\')"><i>📊</i>My Report</button>'
+ +'<button type="button" style="background:#e8f2ff" onclick="szProfileFaq()"><i>🎧</i>Help &amp; FAQ</button>'
+ +'</div></div></div>'
+ +(faqOpen?'<div class="szprof-card szprof-faq"><div class="szprof-cardhead"><h3>🎧 Help &amp; FAQ</h3><button type="button" class="szprof-linkbtn" onclick="szProfileFaq()">Band Karo</button></div>'
+ +'<p><b>Level कैसे बढ़ता है?</b><br>तुम्हारे असली points और Daily Quiz XP जुड़ते हैं। हर 500 XP पर एक level बढ़ता है।</p>'
+ +'<p><b>Chapter Completed कब होता है?</b><br>School Learning में notes पढ़ने और practice/test पूरा करने के बाद chapter पूरा mark होता है। सिर्फ़ खोलने से completed नहीं होता।</p>'
+ +'<p><b>Photo कहाँ save होती है?</b><br>Photo छोटी करके तुम्हारी profile/progress में save होती है। Account Settings से उसे हटाया भी जा सकता है।</p>'
+ +'<p><b>और मदद चाहिए?</b><br>Mahakal Net Point, Loharu — WhatsApp <a href="https://wa.me/918059509480" target="_blank" rel="noopener"><b>80595 09480</b></a></p></div>':'')
+ +settingsHtml(u,d,sel)
+ +'<div class="szprof-accountrow"><button type="button" class="szprof-settingsbtn" onclick="szProfileSettings(true)"><i>👤</i><span><b>Account Settings</b><span>Update profile, change password and more...</span></span><em>›</em></button>'
+ +'<button type="button" class="szprof-logout" onclick="szProfileLogout()">↪ Logout</button></div>'
+ +'</div>';
+ box.innerHTML=h;
+ lastSig=signature();
+}
+function signature(){
+ var u=user(),p=prog(),d=profileData(),sel=selection(),c=chapterCounts(sel),x=xpData();
+ return JSON.stringify([u&&u.email,d.name,d.mobile,d.photo?d.photo.length:0,d.quote,sel,c,x,settingsOpen,badgesAll,historyAll,faqOpen,(p.history||[]).length,((p.dailyQuiz||{}).attempts||[]).length]);
+}
+window.renderProfile=render;
+window.szProfileOpen=function(name){
+ if(window.showPanel)showPanel(name);else location.hash=name;
+};
+window.szProfileBell=function(){szProfileOpen('quiz');};
+window.szProfileSettings=function(force){
+ settingsOpen=force===true?true:!settingsOpen;msg='';render();
+ if(settingsOpen)setTimeout(function(){var el=$('szProfileSettings');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},40);
+};
+window.szProfileBadges=function(){badgesAll=!badgesAll;render();};
+window.szProfileHistory=function(){historyAll=!historyAll;render();};
+window.szProfileFaq=function(){faqOpen=!faqOpen;render();};
+window.szProfileNotes=function(){szProfileOpen('notes');setTimeout(function(){if(window.snGo)snGo('mine');},80);};
+window.szProfileBookmarks=function(){
+ szProfileOpen('school');
+ setTimeout(function(){try{if(window.schGo)schGo('bookmarks');}catch(e){}},80);
+};
+window.szProfileContinue=function(){
+ var p=prog(),last=((p.school||{}).last)||null,sel=selection();
+ try{
+  if(last){schClass=+last.cls||sel.cls;schBoard=last.board||sel.board;schMedium=last.medium||sel.medium;schSubject=last.subject||sel.subject;}
+  else{schClass=sel.cls;schBoard=sel.board;schMedium=sel.medium;schSubject=sel.subject;}
+ }catch(e){}
+ szProfileOpen('school');
+ setTimeout(function(){
+  try{
+   if(window.renderSchool)renderSchool();
+   if(last&&last.chapter&&window.schChapters&&window.schOpenChapter){
+    var idx=schChapters().indexOf(last.chapter);
+    if(idx>=0)schOpenChapter(idx);
+   }
+  }catch(e){}
+ },100);
+};
+window.szProfilePhotoChanged=function(input){
+ var file=input&&input.files&&input.files[0];if(!file)return;
+ if(!/^image\//.test(file.type)){msg='⚠️ सिर्फ़ photo वाली file चुनो।';settingsOpen=true;render();return;}
+ var reader=new FileReader();
+ reader.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var size=512,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+   var ctx=canvas.getContext('2d'),side=Math.min(img.width,img.height);
+   ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+   var p=prog();p.profile=p.profile||{};p.profile.photo=canvas.toDataURL('image/jpeg',0.82);
+   try{saveProgress();}catch(e){}
+   msg='✅ Profile photo save हो गई।';render();
+  };
+  img.onerror=function(){msg='⚠️ Photo नहीं खुल पाई। दूसरी photo चुनो।';settingsOpen=true;render();};
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+};
+window.szProfileRemovePhoto=function(){
+ var p=prog();p.profile=p.profile||{};delete p.profile.photo;
+ try{saveProgress();}catch(e){}
+ msg='Photo हटा दी गई।';render();
+};
+window.szProfileSave=function(){
+ var name=($('szProfName')||{}).value||'',mobile=(($('szProfMobile')||{}).value||'').replace(/\D/g,'');
+ name=name.trim();
+ if(!name){msg='⚠️ अपना नाम लिखो।';render();return;}
+ if(mobile&&!/^[6-9]\d{9}$/.test(mobile)){msg='⚠️ Mobile number 10 अंकों का सही लिखो, या खाली छोड़ दो।';render();return;}
+ var cls=+(($('szProfClass')||{}).value||10),board=($('szProfBoard')||{}).value||'HBSE',medium=($('szProfMedium')||{}).value||'Hindi';
+ var quote=(($('szProfQuote')||{}).value||'').trim();
+ var p=prog();p.profile=p.profile||{};
+ p.profile.name=name;p.profile.mobile=mobile;p.profile.cls=cls;p.profile.board=board;p.profile.medium=medium;p.profile.quote=quote;
+ p.name=name;p.school=p.school||{};p.school.sel=p.school.sel||{};
+ p.school.sel.cls=cls;p.school.sel.board=board;p.school.sel.medium=medium;
+ try{schClass=cls;schBoard=board;schMedium=medium;if(p.school.sel.subject)schSubject=p.school.sel.subject;localStorage.setItem('sz_noteLang',medium==='English'?'en':'hi');}catch(e){}
+ var m=readJson('mnp_user',{})||{};m.name=name;m.mobile=mobile;
+ try{localStorage.setItem('mnp_user',JSON.stringify(m));saveProgress();if(window.renderSchool)renderSchool();}catch(e){}
+ msg='✅ Profile save हो गई।';
+ if(window.szSaveProfile){
+  window.szSaveProfile({name:name,mobile:mobile,profile:p.profile}).then(function(){msg='✅ Profile account में save हो गई।';render();}).catch(function(){msg='✅ Profile इस phone में save है। Account sync अभी नहीं हो पाया, internet देखकर फिर save करो।';render();});
+ }
+ render();
+};
+window.szProfilePassword=function(){
+ var u=user();if(!u||!u.email)return;
+ if(window.szSendPasswordReset){
+  window.szSendPasswordReset(u.email).then(function(){msg='📧 Password बदलने का link '+u.email+' पर भेज दिया गया है।';render();}).catch(function(){msg='⚠️ Link नहीं भेजा जा सका। Internet देखकर दोबारा प्रयास करो।';render();});
+ }else{msg='⚠️ Password link अभी तैयार नहीं है। Login page से “Password Bhool Gaye?” दबाओ।';render();}
+};
+window.szProfileLogout=function(){
+ if(window.szAuth)szAuth('logout');
+ setTimeout(function(){settingsOpen=false;msg='';render();},700);
+};
+function maybeRender(){
+ var panel=$('panel-profile');
+ if(!panel||!panel.classList.contains('on'))return;
+ var active=document.activeElement;
+ if(settingsOpen&&active&&panel.contains(active)&&/INPUT|SELECT|TEXTAREA/.test(active.tagName))return;
+ if(signature()!==lastSig)render();
+}
+window.addEventListener('hashchange',function(){setTimeout(render,30);});
+document.addEventListener('click',function(e){
+ var a=e.target.closest?e.target.closest('a'):null;
+ if(a&&(a.getAttribute('href')||'')==='#profile')setTimeout(render,40);
+},true);
+setInterval(maybeRender,1000);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+})();
+</script>
+
 </body></html>
