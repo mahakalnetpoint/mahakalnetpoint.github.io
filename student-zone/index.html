@@ -285,7 +285,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 
 <section class="apppanel" id="panel-papers"><div id="pyqApp"></div><div id="paperGrid" style="display:none"></div></section>
 
-<section class="apppanel" id="panel-current"><h2>📰 Current Affairs / Latest Updates</h2><p>Neeche asal updates hain — SarkariNetwork se li gayi list, <b>17 Dec 2026</b> ki snapshot. Har update ke saath last date aur source diya hai. Jhoothi khabar nahi lagayi gayi hai.</p><div id="currentList"></div></section>
+<section class="apppanel" id="panel-current"><div id="caApp"></div><div id="currentList" style="display:none"></div></section>
 
 
 <section class="apppanel" id="panel-tools"><h2>🛠️ Smart Student Tools</h2>
@@ -9093,5 +9093,322 @@ if(location.hash==='#reasoning')V.sub='reasoning';
 render();
 })();
 
+</script>
+
+<script id="sz-ca-js">
+(function(){
+"use strict";
+var ADMIN='pklhu007@gmail.com';
+function e(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function L(hi,en){try{return window.szNoteLang&&window.szNoteLang()==='en'?en:hi;}catch(x){return hi;}}
+function $(id){return document.getElementById(id);}
+function get(k,d){try{var v=localStorage.getItem('sz_'+k);return v?JSON.parse(v):d;}catch(x){return d;}}
+function set(k,v){try{localStorage.setItem('sz_'+k,JSON.stringify(v));}catch(x){}}
+function isAdmin(){var u=window.szUser;if(u&&u.email)return String(u.email).toLowerCase()===ADMIN;
+ try{var m=JSON.parse(localStorage.getItem('mnp_user')||'null');return !!(m&&m.email&&String(m.email).toLowerCase()===ADMIN);}catch(x){return false;}}
+function userKey(){var u=window.szUser;return u?(u.uid||u.email||'user'):'guest';}
+var CATS=[['haryana','🌾 हरियाणा','Haryana'],['india','🇮🇳 भारत','India'],['world','🌍 विश्व','World'],
+['sports','🏆 खेल','Sports'],['awards','🏅 पुरस्कार','Awards'],['appointments','👤 नियुक्तियाँ','Appointments'],
+['schemes','🏛️ सरकारी योजनाएँ','Govt Schemes'],['science','🔬 विज्ञान','Science'],['economy','💰 अर्थव्यवस्था','Economy']];
+function catName(id){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===id)return L(CATS[i][1],CATS[i][2]);return id;}
+var SNAP='2026-12-17';
+function seedItems(){
+ var out=[];
+ function add(list,kind){
+  (list||[]).forEach(function(f,i){
+   var t=f.t||'';
+   var har=/haryana|hssc|hkrn|hisar|jhajjar|htet|hartron|dhbvn/i.test(t);
+   out.push({id:'snap-'+kind+'-'+i,seed:true,cat:har?'haryana':'india',kind:kind,
+    title:t,titleEn:t,date:SNAP,
+    body:'ये परीक्षा से जुड़ा अपडेट है — '+f.d+'। पूरी जानकारी, योग्यता और आवेदन/डाउनलोड का link नीचे दिए गए असली source पर मिलेगा। आवेदन करने से पहले official जानकारी ज़रूर जाँच लो।',
+    bodyEn:'Exam update — '+f.d+'. Full details and the apply/download link are on the original source below. Always confirm on the official notice before applying.',
+    sources:[{role:'primary',type:'News Website',publisher:'SarkariNetwork',headline:t,author:'',pubDate:'',pubTime:'',edition:'',page:'',url:f.u||'',status:'Pending Verification',notes:'17 Dec 2026 snapshot se liya gaya listing title.'}],
+    report:null});
+  });
+ }
+ if(typeof FORMS!=='undefined')add(FORMS,'form');
+ if(typeof ADMIT!=='undefined')add(ADMIT,'admit');
+ if(typeof RESULTS!=='undefined')add(RESULTS,'result');
+ if(typeof KEYS!=='undefined')add(KEYS,'key');
+ return out;
+}
+function ceItems(){
+ var d=get('ceAdmin',{current:[]});var out=[];
+ (d.current||[]).forEach(function(x,i){
+  var map={'Exam Updates':'india','Haryana':'haryana','National':'india','International':'world','Sports':'sports','Schemes':'schemes','Awards':'awards','Science':'science'};
+  out.push({id:'ce-'+i,seed:true,cat:map[x.cat]||'india',kind:'news',title:x.title||'',titleEn:x.title||'',
+   date:x.date||'',body:x.body||'',bodyEn:'',
+   sources:[{role:'primary',type:'News Website',publisher:x.source||'',headline:'',author:'',pubDate:x.date||'',pubTime:'',edition:'',page:'',url:x.url||'',status:'Pending Verification',notes:''}],report:null});
+ });
+ return out;
+}
+function adminItems(){return get('caAdmin',{items:[]}).items||[];}
+function saveAdminItems(items){set('caAdmin',{items:items});}
+function allItems(){
+ var adm=adminItems();
+ var hidden={};adm.forEach(function(x){if(x.hiddenSeed)hidden[x.hiddenSeed]=1;});
+ var list=seedItems().concat(ceItems()).filter(function(x){return !hidden[x.id];});
+ return adm.filter(function(x){return !x.hiddenSeed;}).concat(list);
+}
+function bookmarks(){var b=get('caBookmarks',{});return b[userKey()]||[];}
+function toggleBookmark(id){
+ var b=get('caBookmarks',{});var k=userKey();b[k]=b[k]||[];
+ var i=b[k].indexOf(id);if(i>=0)b[k].splice(i,1);else b[k].push(id);
+ set('caBookmarks',b);render();
+}
+var V={view:'home',cat:'all',q:'',date:'all',sort:'latest',onlyBook:false,detail:null,editId:null,
+ quiz:null};
+function statusTag(s){
+ var col=s==='Verified'?'#e9f9ee;color:#159947':(s==='Link Unavailable'?'#ffe9ec;color:#e11d48':'#fff4dd;color:#b45309');
+ return '<span class="tag" style="background:'+col+'">'+e(s||'Pending Verification')+'</span>';
+}
+function na(v){return v?e(v):'<span style="color:#94a3b8">Not Available</span>';}
+function sourceCard(s,idx){
+ var role={primary:L('मुख्य / असली Source','Primary / Original Source'),newspaper:L('अख़बार में भी छपा','Newspaper Coverage'),
+  website:L('News Website Coverage','News Website Coverage'),govt:L('सरकारी Source','Official Government Source'),
+  report:L('Report / Document','Related Report')}[s.role]||L('Source','Source');
+ var h='<div class="acard" style="background:#f8fafc"><b>🔗 '+role+'</b> '+statusTag(s.status)
+  +'<p style="margin:8px 0"><b>'+L('अख़बार / Website','Newspaper / Website')+':</b> '+na(s.publisher)
+  +'<br><b>'+L('असली Headline','Originally Published As')+':</b> '+na(s.headline)
+  +'<br><b>'+L('लेखक / Reporter','Author')+':</b> '+na(s.author)
+  +'<br><b>'+L('छपने की तारीख़','Publication Date')+':</b> '+na(s.pubDate)+(s.pubTime?' • '+e(s.pubTime):'')
+  +'<br><b>Edition:</b> '+na(s.edition)+' &nbsp; <b>'+L('पेज नंबर','Page')+':</b> '+na(s.page)
+  +'<br><b>'+L('प्रकार','Source Type')+':</b> '+na(s.type)+'</p>';
+ if(s.url)h+='<a class="abtn" style="text-decoration:none;display:inline-block" href="'+e(s.url)+'" target="_blank" rel="noopener">🌐 '+L('असली ख़बर खोलो','View Original News')+' ↗</a>';
+ else h+='<p style="color:#b45309">'+L('इस source का link उपलब्ध नहीं है।','No link available for this source.')+'</p>';
+ if(s.notes)h+='<p style="color:#64748b;font-size:14px">'+e(s.notes)+'</p>';
+ return h+'</div>';
+}
+function reportCard(r){
+ if(!r||!r.name)return '';
+ return '<div class="acard" style="background:#f5f3ff"><b>📑 '+L('Official Report / सरकारी Document','Official Report / Government Document')+'</b>'
+  +'<p style="margin:8px 0"><b>'+L('Report का नाम','Report Name')+':</b> '+na(r.name)
+  +'<br><b>'+L('जारी करने वाली संस्था','Publishing Organization')+':</b> '+na(r.org)
+  +'<br><b>'+L('तारीख़','Date')+':</b> '+na(r.date)+' &nbsp; <b>'+L('पेज','Page')+':</b> '+na(r.page)
+  +(r.findings?'<br><b>'+L('मुख्य बातें','Important Findings')+':</b> '+e(r.findings):'')+'</p>'
+  +(r.url?'<a class="abtn" style="text-decoration:none;display:inline-block" href="'+e(r.url)+'" target="_blank" rel="noopener">📑 '+L('असली Report खोलो','View Original Report')+' ↗</a>':'')
+  +'</div>';
+}
+function itemCard(x){
+ var bm=bookmarks().indexOf(x.id)>=0;
+ var src=(x.sources&&x.sources[0])||{};
+ return '<div class="acard"><span class="tag">'+catName(x.cat)+'</span> <span class="tag">📅 '+e(x.date||'Not Available')+'</span> '+statusTag(src.status)
+  +'<h3 style="margin:8px 0">'+e(L(x.title,x.titleEn||x.title))+'</h3>'
+  +'<p style="line-height:1.6">'+e(String(L(x.body,x.bodyEn||x.body)||'').slice(0,180))+'</p>'
+  +'<p style="color:#64748b;font-size:14px">'+L('Source','Source')+': '+na(src.publisher)+'</p>'
+  +'<button class="abtn" data-ca="open" data-id="'+e(x.id)+'">📰 '+L('पूरी ख़बर + असली Source','Read + Original Source')+'</button>'
+  +'<button class="abtn '+(bm?'yellow':'light')+'" data-ca="bm" data-id="'+e(x.id)+'">'+(bm?'⭐ '+L('Saved है','Saved'):'☆ '+L('Bookmark करो','Bookmark'))+'</button></div>';
+}
+function filtered(){
+ var list=allItems();
+ if(V.onlyBook){var bm=bookmarks();list=list.filter(function(x){return bm.indexOf(x.id)>=0;});}
+ if(V.cat!=='all')list=list.filter(function(x){return x.cat===V.cat;});
+ if(V.date!=='all')list=list.filter(function(x){return x.date===V.date;});
+ if(V.q){var q=V.q.toLowerCase();list=list.filter(function(x){
+   return (x.title+' '+(x.body||'')+' '+((x.sources||[]).map(function(s){return s.publisher+' '+s.headline;}).join(' '))).toLowerCase().indexOf(q)>=0;});}
+ list.sort(function(a,b){return V.sort==='oldest'?String(a.date).localeCompare(String(b.date)):String(b.date).localeCompare(String(a.date));});
+ return list;
+}
+function quizPool(){return (typeof VGQ_CUR!=='undefined'&&VGQ_CUR)?VGQ_CUR:[];}
+function home(){
+ var items=allItems();var bm=bookmarks();
+ var stats=get('caQuizStats',{});var st=stats[userKey()]||{attempts:0,best:0};
+ var dates=[];items.forEach(function(x){if(x.date&&dates.indexOf(x.date)<0)dates.push(x.date);});dates.sort().reverse();
+ var h='<h2>📰 '+L('Current Affairs — रोज़ की ख़बरें आसान हिंदी में','Current Affairs — Daily News in Simple Language')+'</h2>'
+  +'<div class="notebox">📌 '+L('नीचे की list <b>17 Dec 2026</b> की snapshot है (Source: SarkariNetwork)। ये आज की ताज़ा ख़बर होने का दावा नहीं है। हर ख़बर के नीचे उसका <b>असली source</b> दिया है — वहाँ से ख़ुद जाँच सकते हो।',
+   'The list below is a <b>17 Dec 2026</b> snapshot (Source: SarkariNetwork). It is not claimed as today\'s live news. Every item shows its <b>original source</b> below so you can verify it yourself.')+'</div>'
+  +'<div class="grid2" style="margin-top:10px">'
+  +'<div class="acard"><b style="font-size:26px">'+items.length+'</b><p>'+L('कुल ख़बरें / अपडेट','Total Items')+'</p></div>'
+  +'<div class="acard"><b style="font-size:26px">'+bm.length+'</b><p>⭐ '+L('मेरे Bookmark','My Bookmarks')+'</p></div>'
+  +'<div class="acard"><b style="font-size:26px">'+quizPool().length+'</b><p>❓ '+L('Quiz सवाल तैयार','Quiz Questions')+'</p></div>'
+  +'<div class="acard"><b style="font-size:26px">'+(st.attempts?st.best+'/10':'—')+'</b><p>🏆 '+L('मेरा सबसे अच्छा Quiz Score','My Best Quiz Score')+'</p></div></div>'
+  +'<div class="chips"><button class="chip'+(V.cat==='all'&&!V.onlyBook?' on':'')+'" data-ca="cat" data-id="all">'+L('सब','All')+' ('+items.length+')</button>'
+  +CATS.map(function(c){var n=items.filter(function(x){return x.cat===c[0];}).length;
+    return '<button class="chip'+(V.cat===c[0]&&!V.onlyBook?' on':'')+'" data-ca="cat" data-id="'+c[0]+'">'+L(c[1],c[2])+' ('+n+')</button>';}).join('')
+  +'<button class="chip'+(V.onlyBook?' on':'')+'" data-ca="bookonly">⭐ '+L('मेरे Bookmark','My Bookmarks')+'</button></div>'
+  +'<input class="ainput" id="caQ" placeholder="🔍 '+L('ख़बर खोजो… जैसे Haryana, Railway','Search news… e.g. Haryana, Railway')+'" value="'+e(V.q)+'">'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="aselect" id="caDate" style="flex:1;min-width:160px"><option value="all">📅 '+L('सभी तारीख़','All Dates')+'</option>'
+  +dates.map(function(d){return '<option value="'+e(d)+'"'+(V.date===d?' selected':'')+'>'+e(d)+'</option>';}).join('')+'</select>'
+  +'<select class="aselect" id="caSort" style="flex:1;min-width:160px"><option value="latest"'+(V.sort==='latest'?' selected':'')+'>'+L('नई पहले','Latest First')+'</option>'
+  +'<option value="oldest"'+(V.sort==='oldest'?' selected':'')+'>'+L('पुरानी पहले','Oldest First')+'</option></select></div>'
+  +'<div class="acard" style="background:#e9f9ee"><b>❓ '+L('Current Affairs Quiz','Current Affairs Quiz')+'</b><p>'
+  +L('10 सवाल, जवाब देते ही सही-ग़लत और समझाया हुआ जवाब मिलेगा। सवाल site के असली question bank से हैं (snapshot 17 Dec 2026)।',
+      '10 questions with instant answers and explanations, from the site question bank (snapshot 17 Dec 2026).')
+  +'</p><button class="abtn green" data-ca="quiz">▶ '+L('Quiz शुरू करो','Start Quiz')+'</button></div>';
+ var list=filtered();
+ if(!list.length)h+='<div class="notebox">'+L('इस हिस्से में अभी कोई ख़बर नहीं है। झूठी ख़बर नहीं लगाई जाती — Admin असली source के साथ ख़बर जोड़ेगा तब यहाँ दिखेगी। तब तक ऊपर Quiz खेलो या दूसरी category देखो।',
+   'No news in this section yet. We do not post fake news — items will appear here when the admin adds them with a real source. Try the quiz above or another category.')+'</div>';
+ else h+=list.map(itemCard).join('');
+ if(isAdmin())h+='<div class="acard"><b>🛠️ Admin — Current Affairs Management</b><p>'+L('ख़बर और उसका असली source जोड़ो, बदलो, verify करो।','Add, edit and verify news with its original source.')
+   +'</p><button class="abtn" data-ca="admin">'+L('Admin खोलो','Open Admin')+'</button></div>';
+ return h;
+}
+function detail(){
+ var x=allItems().filter(function(i){return i.id===V.detail;})[0];
+ if(!x){V.view='home';return home();}
+ var bm=bookmarks().indexOf(x.id)>=0;
+ var h='<button class="abtn red" data-ca="home">← Back</button>'
+  +'<div class="acard"><span class="tag">'+catName(x.cat)+'</span> <span class="tag">📅 '+e(x.date||'Not Available')+'</span>'
+  +'<h2 style="margin:10px 0">'+e(L(x.title,x.titleEn||x.title))+'</h2>'
+  +'<p style="font-size:17px;line-height:1.8">'+e(L(x.body,x.bodyEn||x.body))+'</p>'
+  +'<button class="abtn '+(bm?'yellow':'light')+'" data-ca="bm" data-id="'+e(x.id)+'">'+(bm?'⭐ '+L('Saved है','Saved'):'☆ '+L('Bookmark करो','Bookmark'))+'</button></div>'
+  +'<h3>🔗 '+L('असली Source और References','Original Source & References')+'</h3>'
+  +'<p style="color:#64748b">'+L('ख़बर यहीं पढ़ो, और नीचे दिए असली अख़बार/website पर जाकर ख़ुद जाँच भी सकते हो।','Read it here, then verify it on the original newspaper/website below.')+'</p>';
+ var srcs=x.sources||[];
+ h+=srcs.length?srcs.map(sourceCard).join(''):'<div class="notebox">'+L('इस ख़बर का source अभी नहीं जोड़ा गया है।','No source added for this item yet.')+'</div>';
+ h+=reportCard(x.report);
+ return h;
+}
+function quizView(){
+ var q=V.quiz;if(!q){V.view='home';return home();}
+ if(q.done){
+  return '<button class="abtn red" data-ca="home">← Back</button><div class="acard" style="text-align:center">'
+   +'<h2>🏆 '+L('Quiz पूरा हुआ','Quiz Complete')+'</h2><p style="font-size:30px;font-weight:800">'+q.score+' / '+q.qs.length+'</p>'
+   +'<p>'+L('सही जवाब','Correct')+': '+q.score+' • '+L('ग़लत','Wrong')+': '+(q.qs.length-q.score)+'</p>'
+   +'<button class="abtn green" data-ca="quiz">🔁 '+L('फिर खेलो','Play Again')+'</button>'
+   +'<button class="abtn light" data-ca="home">'+L('ख़बरें पढ़ो','Read News')+'</button></div>'
+   +q.qs.map(function(it,i){var a=q.answers[i];
+     return '<div class="acard"><b>'+(i+1)+'. '+e(it[0])+'</b><p>'+(a===it[5]?'✅':'❌')+' '+L('सही जवाब','Correct answer')+': <b>'+e(it[1+it[5]])+'</b></p><p style="line-height:1.6">'+e(it[6]||'')+'</p></div>';}).join('');
+ }
+ var it=q.qs[q.i];var picked=q.answers[q.i];
+ var h='<button class="abtn red" data-ca="home">← Back</button><div class="acard">'
+  +'<p><b>'+L('सवाल','Question')+' '+(q.i+1)+' / '+q.qs.length+'</b> &nbsp; 🏆 '+L('Score','Score')+': '+q.score+'</p>'
+  +'<h3 style="line-height:1.6">'+e(it[0])+'</h3>';
+ for(var o=0;o<4;o++){
+  var bg='';if(picked!=null){if(o===it[5])bg='background:#e9f9ee;border-color:#159947';else if(o===picked)bg='background:#ffe9ec;border-color:#e11d48';}
+  h+='<button class="abtn light" style="display:block;width:100%;text-align:left;'+bg+'" data-ca="ans" data-id="'+o+'">'+'ABCD'[o]+'. '+e(it[1+o])+'</button>';
+ }
+ if(picked!=null){
+  h+='<div class="notebox" style="margin-top:10px">'+(picked===it[5]?'✅ '+L('सही जवाब!','Correct!'):'❌ '+L('ग़लत — सही जवाब','Wrong — correct answer')+': <b>'+e(it[1+it[5]])+'</b>')
+   +'<br>'+e(it[6]||'')+'</div>'
+   +'<button class="abtn green" data-ca="next">'+(q.i+1>=q.qs.length?L('Result देखो','See Result'):L('अगला सवाल →','Next Question →'))+'</button>';
+ }
+ return h+'</div>';
+}
+function startQuiz(){
+ var pool=quizPool().slice();
+ for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+ V.quiz={qs:pool.slice(0,10),i:0,score:0,answers:{},done:false};V.view='quiz';render();
+}
+function fld(id,label,val,ph,type){
+ return '<label style="display:block;margin-top:8px"><b>'+label+'</b><input class="ainput" id="'+id+'" type="'+(type||'text')+'" value="'+e(val||'')+'" placeholder="'+e(ph||'')+'"></label>';
+}
+function adminView(){
+ if(!isAdmin())return '<button class="abtn red" data-ca="home">← Back</button><div class="notebox">🔒 Admin सिर्फ़ <b>'+ADMIN+'</b> login पर खुलता है।<br><button class="abtn" onclick="showPanel(\'login\')">👤 Login करो</button></div>';
+ var items=adminItems();
+ var ed=V.editId?items.filter(function(x){return x.id===V.editId;})[0]:null;
+ var s=(ed&&ed.sources&&ed.sources[0])||{};var s2=(ed&&ed.sources&&ed.sources[1])||{};var r=(ed&&ed.report)||{};
+ var h='<button class="abtn red" data-ca="home">← Back</button><h2>🛠️ Admin — Current Affairs</h2>'
+  +'<div class="notebox">'+L('Admin की जोड़ी ख़बर अभी इसी phone/browser में save होती है। सब students को दिखाने के लिए Export JSON Muse को भेजो, वो website में लगा देगा।',
+   'Admin items save in this browser for now. Send the Export JSON to Muse to publish for all students.')+'</div>'
+  +'<div class="acard"><b>'+(ed?L('ख़बर बदलो','Edit Item'):L('नई ख़बर जोड़ो','Add News'))+'</b>'
+  +fld('caFTitle','Headline (MNP, हिंदी)',ed&&ed.title,'जैसे: हरियाणा में नई योजना शुरू')
+  +fld('caFTitleEn','Headline (English)',ed&&ed.titleEn,'')
+  +'<label style="display:block;margin-top:8px"><b>Category</b><select class="aselect" id="caFCat">'
+  +CATS.map(function(c){return '<option value="'+c[0]+'"'+(ed&&ed.cat===c[0]?' selected':'')+'>'+c[2]+'</option>';}).join('')+'</select></label>'
+  +fld('caFDate','तारीख़ (YYYY-MM-DD)',ed&&ed.date,'2026-12-18')
+  +'<label style="display:block;margin-top:8px"><b>आसान हिंदी में समझाया</b><textarea class="atext" id="caFBody" rows="4">'+e(ed&&ed.body||'')+'</textarea></label>'
+  +'<label style="display:block;margin-top:8px"><b>English Explanation</b><textarea class="atext" id="caFBodyEn" rows="3">'+e(ed&&ed.bodyEn||'')+'</textarea></label>'
+  +'<h3>🔗 असली Source (मुख्य)</h3>'
+  +'<label style="display:block"><b>Source Type</b><select class="aselect" id="caSType">'
+  +['Newspaper','News Website','News Agency','Government Portal','Official Report'].map(function(t){return '<option'+(s.type===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
+  +fld('caSPub','अख़बार / Website का नाम',s.publisher,'जैसे: Dainik Bhaskar / PIB')
+  +fld('caSHead','असली Headline (जैसी छपी थी)',s.headline,'')
+  +fld('caSAuthor','लेखक / Reporter',s.author,'न हो तो खाली छोड़ो')
+  +fld('caSDate','छपने की तारीख़',s.pubDate,'2026-12-18')
+  +fld('caSTime','समय',s.pubTime,'')
+  +fld('caSEdition','Edition',s.edition,'जैसे: Haryana Edition')
+  +fld('caSPage','पेज नंबर',s.page,'')
+  +fld('caSUrl','असली ख़बर का Link (URL)',s.url,'https://…')
+  +'<label style="display:block;margin-top:8px"><b>Verification Status</b><select class="aselect" id="caSStatus">'
+  +['Pending Verification','Verified','Link Unavailable'].map(function(t){return '<option'+(s.status===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
+  +fld('caSNotes','Admin Note',s.notes,'')
+  +'<h3>🔗 दूसरा Source (हो तो)</h3>'
+  +'<label style="display:block"><b>प्रकार</b><select class="aselect" id="caS2Role">'
+  +[['','— कोई नहीं —'],['newspaper','अख़बार Coverage'],['website','News Website Coverage'],['govt','सरकारी Source']].map(function(t){return '<option value="'+t[0]+'"'+(s2.role===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select></label>'
+  +fld('caS2Pub','नाम',s2.publisher,'')+fld('caS2Head','Headline',s2.headline,'')+fld('caS2Url','Link (URL)',s2.url,'https://…')
+  +'<h3>📑 Official Report (हो तो)</h3>'
+  +fld('caRName','Report का नाम',r.name,'')+fld('caROrg','संस्था',r.org,'')+fld('caRDate','तारीख़',r.date,'')
+  +fld('caRPage','पेज',r.page,'')+fld('caRUrl','Report Link',r.url,'https://…')+fld('caRFind','मुख्य बातें',r.findings,'')
+  +'<button class="abtn green" data-ca="save">💾 '+L('Save करो','Save')+'</button>'
+  +(ed?'<button class="abtn light" data-ca="admin">रद्द करो</button>':'')
+  +'<p id="caAdminMsg"></p></div>'
+  +'<div class="acard"><b>📦 Export / Import</b><br><button class="abtn light" data-ca="export">⬇ Export JSON</button>'
+  +'<label class="abtn light" style="display:inline-block;cursor:pointer">⬆ Import JSON<input type="file" id="caImport" accept=".json" style="display:none"></label></div>'
+  +'<h3>'+L('Admin की जोड़ी ख़बरें','Admin Items')+' ('+items.length+')</h3>';
+ if(!items.length)h+='<div class="notebox">'+L('अभी कोई ख़बर नहीं जोड़ी है। ऊपर से पहली ख़बर असली source के साथ जोड़ो।','No items added yet. Add the first one above with its real source.')+'</div>';
+ h+=items.map(function(x){var src=(x.sources&&x.sources[0])||{};
+   return '<div class="acard"><b>'+e(x.title)+'</b> <span class="tag">'+catName(x.cat)+'</span> '+statusTag(src.status)
+   +'<p style="color:#64748b">'+e(x.date||'')+' • '+na(src.publisher)+'</p>'
+   +'<button class="abtn light" data-ca="edit" data-id="'+e(x.id)+'">✏️ बदलो</button>'
+   +'<button class="abtn light" data-ca="verify" data-id="'+e(x.id)+'">✔ Verify / Status बदलो</button>'
+   +'<button class="abtn red" data-ca="del" data-id="'+e(x.id)+'">🗑 हटाओ</button></div>';}).join('');
+ return h;
+}
+function val(id){var el=$(id);return el?el.value.trim():'';}
+function saveAdmin(){
+ var title=val('caFTitle'),url=val('caSUrl'),status=val('caSStatus'),pub=val('caSPub');
+ var msg=$('caAdminMsg');
+ function err(t){if(msg)msg.innerHTML='<span style="color:#e11d48;font-weight:700">'+t+'</span>';}
+ if(!title)return err('Headline ज़रूरी है।');
+ if(url&&!/^https?:\/\//i.test(url))return err('Source link https:// से शुरू होना चाहिए।');
+ if(status==='Verified'&&(!pub||!url))return err('Verified करने के लिए अख़बार/website का नाम और असली link दोनों ज़रूरी हैं।');
+ var sources=[{role:'primary',type:val('caSType'),publisher:pub,headline:val('caSHead'),author:val('caSAuthor'),
+  pubDate:val('caSDate'),pubTime:val('caSTime'),edition:val('caSEdition'),page:val('caSPage'),url:url,status:status,notes:val('caSNotes')}];
+ if(val('caS2Role')&&(val('caS2Pub')||val('caS2Url')))
+  sources.push({role:val('caS2Role'),type:'',publisher:val('caS2Pub'),headline:val('caS2Head'),author:'',pubDate:'',pubTime:'',edition:'',page:'',url:val('caS2Url'),status:'Pending Verification',notes:''});
+ var report=val('caRName')?{name:val('caRName'),org:val('caROrg'),date:val('caRDate'),page:val('caRPage'),url:val('caRUrl'),findings:val('caRFind')}:null;
+ var item={id:V.editId||('ca-'+Date.now()),cat:val('caFCat'),kind:'news',title:title,titleEn:val('caFTitleEn'),
+  date:val('caFDate')||new Date().toISOString().slice(0,10),body:val('caFBody'),bodyEn:val('caFBodyEn'),sources:sources,report:report};
+ var items=adminItems();
+ if(V.editId)items=items.map(function(x){return x.id===V.editId?item:x;});else items.unshift(item);
+ saveAdminItems(items);V.editId=null;render();
+ alert('✅ ख़बर save हो गई');
+}
+function render(){
+ var el=$('caApp');if(!el)return;
+ el.innerHTML=V.view==='detail'?detail():V.view==='quiz'?quizView():V.view==='admin'?adminView():home();
+ var q=$('caQ');
+ if(q)q.addEventListener('input',function(){V.q=q.value;var pos=q.selectionStart;render();
+   var nq=$('caQ');if(nq){nq.focus();try{nq.setSelectionRange(pos,pos);}catch(x){}}});
+ var d=$('caDate');if(d)d.addEventListener('change',function(){V.date=d.value;render();});
+ var so=$('caSort');if(so)so.addEventListener('change',function(){V.sort=so.value;render();});
+ var imp=$('caImport');
+ if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var data=JSON.parse(r.result);var items=Array.isArray(data)?data:data.items;
+   if(!Array.isArray(items))throw 0;saveAdminItems(items);render();alert('✅ Import हो गया: '+items.length+' ख़बरें');}
+   catch(x){alert('❌ ये सही JSON file नहीं है।');}};r.readAsText(f);});
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest?ev.target.closest('[data-ca]'):null;if(!b)return;
+ if(!b.closest('#panel-current'))return;
+ var act=b.getAttribute('data-ca'),id=b.getAttribute('data-id');
+ if(act==='cat'){V.cat=id;V.onlyBook=false;V.view='home';render();}
+ else if(act==='bookonly'){V.onlyBook=true;V.view='home';render();}
+ else if(act==='open'){V.detail=id;V.view='detail';render();window.scrollTo({top:0});}
+ else if(act==='bm'){toggleBookmark(id);}
+ else if(act==='home'){V.view='home';V.editId=null;render();}
+ else if(act==='quiz'){startQuiz();}
+ else if(act==='ans'){var q=V.quiz;if(q&&q.answers[q.i]==null){q.answers[q.i]=+id;if(+id===q.qs[q.i][5])q.score++;render();}}
+ else if(act==='next'){var q2=V.quiz;if(!q2)return;
+   if(q2.i+1>=q2.qs.length){q2.done=true;
+    var stats=get('caQuizStats',{});var k=userKey();stats[k]=stats[k]||{attempts:0,best:0};
+    stats[k].attempts++;if(q2.score>stats[k].best)stats[k].best=q2.score;set('caQuizStats',stats);
+   }else q2.i++;render();}
+ else if(act==='admin'){V.view='admin';V.editId=null;render();window.scrollTo({top:0});}
+ else if(act==='save'){saveAdmin();}
+ else if(act==='edit'){V.editId=id;V.view='admin';render();window.scrollTo({top:0});}
+ else if(act==='del'){if(confirm('ये ख़बर हटाएँ?')){saveAdminItems(adminItems().filter(function(x){return x.id!==id;}));render();}}
+ else if(act==='verify'){var items=adminItems();items.forEach(function(x){if(x.id===id&&x.sources&&x.sources[0]){
+    var order=['Pending Verification','Verified','Link Unavailable'];
+    x.sources[0].status=order[(order.indexOf(x.sources[0].status)+1)%3];}});saveAdminItems(items);render();}
+ else if(act==='export'){var blob=new Blob([JSON.stringify({items:adminItems()},null,2)],{type:'application/json'});
+   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mnp-current-affairs.json';a.click();}
+});
+var origSetLang=window.setNoteLang;
+window.setNoteLang=function(l){if(origSetLang)origSetLang(l);render();};
+render();
+window.caRender=render;
+})();
 </script>
 </body></html>
