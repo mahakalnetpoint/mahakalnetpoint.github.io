@@ -869,7 +869,7 @@ header.top{background:rgba(255,255,255,.96);border-bottom:1px solid #d7e8fa;box-
         <nav class="headnav" aria-label="Main"><a class="on" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">🏠 Home</a><a href="#sections">▦ Tools</a><a href="#about">ⓘ About</a><a href="#contact">📞 Contact</a></nav><div class="top-actions">
           <button class="btn hide-m" id="topSearchBtn" type="button">🔍 Search tools</button>
           <button class="btn books-btn hide-m" type="button" data-books-open>📚 Free Books</button>
-          <a href="./" style="background:#16a34a;color:#fff;font-weight:800;padding:9px 16px;border-radius:999px;text-decoration:none;font-size:15px;white-space:nowrap">🎓 Student Zone</a><a class="btn green hide-m" href="https://wa.me/918059509480" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>
+          <button id="mnpAuthBtn" type="button" style="background:#ffd21f;color:#111;font-weight:800;padding:9px 16px;border-radius:999px;border:none;font-size:15px;white-space:nowrap;cursor:pointer">👤 Login / Register</button><a href="./" style="background:#16a34a;color:#fff;font-weight:800;padding:9px 16px;border-radius:999px;text-decoration:none;font-size:15px;white-space:nowrap">🎓 Student Zone</a><a class="btn green hide-m" href="https://wa.me/918059509480" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>
         </div>
       </div>
     </header>
@@ -10079,6 +10079,64 @@ setTimeout(astHeal,1500);setTimeout(astHeal,4000);
   var btns=document.querySelectorAll("[data-books-open]");
   for(var i=0;i<btns.length;i++)btns[i].addEventListener("click",open);
 })();
+</script>
+
+<div id="mnpAuthModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;align-items:center;justify-content:center;padding:16px">
+<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;font-family:inherit">
+<h3 style="margin:0 0 6px">👤 Login / Register</h3>
+<p id="mnpAuthState" style="font-size:14px;color:#444">Ek hi ID-password Main Website aur Student Zone dono me chalega. Bina login bhi saare tools bilkul FREE hain.</p>
+<div id="mnpAuthForms">
+<label style="font-size:14px;font-weight:700">Naam (Register ke liye)</label><input id="mnpAuthName" placeholder="Tumhara naam" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin:4px 0 10px;box-sizing:border-box">
+<label style="font-size:14px;font-weight:700">Email</label><input id="mnpAuthEmail" type="email" placeholder="email@example.com" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin:4px 0 10px;box-sizing:border-box">
+<label style="font-size:14px;font-weight:700">Password (kam se kam 6 akshar)</label><input id="mnpAuthPass" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin:4px 0 12px;box-sizing:border-box">
+<button onclick="mnpAuth('register')" style="width:100%;padding:12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;margin-bottom:8px;cursor:pointer">✅ Naya Account Banao</button>
+<button onclick="mnpAuth('login')" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0b3d91;color:#fff;font-weight:800;margin-bottom:8px;cursor:pointer">▶ Login Karo</button>
+<button onclick="mnpAuth('forgot')" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;background:#f3f4f6;font-weight:700;cursor:pointer">Password Bhool Gaye?</button>
+</div>
+<button id="mnpLogoutBtn" onclick="mnpAuth('logout')" style="display:none;width:100%;padding:12px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">Logout</button>
+<p id="mnpAuthMsg" style="font-size:14px"></p>
+<button onclick="document.getElementById('mnpAuthModal').style.display='none'" style="width:100%;padding:10px;border:none;background:none;font-weight:700;cursor:pointer">✕ Band Karo</button>
+</div></div>
+<script>
+document.getElementById('mnpAuthBtn').addEventListener('click',function(){var m=document.getElementById('mnpAuthModal');m.style.display='flex';});
+try{var u=JSON.parse(localStorage.getItem('mnp_user')||'null');if(u)document.getElementById('mnpAuthBtn').textContent='👤 '+(u.name||u.email);}catch(e){}
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",
+  authDomain: "mahakal-net-point.firebaseapp.com",
+  projectId: "mahakal-net-point",
+  storageBucket: "mahakal-net-point.firebasestorage.app",
+  messagingSenderId: "693343644308",
+  appId: "1:693343644308:web:ce917a2519f80031652281"
+};
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);
+setPersistence(auth,browserLocalPersistence).catch(function(){});
+function msg(t){document.getElementById('mnpAuthMsg').innerHTML=t;}
+window.mnpAuth=async function(mode){
+ const email=document.getElementById('mnpAuthEmail').value.trim();
+ const pass=document.getElementById('mnpAuthPass').value;
+ const name=document.getElementById('mnpAuthName').value.trim();
+ try{
+  if(mode==='register'){if(!email||pass.length<6){msg('⚠️ Email aur kam se kam 6 akshar ka password likho.');return;}const c=await createUserWithEmailAndPassword(auth,email,pass);if(name)await updateProfile(c.user,{displayName:name});msg('🎉 Account ban gaya! Ab tum dono website me login ho.');}
+  else if(mode==='login'){await signInWithEmailAndPassword(auth,email,pass);msg('🎉 Login ho gaya! Student Zone me bhi yahi login chalega.');}
+  else if(mode==='forgot'){if(!email){msg('⚠️ Pehle email likho.');return;}await sendPasswordResetEmail(auth,email);msg('📧 Password badalne ka link email par bheja gaya.');}
+  else if(mode==='logout'){await signOut(auth);msg('Logout ho gaya. Bina login bhi saare tools FREE hain.');}
+ }catch(e){const code=(e&&e.code)||'';
+  if(code.includes('email-already-in-use'))msg('⚠️ Is email se account pehle se hai — Login Karo dabao.');
+  else if(code.includes('invalid-credential')||code.includes('wrong-password')||code.includes('user-not-found'))msg('⚠️ Email ya password galat hai.');
+  else if(code.includes('weak-password'))msg('⚠️ Password kam se kam 6 akshar ka rakho.');
+  else if(code.includes('unauthorized-domain'))msg('⚠️ Ek setting baaki hai: Firebase Console → Authentication → Settings → Authorized domains me mahakalnetpoint.github.io jodna hoga.');
+  else msg('⚠️ Kuch dikkat aayi ('+code+'). Internet check karo.');}
+};
+onAuthStateChanged(auth,function(user){
+ const btn=document.getElementById('mnpAuthBtn'),lo=document.getElementById('mnpLogoutBtn'),f=document.getElementById('mnpAuthForms'),st=document.getElementById('mnpAuthState');
+ try{if(user)localStorage.setItem('mnp_user',JSON.stringify({name:user.displayName||'',email:user.email||''}));else localStorage.removeItem('mnp_user');}catch(e){}
+ if(user){const nm=user.displayName||user.email;btn.textContent='👤 '+nm;lo.style.display='';f.style.display='none';st.innerHTML='✅ Tum <b>'+nm+'</b> ke naam se login ho. Yahi login Student Zone me bhi chalega.';}
+ else{btn.textContent='👤 Login / Register';lo.style.display='none';f.style.display='';}
+});
 </script>
 </body>
 </html>
