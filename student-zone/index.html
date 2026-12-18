@@ -143,7 +143,24 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 .sz-back:active{transform:scale(.97)}
 .sz-books-hide{display:none!important}
 </style>
-</head><body>
+<style id="mt-adv-css">
+.mt-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.mt-head h2{margin:0}.mt-head p{margin:2px 0;color:#475569;font-weight:700}
+.mt-headbtns{display:flex;gap:6px;flex-wrap:wrap}.mt-headbtns select{padding:10px;border:2px solid #cfe2f7;border-radius:12px;font-weight:800}
+.mt-hero{background:linear-gradient(135deg,#e8f2ff,#e9f9ee);border:2px solid #bfdbfe;border-radius:18px;padding:18px;margin:12px 0}
+.mt-hero h3{font-size:26px;margin:0 0 6px;color:#0b3d91}
+.mt-card p{line-height:1.6;color:#475569}
+.mt-cbt-head{position:sticky;top:0;z-index:5;background:#0b3d91;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:800}
+.mt-clock{background:#fff;color:#e11d48;border-radius:10px;padding:4px 12px;font-size:20px}
+.mt-cbt{display:grid;grid-template-columns:1fr 260px;gap:14px;margin-top:10px}
+.mt-palette{border:1.5px solid #dbeafe;border-radius:14px;padding:12px;background:#fbfdff;height:fit-content}
+.mt-pal-grey{background:#e2e8f0!important;color:#475569!important}.mt-pal-red{background:#e11d48!important;color:#fff!important}
+.mt-pal-green{background:#159947!important;color:#fff!important}.mt-pal-purple{background:#7b2ff7!important;color:#fff!important}
+.mt-pal-blue{background:#1565d8!important;color:#fff!important}
+.mt-dot{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px}
+.mt-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#e2e8f0;margin:10px 0}.mt-bar i{display:block;height:100%}
+@media(max-width:760px){.mt-cbt{grid-template-columns:1fr}.mt-palette{display:none}.mt-palette.open{display:block;position:fixed;right:10px;top:70px;z-index:50;width:min(320px,90vw);box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:75vh;overflow:auto}.mt-hero h3{font-size:21px}}
+</style></head><body>
 <header><div class="logo"><span class="tri">🔱</span><span><b>MNP</b><small>Mahakal Net Point</small></span></div>
 <div class="divider"></div><div class="brand"><b>MNP Student Zone</b><span>पढ़ाई अब सबके लिए मुफ्त!</span></div>
 <div class="sp"></div><span class="bell">🔔</span><button class="login" onclick="location.hash='login';showPanel('login')">👤 Login / Register</button></header>
@@ -288,31 +305,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <div id="vgqEnd" style="display:none"></div>
 </section>
 
-<section class="sz-sec" id="mocktest-sec">
-<h2>📝 Mock Test — असली Exam जैसी Practice</h2>
-<p class="sz-sub">Subject और सवाल चुनो, timer के साथ test दो, अंत में score और हर सवाल का सही जवाब वजह के साथ देखो।</p>
-<div id="mockSetup">
-<div class="sz-form">
-<label>📚 Subject<select id="mockSubj">
-<option value="mix">🌍 Mix — GK + Reasoning + Maths + Science</option>
-<option value="gk">🏛️ GK / हरियाणा GK</option><option value="reasoning">🧠 Reasoning</option>
-<option value="math">🔢 Maths</option><option value="science">🔬 Science</option>
-</select></label>
-<label>❓ कितने सवाल?<select id="mockCount"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option></select></label>
-</div>
-<button class="sz-btn" id="mockStart" type="button">▶️ Mock Test शुरू करो</button>
-</div>
-<div id="mockPlay" style="display:none">
-<div style="display:flex;justify-content:space-between;font-weight:900;flex-wrap:wrap;gap:8px"><span id="mockProgTxt"></span><span class="timerbig" id="mockTimer" style="font-size:26px"></span></div>
-<div class="prog"><i id="mockBar" style="width:0%"></i></div>
-<div class="stage"><div class="q" id="mockQ"></div><div id="mockOpts"></div></div>
-<div class="palette" id="mockPalette"></div>
-<button class="sz-btn blue" id="mockPrev" type="button">◀ पिछला</button>
-<button class="sz-btn blue" id="mockNext" type="button">अगला ▶</button>
-<button class="sz-btn" id="mockSubmit" type="button">✅ Test जमा करो</button>
-</div>
-<div id="mockEnd" style="display:none"></div>
-</section>
+<section class="sz-sec" id="mocktest-sec"><div id="mockApp"></div></section>
 
 <section class="sz-sec" id="doctools-sec">
 <h2>🛠️ Education Document Tools — यहीं बनाओ</h2>
@@ -3554,6 +3547,422 @@ function szInit(){
  const h=location.hash.replace('#','');if(PANELS.includes(h))showPanel(h);
 }
 document.addEventListener('DOMContentLoaded',szInit);
+
+</script>
+
+<script id="mt-adv-js">
+/* ===== Advanced Mock Test Series (sirf Mock Test tool) ===== */
+(function(){
+const MT_EXAMS=['Haryana CET Group C','Haryana CET Group D','Haryana CET Mains','Haryana Police'];
+const MT_SUBS=[['haryanagk','Haryana GK','🌾'],['indiagk','General Knowledge','🇮🇳'],['science','General Science','🔬'],['maths','Mathematics','🧮'],['reasoning','Reasoning','🧠'],['hindi','Hindi','📖'],['english','English','🔤'],['computer','Computer Knowledge','💻'],['current','Current Affairs','📰'],['history','History','🏛️'],['geography','Geography','🗺️'],['polity','Polity','⚖️']];
+const MT_CATS=[['full','🏆','Full Length Mock Tests'],['subject','📚','Subject-wise Tests'],['chapter','📖','Chapter-wise Tests'],['daily','📅','Daily Test Challenge'],['speed','⚡','Speed Tests'],['pyq','📄','Previous Year Paper Tests'],['hgk','🌾','Haryana GK Tests'],['maths','🧮','Maths Tests'],['reasoning','🧠','Reasoning Tests'],['revision','🔁','Revision / Weak Topic Tests']];
+let MT={view:'home',test:null,active:null,result:null,reviewIdx:0,filter:{q:'',exam:'all',cat:'all',sub:'all',diff:'all',status:'all',sort:'latest'},lang:'hi',drawer:false,adminMsg:'',csvPreview:null};
+function mtState(){if(!progress.mockAdv)progress.mockAdv={attempts:[],active:null,bookmarks:[],optIn:false,notifRead:[],lang:'hi'};const s=progress.mockAdv;s.attempts=s.attempts||[];s.bookmarks=s.bookmarks||[];s.notifRead=s.notifRead||[];return s;}
+function mtAdmin(){return store.get('mockAdmin',{tests:[],questions:[],notifs:[]});}
+function mtSaveAdmin(d){store.set('mockAdmin',d);}
+function mtIsAdmin(){const u=window.szUser;return !!(u&&u.email&&String(u.email).toLowerCase()==='pklhu007@gmail.com');}
+function mtToday(offset){const d=new Date();d.setDate(d.getDate()-(offset||0));return d.toISOString().slice(0,10);}
+function mtSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mtShuffle(a,seed){a=a.slice();let r=seed!=null?seeded(seed):Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mtSubName(id){const s=MT_SUBS.find(x=>x[0]===id);if(s)return s[1];try{return ceSub(id).n;}catch(e){return id;}}
+function mtPool(subs){
+ let pool=[];
+ (subs||[]).forEach(id=>{try{pool=pool.concat(cePool(id));}catch(e){}});
+ mtAdmin().questions.forEach(q=>{if(!subs||subs.includes(q.sub))pool.push({q:[q.q,q.o[0],q.o[1],q.o[2],q.o[3],q.ans,q.expl||''],sub:q.sub,chapter:q.chapter||''});});
+ const seen={},out=[];
+ pool.forEach(x=>{if(x&&x.q&&x.q[0]&&!seen[x.q[0]]){seen[x.q[0]]=1;out.push(x);}});
+ return out;
+}
+function mtExamSubs(exam){
+ try{const e=CE_EXAMS.find(x=>x.n===exam);if(e)return e.subs;}catch(err){}
+ return ['haryanagk','indiagk','maths','reasoning','science','hindi','english','computer','current'];
+}
+function mtDefs(){
+ const defs=[],today=mtToday(0);
+ MT_EXAMS.forEach((exam,i)=>{
+  defs.push({id:'full-'+i,title:exam+' Full Length Mock Test',exam:exam,cat:'full',sub:'mixed',count:50,mins:60,marks:1,neg:0.25,diff:'Medium',date:today,desc:'Poora exam pattern practice — sab subject mix. Official pattern latest notification se confirm karo.',subs:mtExamSubs(exam)});
+  defs.push({id:'pyq-'+i,title:exam+' Previous Year Pattern Practice Paper',exam:exam,cat:'pyq',sub:'mixed',count:50,mins:60,marks:1,neg:0.25,diff:'Medium',date:today,desc:'Purane pattern par practice paper. Ye official paper nahi hai.',subs:mtExamSubs(exam),pyq:true});
+ });
+ MT_SUBS.forEach(s=>{defs.push({id:'sub-'+s[0],title:s[1]+' Subject Test',exam:'Sab Exam',cat:'subject',sub:s[0],count:25,mins:25,marks:1,neg:0.25,diff:'Medium',date:today,desc:s[1]+' ke 25 sawal, timer ke saath.',subs:[s[0]]});});
+ try{CE_SUBJECTS.forEach(sub=>{(sub.ch||[]).slice(0,4).forEach((ch,ci)=>{defs.push({id:'ch-'+sub.id+'-'+ci,title:sub.n+' — '+ch[0]+' Chapter Test',exam:'Sab Exam',cat:'chapter',sub:sub.id,chapter:ch[0],count:20,mins:20,marks:1,neg:0,diff:'Easy',date:today,desc:'Chapter practice test, turant result aur solution.',subs:[sub.id]});});});}catch(e){}
+ for(let d=0;d<7;d++){const date=mtToday(d);defs.push({id:'daily-'+date,title:'Daily Test Challenge — '+date,exam:'Sab Exam',cat:'daily',sub:'mixed',count:20,mins:20,marks:1,neg:0.25,diff:'Medium',date:date,desc:d===0?'Aaj ka daily challenge.':'Pichhla daily test.',subs:['haryanagk','maths','reasoning','science','current'],seed:date});}
+ [5,10,15].forEach(m=>defs.push({id:'speed-'+m,title:'Speed Test — '+m+' Minute',exam:'Sab Exam',cat:'speed',sub:'mixed',count:m*2,mins:m,marks:1,neg:0,diff:'Hard',date:today,desc:'Kam samay me zyada sawal. Speed aur accuracy dono dekho.',subs:['maths','reasoning','haryanagk']}));
+ ['Haryana History','Haryana Geography','Haryana Culture','Haryana Districts','Haryana Rivers','Haryana Economy','Haryana Current Affairs','Haryana Personalities'].forEach((t,i)=>defs.push({id:'hgk-'+i,title:t+' Special Test',exam:'Haryana CET Group C',cat:'hgk',sub:'haryanagk',chapter:t,count:20,mins:20,marks:1,neg:0.25,diff:'Medium',date:today,desc:'Haryana GK special practice.',subs:['haryanagk']}));
+ try{const maths=CE_SUBJECTS.find(s=>s.id==='maths');(maths.ch||[]).forEach((ch,i)=>defs.push({id:'maths-'+i,title:'Maths — '+ch[0],exam:'Sab Exam',cat:'maths',sub:'maths',chapter:ch[0],count:20,mins:25,marks:1,neg:0,diff:'Medium',date:today,desc:'Maths chapter test formula aur trick ke saath solution.',subs:['maths']}));
+ const rea=CE_SUBJECTS.find(s=>s.id==='reasoning');(rea.ch||[]).forEach((ch,i)=>defs.push({id:'rea-'+i,title:'Reasoning — '+ch[0],exam:'Sab Exam',cat:'reasoning',sub:'reasoning',chapter:ch[0],count:20,mins:20,marks:1,neg:0,diff:'Medium',date:today,desc:'Reasoning topic test.',subs:['reasoning']}));}catch(e){}
+ defs.push({id:'mixed-1',title:'Mixed Subject Test',exam:'Sab Exam',cat:'full',sub:'mixed',count:50,mins:50,marks:1,neg:0.25,diff:'Medium',date:today,desc:'Sab subject mix karke asal exam jaisa mahaul.',subs:MT_SUBS.map(s=>s[0])});
+ if((progress.wrong||[]).length)defs.push({id:'revision-wrong',title:'Revision Test — Galat Sawal',exam:'Sab Exam',cat:'revision',sub:'mixed',count:Math.min(20,progress.wrong.length),mins:20,marks:1,neg:0,diff:'Easy',date:today,desc:'Tumhare galat sawalon se bana revision test.',subs:[],wrong:true});
+ const weak=mtWeakSubs();
+ if(weak.length)defs.push({id:'weak-1',title:'Weak Topic Test — '+weak.map(mtSubName).join(', '),exam:'Sab Exam',cat:'revision',sub:weak[0],count:20,mins:20,marks:1,neg:0,diff:'Easy',date:today,desc:'Tumhare asal result ke hisaab se kamzor subject ki practice.',subs:weak});
+ mtAdmin().tests.filter(t=>t.status==='published'&&(!t.startAt||t.startAt<=today)&&(!t.endAt||t.endAt>=today)).forEach(t=>defs.unshift(t));
+ return defs;
+}
+function mtWeakSubs(){
+ const by={};mtState().attempts.forEach(a=>{Object.keys(a.bySub||{}).forEach(id=>{by[id]=by[id]||{att:0,ok:0};by[id].att+=a.bySub[id].att;by[id].ok+=a.bySub[id].ok;});});
+ return Object.keys(by).filter(id=>by[id].att>=10&&by[id].ok/by[id].att<0.6).slice(0,3);
+}
+function mtAttemptsFor(id){return mtState().attempts.filter(a=>a.testId===id);}
+function mtHead(){
+ const notifs=mtNotifs(),unread=notifs.filter(n=>!mtState().notifRead.includes(n.id)).length;
+ return '<div class="mt-head"><div><h2>📋 Mock Test Series</h2><p>Practice Today, Perform Better Tomorrow!</p></div>'
+ +'<div class="mt-headbtns"><select id="mtLang" onchange="mtSetLang(this.value)"><option value="hi"'+(MT.lang==='hi'?' selected':'')+'>हिंदी</option><option value="en"'+(MT.lang==='en'?' selected':'')+'>English</option></select>'
+ +'<button class="abtn light" onclick="mtGo(\'notifs\')">🔔'+(unread?' '+unread:'')+'</button>'
+ +'<button class="abtn light" onclick="showPanel(\'login\')">👤 Profile</button></div></div>'
+ +'<div class="chips"><button class="chip" onclick="mtGo(\'home\')">🏠 Dashboard</button><button class="chip" onclick="mtGo(\'list\')">📝 Saare Test</button><button class="chip" onclick="mtGo(\'history\')">🕘 My History</button><button class="chip" onclick="mtGo(\'analytics\')">📊 Performance</button><button class="chip" onclick="mtGo(\'leader\')">🏆 Leaderboard</button><button class="chip" onclick="mtGo(\'wrong\')">❌ Wrong Notebook</button>'+(mtIsAdmin()?'<button class="chip" onclick="mtGo(\'admin\')">🛠️ Admin</button>':'')+'</div>';
+}
+function mtNotifs(){
+ const list=[{id:'daily-'+mtToday(0),t:'📅 Aaj ka Daily Test Challenge taiyaar hai.',date:mtToday(0)}];
+ mtAdmin().tests.filter(t=>t.status==='published').forEach(t=>list.push({id:'adm-'+t.id,t:'🆕 Naya test: '+t.title,date:t.date||''}));
+ mtState().attempts.slice(0,3).forEach(a=>list.push({id:'res-'+a.id,t:'✅ Result taiyaar: '+a.title+' — '+a.score+'/'+a.max,date:a.date}));
+ return list;
+}
+window.mtSearch=function(v,goList){MT.filter.q=v;if(goList)MT.view='list';mtRender();var el=document.querySelector('#mockApp input[placeholder*=khojo],#mockApp .grid2 input');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}};
+window.mtSetLang=function(v){MT.lang=v;mtState().lang=v;saveProgress();mtRender();};
+window.mtGo=function(v){MT.view=v;MT.drawer=false;mtRender();};
+function mtRender(){
+ const root=$('mockApp');if(!root)return;
+ const s=mtState();MT.lang=s.lang||MT.lang;
+ if(s.active&&s.active.endsAt<=Date.now()&&MT.view!=='result'){mtSubmit(true);return;}
+ let h=mtHead();
+ if(MT.view==='home')h+=mtHome();
+ else if(MT.view==='list')h+=mtList();
+ else if(MT.view==='details')h+=mtDetails();
+ else if(MT.view==='instructions')h+=mtInstructions();
+ else if(MT.view==='cbt')h+=mtCbt();
+ else if(MT.view==='result')h+=mtResult();
+ else if(MT.view==='review')h+=mtReview();
+ else if(MT.view==='history')h+=mtHistory();
+ else if(MT.view==='analytics')h+=mtAnalytics();
+ else if(MT.view==='leader')h+=mtLeader();
+ else if(MT.view==='wrong')h+=mtWrong();
+ else if(MT.view==='notifs')h+=mtNotifView();
+ else if(MT.view==='admin')h+=mtAdminView();
+ root.innerHTML=h;
+ if(MT.view==='cbt')mtTickStart();
+}
+function mtTestCard(t){
+ const atts=mtAttemptsFor(t.id),last=atts[0];
+ return '<div class="acard mt-card"><b>'+esc(t.title)+'</b><p>'+esc(t.exam)+' • '+esc(t.cat)+' • '+t.count+' sawal • '+(t.count*t.marks)+' marks • '+t.mins+' minute<br>Difficulty: '+esc(t.diff)+' • '+esc(t.date||'')+(last?'<br>✅ Pichhla score: '+last.score+'/'+last.max+' • '+atts.length+' baar diya':'<br>Abhi nahi diya')+'</p>'
+ +'<button class="abtn green" onclick="mtOpenTest(\''+t.id+'\')">'+(last?'🔁 Fir Do / Details':'▶ Details Dekho')+'</button>'
+ +(last?'<button class="abtn light" onclick="mtOpenResult(\''+last.id+'\')">Result Dekho</button>':'')+'</div>';
+}
+function mtHome(){
+ const defs=mtDefs(),s=mtState();
+ let h='<div class="mt-hero"><h3>Practice Today, Perform Better Tomorrow!</h3><p>Prepare for your examination with professional mock tests and detailed performance analysis.</p>'
+ +'<button class="abtn yellow" onclick="mtGo(\'list\')">▶ Explore Mock Tests</button>';
+ if(s.active)h+='<button class="abtn green" onclick="mtResume()">⏳ Continue Previous Test — '+esc(s.active.title)+'</button>';
+ h+='</div>';
+ h+='<input class="ainput" placeholder="🔎 Exam ya test khojo..." oninput="MT.filter.q=this.value;MT.view=\'list\';mtRender()">';
+ h+='<h3>🎯 Exam Chuno</h3><div class="grid2">'+MT_EXAMS.map(ex=>{const c=defs.filter(t=>t.exam===ex).length;return '<div class="acard"><b>🏆 '+ex+'</b><p>'+c+' test taiyaar hain</p><button class="abtn" onclick="MT.filter.exam=\''+ex+'\';MT.filter.cat=\'all\';mtGo(\'list\')">Explore Tests</button></div>';}).join('')+'</div>';
+ h+='<h3>⚡ Quick Test</h3><div class="grid2">'+MT_CATS.map(c=>{const n=defs.filter(t=>t.cat===c[0]).length;return '<div class="acard"><b>'+c[1]+' '+c[2]+'</b><p>'+n+' test</p><button class="abtn light" onclick="MT.filter.cat=\''+c[0]+'\';MT.filter.exam=\'all\';mtGo(\'list\')">Kholo</button></div>';}).join('')+'</div>';
+ const daily=defs.find(t=>t.id==='daily-'+mtToday(0));
+ if(daily)h+='<h3>📅 Aaj Ka Daily Test</h3>'+mtTestCard(daily);
+ if(s.attempts.length){
+  h+='<h3>🕘 Mere Recent Test</h3>'+s.attempts.slice(0,3).map(a=>'<div class="acard"><b>'+esc(a.title)+'</b><p>'+esc(a.date)+' • Score '+a.score+'/'+a.max+' • Accuracy '+a.acc+'%</p><button class="abtn light" onclick="mtOpenResult(\''+a.id+'\')">Result</button></div>').join('');
+  const totalQ=s.attempts.reduce((x,a)=>x+a.total,0),ok=s.attempts.reduce((x,a)=>x+a.correct,0);
+  h+='<h3>📊 Performance Summary</h3><div class="statgrid"><div class="stat"><b>'+s.attempts.length+'</b>Test Diye</div><div class="stat"><b>'+totalQ+'</b>Sawal Solve</div><div class="stat"><b>'+(totalQ?Math.round(ok/totalQ*100):0)+'%</b>Accuracy</div></div>';
+ }
+ const upcoming=mtAdmin().tests.filter(t=>t.status==='scheduled');
+ if(upcoming.length)h+='<h3>⏰ Upcoming Scheduled Tests</h3>'+upcoming.map(t=>'<div class="acard"><b>'+esc(t.title)+'</b><p>'+esc(t.startAt||'')+' se shuru hoga</p></div>').join('');
+ return h;
+}
+function mtFiltered(){
+ let list=mtDefs();const f=MT.filter;
+ if(f.q)list=list.filter(t=>(t.title+' '+t.exam+' '+t.cat+' '+(t.chapter||'')).toLowerCase().includes(f.q.toLowerCase()));
+ if(f.exam!=='all')list=list.filter(t=>t.exam===f.exam||t.exam==='Sab Exam');
+ if(f.cat!=='all')list=list.filter(t=>t.cat===f.cat);
+ if(f.sub!=='all')list=list.filter(t=>t.sub===f.sub||(t.subs||[]).includes(f.sub));
+ if(f.diff!=='all')list=list.filter(t=>t.diff===f.diff);
+ if(f.status==='done')list=list.filter(t=>mtAttemptsFor(t.id).length);
+ if(f.status==='new')list=list.filter(t=>!mtAttemptsFor(t.id).length);
+ if(f.sort==='latest')list.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(f.sort==='name')list.sort((a,b)=>a.title.localeCompare(b.title));
+ if(f.sort==='short')list.sort((a,b)=>a.mins-b.mins);
+ return list;
+}
+function mtList(){
+ const f=MT.filter,list=mtFiltered();
+ let h='<h3>📝 Test List ('+list.length+')</h3><div class="grid2">'
+ +'<label class="alabel">Search<input class="ainput" value="'+esc(f.q)+'" oninput="mtSearch(this.value,false)"></label>'
+ +'<label class="alabel">Exam<select class="aselect" onchange="MT.filter.exam=this.value;mtRender()"><option value="all">Sab Exam</option>'+MT_EXAMS.map(e=>'<option'+(f.exam===e?' selected':'')+'>'+e+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Category<select class="aselect" onchange="MT.filter.cat=this.value;mtRender()"><option value="all">Sab Category</option>'+MT_CATS.map(c=>'<option value="'+c[0]+'"'+(f.cat===c[0]?' selected':'')+'>'+c[2]+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Subject<select class="aselect" onchange="MT.filter.sub=this.value;mtRender()"><option value="all">Sab Subject</option>'+MT_SUBS.map(s=>'<option value="'+s[0]+'"'+(f.sub===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Difficulty<select class="aselect" onchange="MT.filter.diff=this.value;mtRender()"><option value="all">Sab</option>'+['Easy','Medium','Hard'].map(d=>'<option'+(f.diff===d?' selected':'')+'>'+d+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Status<select class="aselect" onchange="MT.filter.status=this.value;mtRender()"><option value="all">Sab</option><option value="new"'+(f.status==='new'?' selected':'')+'>Nahi Diya</option><option value="done"'+(f.status==='done'?' selected':'')+'>Diya Hua</option></select></label>'
+ +'<label class="alabel">Sort<select class="aselect" onchange="MT.filter.sort=this.value;mtRender()"><option value="latest">Latest First</option><option value="name"'+(f.sort==='name'?' selected':'')+'>Naam Se</option><option value="short"'+(f.sort==='short'?' selected':'')+'>Chhota Test Pehle</option></select></label></div>';
+ h+=list.length?'<div class="grid2">'+list.map(mtTestCard).join('')+'</div>':'<div class="notebox">Is filter me koi test nahi hai. Filter badal kar dekho.</div>';
+ return h;
+}
+window.mtOpenTest=function(id){MT.test=mtDefs().find(t=>t.id===id);MT.view='details';mtRender();};
+function mtDetails(){
+ const t=MT.test;if(!t)return mtList();
+ const atts=mtAttemptsFor(t.id);
+ return '<div class="acard"><h3>'+esc(t.title)+'</h3><p>'+esc(t.desc||'')+'</p><div class="statgrid">'
+ +'<div class="stat"><b>'+t.count+'</b>Sawal</div><div class="stat"><b>'+(t.count*t.marks)+'</b>Max Marks</div><div class="stat"><b>'+t.mins+' min</b>Samay</div><div class="stat"><b>+'+t.marks+'</b>Sahi Par</div><div class="stat"><b>-'+t.neg+'</b>Galat Par</div><div class="stat"><b>'+esc(t.diff)+'</b>Difficulty</div></div>'
+ +'<p>Exam: <b>'+esc(t.exam)+'</b> • Language: Hindi'+(MT.lang==='en'?' / English jahan uplabdh ho':'')+' • Bina jawab: 0 number • Attempts: jitni baar chaho</p>'
+ +(atts.length?'<p>✅ Pehle '+atts.length+' baar diya, pichhla score '+atts[0].score+'/'+atts[0].max+'</p>':'')
+ +'<button class="abtn green" onclick="MT.view=\'instructions\';mtRender()">▶ Test Shuru Karne Se Pehle Nirdesh Padho</button>'
+ +'<button class="abtn light" onclick="mtGo(\'list\')">← Test List</button></div>';
+}
+function mtInstructions(){
+ const t=MT.test;if(!t)return mtList();
+ return '<div class="acard"><h3>📜 Test Instructions — '+esc(t.title)+'</h3>'
+ +'<p>'+t.count+' sawal • '+(t.count*t.marks)+' marks • '+t.mins+' minute • Sahi +'+t.marks+' • Galat -'+t.neg+' • Bina jawab 0</p><ol style="line-height:1.9">'
+ +'<li>Jawab par tap karke chuno, jawab turant save ho jayega.</li><li>Save & Next, Previous aur palette number se sawal badlo.</li>'
+ +'<li>Review ke liye mark kar sakte ho, jawab badal bhi sakte ho.</li><li>Palette rang: grey = nahi dekha, laal = dekha par jawab nahi, hara = jawab diya, baingani = review mark, neela = jawab + review.</li>'
+ +'<li>Page refresh ya band ho jaye to timer wahin se chalega, reset nahi hoga.</li><li>Samay khatm hote hi test apne aap submit ho jayega.</li></ol>'
+ +'<label style="font-weight:800"><input type="checkbox" id="mtAgree" onchange="document.getElementById(\'mtStartBtn\').disabled=!this.checked"> Maine nirdesh padh liye hain aur samajh liye hain.</label><br>'
+ +'<button class="abtn green" id="mtStartBtn" disabled onclick="mtBegin()">▶ Start Test</button>'
+ +'<button class="abtn light" onclick="MT.view=\'details\';mtRender()">← Wapas</button></div>';
+}
+function mtMakeItems(t){
+ if(t.wrong)return (progress.wrong||[]).slice(0,t.count).map((w,i)=>({id:'wrong-'+i,q:w.q,opts:w.opts,ans:w.right,expl:w.expl||'',sub:w.sub||'mixed',subName:w.subName||'Revision',chapter:''}));
+ let pool=mtPool(t.subs&&t.subs.length?t.subs:MT_SUBS.map(s=>s[0]));
+ if(t.cat==='chapter'||t.cat==='hgk'||t.cat==='maths'||t.cat==='reasoning'){
+   const chPool=pool.filter(x=>(x.chapter||'')===t.chapter);
+   if(chPool.length>=5)pool=chPool;
+ }
+ const picked=mtShuffle(pool,t.seed?mtSeed(t.seed+t.id):null).slice(0,Math.min(t.count,pool.length));
+ return picked.map((x,i)=>{
+  const order=mtShuffle([0,1,2,3],t.seed?mtSeed(t.seed+i):null);
+  return {id:t.id+'-'+i+'-'+mtSeed(x.q[0]),q:x.q[0],opts:order.map(o=>x.q[o+1]),ans:order.indexOf(x.q[5]),expl:x.q[6]||'',sub:x.sub||t.sub,subName:mtSubName(x.sub||t.sub),chapter:x.chapter||t.chapter||''};
+ });
+}
+window.mtBegin=function(){
+ const t=MT.test;if(!t)return;
+ const items=mtMakeItems(t);
+ if(!items.length){alert('Is test ke sawal abhi taiyaar nahi hain.');return;}
+ const now=Date.now();
+ MT.active={id:'att-'+now,testId:t.id,title:t.title,exam:t.exam,cat:t.cat,items:items,idx:0,answers:{},visited:{0:true},marked:{},startedAt:now,endsAt:now+t.mins*60000,mins:t.mins,marks:t.marks,neg:t.neg,lang:MT.lang,submitted:false};
+ mtState().active=MT.active;saveProgress();MT.view='cbt';mtRender();
+};
+window.mtResume=function(){const a=mtState().active;if(!a)return;MT.active=a;MT.view='cbt';mtRender();};
+function mtSaveActive(){if(MT.active){mtState().active=MT.active;saveProgress();}}
+function mtPaletteClass(a,i){
+ const ans=a.answers[i]!=null,mark=!!a.marked[i],vis=!!a.visited[i];
+ if(ans&&mark)return 'mt-pal-blue';if(mark)return 'mt-pal-purple';if(ans)return 'mt-pal-green';if(vis)return 'mt-pal-red';return 'mt-pal-grey';
+}
+function mtCbt(){
+ const a=MT.active||mtState().active;if(!a)return '<div class="notebox">Koi test chal nahi raha. <button class="abtn green" onclick="mtGo(\'list\')">Test Chuno</button></div>';
+ MT.active=a;
+ if(a.endsAt<=Date.now()){setTimeout(()=>mtSubmit(true),10);return '<div class="notebox">⏰ Samay poora — test submit ho raha hai...</div>';}
+ const it=a.items[a.idx];
+ const answered=Object.keys(a.answers).length;
+ let h='<div class="mt-cbt-head"><b>'+esc(a.exam)+'</b><span>'+esc(a.title)+'</span><span>Sawal '+(a.idx+1)+' / '+a.items.length+'</span><span class="mt-clock" id="mtClock">'+fmtTime(a.endsAt-Date.now())+'</span>'
+ +'<button class="abtn light" onclick="MT.drawer=!MT.drawer;mtRender()">🔢 Palette</button><button class="abtn red" onclick="mtConfirmSubmit()">✅ Submit</button></div>'
+ +'<div class="progressbar"><i style="width:'+Math.round(answered/a.items.length*100)+'%"></i></div>'
+ +'<div class="mt-cbt"><div class="mt-qarea"><h3>Q'+(a.idx+1)+'. '+esc(it.q)+'</h3><p style="color:#64748b">'+esc(it.subName)+(it.chapter?' • '+esc(it.chapter):'')+(MT.lang==='en'?' • English version jahan uplabdh ho wahi dikhega, jawab surakshit rahega':'')+'</p>'
+ +it.opts.map((o,i)=>'<button class="opt'+(a.answers[a.idx]===i?' sel':'')+'" onclick="mtAnswer('+i+')">'+'ABCD'[i]+'. '+esc(o)+'</button>').join('')
+ +'<div><button class="abtn light" onclick="mtMove(-1)">⬅ Previous</button><button class="abtn yellow" onclick="mtMark()">🚩 Mark for Review</button><button class="abtn light" onclick="mtClear()">✖ Clear Response</button><button class="abtn" onclick="mtMove(1)">Save & Next ➡</button></div></div>'
+ +'<div class="mt-palette'+(MT.drawer?' open':'')+'"><b>Question Palette</b><div class="palette">'+a.items.map((x,i)=>'<button class="'+mtPaletteClass(a,i)+(i===a.idx?' cur':'')+'" onclick="mtGoto('+i+')">'+(i+1)+'</button>').join('')+'</div>'
+ +'<p style="font-size:13px;line-height:1.8"><span class="mt-dot mt-pal-grey"></span> Nahi dekha <span class="mt-dot mt-pal-red"></span> Jawab nahi <span class="mt-dot mt-pal-green"></span> Jawab diya<br><span class="mt-dot mt-pal-purple"></span> Review <span class="mt-dot mt-pal-blue"></span> Jawab + Review</p>'
+ +'<p>Jawab dete hi save ho jata hai. Refresh par timer reset nahi hoga.</p></div></div>';
+ return h;
+}
+let mtTimer=null;
+function mtTickStart(){
+ clearInterval(mtTimer);
+ mtTimer=setInterval(()=>{const c=$('mtClock');const a=MT.active;if(!c||!a){clearInterval(mtTimer);return;}const left=a.endsAt-Date.now();c.textContent=fmtTime(left);if(left<=0){clearInterval(mtTimer);mtSubmit(true);}},1000);
+}
+window.mtAnswer=function(i){MT.active.answers[MT.active.idx]=i;MT.active.visited[MT.active.idx]=true;mtSaveActive();mtRender();};
+window.mtClear=function(){delete MT.active.answers[MT.active.idx];mtSaveActive();mtRender();};
+window.mtMark=function(){MT.active.marked[MT.active.idx]=!MT.active.marked[MT.active.idx];mtSaveActive();mtRender();};
+window.mtMove=function(d){MT.active.idx=Math.min(MT.active.items.length-1,Math.max(0,MT.active.idx+d));MT.active.visited[MT.active.idx]=true;mtSaveActive();mtRender();};
+window.mtGoto=function(i){MT.active.idx=i;MT.active.visited[i]=true;MT.drawer=false;mtSaveActive();mtRender();};
+window.mtConfirmSubmit=function(){
+ const a=MT.active,answered=Object.keys(a.answers).length,marked=Object.keys(a.marked).filter(k=>a.marked[k]).length;
+ if(confirm('Test submit karein?\nKul sawal: '+a.items.length+'\nJawab diye: '+answered+'\nBina jawab: '+(a.items.length-answered)+'\nReview mark: '+marked+'\nBacha samay: '+fmtTime(a.endsAt-Date.now())))mtSubmit(false);
+};
+function mtSubmit(auto){
+ const a=MT.active||mtState().active;if(!a||a.submitted)return;
+ a.submitted=true;clearInterval(mtTimer);
+ let correct=0,wrong=0;const bySub={};
+ a.items.forEach((it,i)=>{const ans=a.answers[i];bySub[it.sub]=bySub[it.sub]||{att:0,ok:0,total:0};bySub[it.sub].total++;
+  if(ans!=null){bySub[it.sub].att++;if(ans===it.ans){correct++;bySub[it.sub].ok++;}else{wrong++;
+   if(!(progress.wrong||[]).some(w=>w.q===it.q))progress.wrong.unshift({q:it.q,opts:it.opts,right:it.ans,expl:it.expl,sub:it.sub,subName:it.subName,date:new Date().toLocaleDateString('hi-IN')});
+  }}});
+ const total=a.items.length,attempted=Object.keys(a.answers).length;
+ const score=Math.round((correct*a.marks-wrong*a.neg)*100)/100;
+ const rec={id:a.id,testId:a.testId,title:a.title,exam:a.exam,cat:a.cat,date:new Date().toLocaleString('hi-IN'),ts:Date.now(),score:score,max:total*a.marks,correct:correct,wrong:wrong,unattempted:total-attempted,total:total,acc:attempted?Math.round(correct/attempted*100):0,timeSec:Math.min(a.mins*60,Math.round((Date.now()-a.startedAt)/1000)),items:a.items,answers:a.answers,bySub:bySub,marks:a.marks,neg:a.neg,auto:!!auto};
+ const s=mtState();s.attempts.unshift(rec);s.active=null;progress.wrong=(progress.wrong||[]).slice(0,150);
+ progress.history.unshift({title:a.title,date:rec.date,score:correct,total:total,acc:rec.acc});
+ progress.points=(progress.points||0)+correct*10;saveProgress();
+ MT.active=null;MT.result=rec;MT.view='result';mtRender();
+}
+window.mtOpenResult=function(id){MT.result=mtState().attempts.find(a=>a.id===id);MT.view='result';mtRender();};
+function mtResult(){
+ const r=MT.result;if(!r)return mtHistory();
+ const same=mtState().attempts.filter(a=>a.testId===r.testId);
+ let h='<div class="acard"><h3>🎉 Result — '+esc(r.title)+'</h3><div class="statgrid">'
+ +'<div class="stat"><b>'+r.score+'/'+r.max+'</b>Score</div><div class="stat"><b>'+r.correct+'</b>Sahi</div><div class="stat"><b>'+r.wrong+'</b>Galat</div><div class="stat"><b>'+r.unattempted+'</b>Bina Jawab</div><div class="stat"><b>'+r.acc+'%</b>Accuracy</div><div class="stat"><b>'+fmtTime(r.timeSec*1000)+'</b>Samay</div></div>'
+ +'<div class="mt-bar"><i style="width:'+(r.total?r.correct/r.total*100:0)+'%;background:#159947"></i><i style="width:'+(r.total?r.wrong/r.total*100:0)+'%;background:#e11d48"></i><i style="width:'+(r.total?r.unattempted/r.total*100:0)+'%;background:#cbd5e1"></i></div>'
+ +'<h4>📊 Subject-wise Performance</h4>'+Object.keys(r.bySub||{}).map(id=>{const b=r.bySub[id];return '<p><b>'+esc(mtSubName(id))+'</b>: '+b.ok+'/'+b.total+' sahi, '+b.att+' diye, accuracy '+(b.att?Math.round(b.ok/b.att*100):0)+'%</p><div class="progressbar"><i style="width:'+(b.total?b.ok/b.total*100:0)+'%"></i></div>';}).join('')
+ +'<button class="abtn green" onclick="MT.reviewIdx=0;MT.view=\'review\';mtRender()">📖 Review All Questions</button>'
+ +'<button class="abtn" onclick="mtOpenTest(\''+r.testId+'\')">🔁 Retry Test</button>'
+ +'<button class="abtn light" onclick="mtResultPdf()">🖨️ Result PDF / Print</button>'
+ +'<button class="abtn light" onclick="mtGo(\'history\')">🕘 Test History</button></div>';
+ if(same.length>1)h+='<div class="acard"><h4>🔍 Pichhle Attempts Se Tulna</h4>'+same.map((a,i)=>'<p>Attempt '+(same.length-i)+': '+esc(a.date)+' • Score '+a.score+'/'+a.max+' • Accuracy '+a.acc+'% • Samay '+fmtTime(a.timeSec*1000)+'</p>').join('')+'</div>';
+ return h;
+}
+window.mtResultPdf=function(){
+ const r=MT.result;if(!r)return;
+ const html='<html><head><meta charset="utf-8"><title>Result</title></head><body style="font-family:sans-serif"><h1>MNP Student Zone — Mock Test Result</h1><h2>'+esc(r.title)+'</h2><p>Date: '+esc(r.date)+'</p><p>Score: '+r.score+'/'+r.max+' | Sahi: '+r.correct+' | Galat: '+r.wrong+' | Bina Jawab: '+r.unattempted+' | Accuracy: '+r.acc+'%</p>'+r.items.map((it,i)=>'<p><b>Q'+(i+1)+'. '+esc(it.q)+'</b><br>Sahi jawab: '+esc(it.opts[it.ans])+'<br>'+esc(it.expl||'')+'</p>').join('')+'</body></html>';
+ const w=window.open('','_blank');
+ if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),400);}
+ else{const b=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mock-test-result.html';a.click();}
+};
+function mtReview(){
+ const r=MT.result;if(!r)return mtHistory();
+ const i=Math.min(MT.reviewIdx,r.items.length-1),it=r.items[i],ans=r.answers[i];
+ const status=ans==null?'Bina Jawab':(ans===it.ans?'✔ Sahi':'✘ Galat');
+ const bm=mtState().bookmarks.includes(it.id);
+ return '<div class="acard"><h3>📖 Review — Sawal '+(i+1)+' / '+r.items.length+'</h3><p><b>'+status+'</b> • '+esc(it.subName)+(it.chapter?' • '+esc(it.chapter):'')+'</p><h3>Q'+(i+1)+'. '+esc(it.q)+'</h3>'
+ +it.opts.map((o,oi)=>'<div class="opt '+(oi===it.ans?'right':(ans===oi?'wrong':''))+'">'+'ABCD'[oi]+'. '+esc(o)+(oi===it.ans?' ✔ Sahi jawab':'')+(ans===oi&&oi!==it.ans?' ✘ Tumhara jawab':'')+'</div>').join('')
+ +'<p>💡 '+esc(it.expl||'Explanation jald joda jayega.')+'</p>'
+ +'<button class="abtn light" onclick="MT.reviewIdx=Math.max(0,MT.reviewIdx-1);mtRender()">⬅ Pichla</button>'
+ +'<button class="abtn" onclick="MT.reviewIdx=Math.min('+(r.items.length-1)+',MT.reviewIdx+1);mtRender()">Agla ➡</button>'
+ +'<button class="abtn yellow" onclick="mtBookmark(\''+it.id+'\')">'+(bm?'🔖 Bookmark Hataya':'🔖 Bookmark Karo')+'</button>'
+ +'<button class="abtn light" onclick="mtReportQ()">⚠️ Answer Key Galat Lage To Report</button>'
+ +'<button class="abtn green" onclick="MT.view=\'result\';mtRender()">Result Par Wapas</button></div>';
+}
+window.mtBookmark=function(id){const s=mtState();const i=s.bookmarks.indexOf(id);if(i>=0)s.bookmarks.splice(i,1);else s.bookmarks.push(id);saveProgress();mtRender();};
+window.mtReportQ=function(){alert('Report note ho gayi. Admin answer key check karega.');const d=mtAdmin();d.notifs=d.notifs||[];d.notifs.unshift({id:'rep-'+Date.now(),t:'Answer key report: '+(MT.result?MT.result.title:''),date:mtToday(0)});mtSaveAdmin(d);};
+function mtHistory(){
+ const atts=mtState().attempts;
+ if(!atts.length)return '<div class="notebox">Abhi koi test nahi diya. <button class="abtn green" onclick="mtGo(\'list\')">Pehla Test Do</button></div>';
+ return '<h3>🕘 My Test History</h3>'+atts.map((a,i)=>'<div class="acard"><b>'+esc(a.title)+'</b><p>'+esc(a.exam)+' • '+esc(a.date)+' • Attempt '+(atts.filter(x=>x.testId===a.testId).length-atts.slice(0,i).filter(x=>x.testId===a.testId).length)+'<br>Score '+a.score+'/'+a.max+' • Accuracy '+a.acc+'% • Samay '+fmtTime(a.timeSec*1000)+'</p><button class="abtn light" onclick="mtOpenResult(\''+a.id+'\')">Result / Review</button><button class="abtn green" onclick="mtOpenTest(\''+a.testId+'\')">🔁 Retry</button></div>').join('');
+}
+function mtAnalytics(){
+ const atts=mtState().attempts;
+ if(!atts.length)return '<div class="notebox">Performance dekhne ke liye pehle ek test do. Fake number nahi dikhaye jayenge.</div>';
+ const totalQ=atts.reduce((x,a)=>x+a.total,0),ok=atts.reduce((x,a)=>x+a.correct,0),att=atts.reduce((x,a)=>x+(a.correct+a.wrong),0);
+ const best=Math.max.apply(null,atts.map(a=>a.max?a.score/a.max*100:0));
+ const by={};atts.forEach(a=>Object.keys(a.bySub||{}).forEach(id=>{by[id]=by[id]||{att:0,ok:0,total:0};by[id].att+=a.bySub[id].att;by[id].ok+=a.bySub[id].ok;by[id].total+=a.bySub[id].total;}));
+ const subs=Object.keys(by).map(id=>({id:id,acc:by[id].att?Math.round(by[id].ok/by[id].att*100):0,att:by[id].att})).sort((a,b)=>b.acc-a.acc);
+ return '<h3>📊 Performance Analytics</h3><div class="statgrid"><div class="stat"><b>'+atts.length+'</b>Test</div><div class="stat"><b>'+totalQ+'</b>Sawal</div><div class="stat"><b>'+(att?Math.round(ok/att*100):0)+'%</b>Average Accuracy</div><div class="stat"><b>'+Math.round(best)+'%</b>Best Score</div><div class="stat"><b>'+fmtTime(atts.reduce((x,a)=>x+a.timeSec,0)*1000)+'</b>Kul Samay</div></div>'
+ +'<h4>Subject Analysis</h4>'+subs.map(s=>'<p><b>'+esc(mtSubName(s.id))+'</b>: '+s.acc+'% accuracy ('+s.att+' jawab)</p><div class="progressbar"><i style="width:'+s.acc+'%"></i></div>').join('')
+ +(subs.length?'<p>💪 Majboot: <b>'+esc(mtSubName(subs[0].id))+'</b>'+(subs[subs.length-1].att>=10?' • 📌 Revision chahiye: <b>'+esc(mtSubName(subs[subs.length-1].id))+'</b>':'')+'</p>':'')
+ +'<button class="abtn green" onclick="MT.filter.cat=\'revision\';mtGo(\'list\')">🔁 Revision / Weak Topic Test</button>';
+}
+function mtLeader(){
+ const s=mtState();
+ let h='<h3>🏆 Leaderboard</h3><p>Ye sirf platform participation ranking hai, official exam ranking nahi. Fake naam nahi dikhaye jate.</p>'
+ +'<label style="font-weight:800"><input type="checkbox" '+(s.optIn?'checked':'')+' onchange="mtState().optIn=this.checked;saveProgress();mtRender()"> Leaderboard me mera naam dikhao (opt-in)</label>';
+ if(!s.optIn)return h+'<div class="notebox">Leaderboard dekhne ke liye upar opt-in karo. Tumhara mobile/email kabhi nahi dikhega.</div>';
+ if(!s.attempts.length)return h+'<div class="notebox">Abhi koi attempt nahi hai.</div>';
+ const name=(window.szUser&&(window.szUser.displayName||'Student'))||progress.name||'Student';
+ const rows=s.attempts.slice().sort((a,b)=>(b.score-a.score)||(b.acc-a.acc)||(a.timeSec-b.timeSec)).slice(0,10);
+ return h+rows.map((a,i)=>'<div class="acard"><b>#'+(i+1)+' '+esc(name)+'</b><p>'+esc(a.title)+' • Score '+a.score+'/'+a.max+' • Accuracy '+a.acc+'% • Samay '+fmtTime(a.timeSec*1000)+'</p></div>').join('')
+ +'<p>Daily / Weekly / Monthly / Exam-wise ranking ke liye dusre students ke asal attempt server par judne par dikhenge — abhi sirf tumhara asal data hai.</p>';
+}
+function mtWrong(){
+ const w=progress.wrong||[];
+ if(!w.length)return '<div class="notebox">🎉 Wrong Question Notebook khaali hai.</div>';
+ return '<h3>❌ Wrong Question Notebook ('+w.length+')</h3><button class="abtn green" onclick="mtOpenTest(\'revision-wrong\')">🔁 Inse Revision Test Banao</button>'
+ +w.slice(0,30).map((x,i)=>'<div class="acard"><b>'+esc(x.q)+'</b><p>'+esc(x.subName||'')+' • '+esc(x.date||'')+'<br>✔ Sahi jawab: <b>'+esc(x.opts[x.right])+'</b><br>💡 '+esc(x.expl||'')+'</p><button class="abtn light" onclick="progress.wrong.splice('+i+',1);saveProgress();mtRender()">✅ Seekh Liya, Hatao</button></div>').join('');
+}
+function mtNotifView(){
+ const s=mtState(),list=mtNotifs();
+ return '<h3>🔔 Notifications</h3>'+list.map(n=>'<div class="acard"><b>'+esc(n.t)+'</b><p>'+esc(n.date||'')+(s.notifRead.includes(n.id)?' • Padha hua':' • Naya')+'</p>'+(s.notifRead.includes(n.id)?'':'<button class="abtn light" onclick="mtState().notifRead.push(\''+n.id+'\');saveProgress();mtRender()">Padha Hua Mark Karo</button>')+'</div>').join('');
+}
+function mtAdminView(){
+ if(!mtIsAdmin())return '<div class="notebox">🔒 Admin Panel sirf Prince ke admin email <b>pklhu007@gmail.com</b> se login karne par khulta hai.<br><button class="abtn" onclick="showPanel(\'login\')">Login Karo</button> <button class="abtn light" onclick="mtRender()">Login Ke Baad Refresh</button></div>';
+ const d=mtAdmin(),atts=mtState().attempts;
+ let h='<h3>🛠️ Admin — Mock Test Creator</h3><p>Admin content abhi is device/browser me save hota hai. Sabke liye live karne ke liye Export karke Muse ko bhejo.</p>'
+ +'<div class="statgrid"><div class="stat"><b>'+d.tests.length+'</b>Admin Test</div><div class="stat"><b>'+d.questions.length+'</b>Admin Sawal</div><div class="stat"><b>'+atts.length+'</b>Attempts (is device)</div></div>'
+ +(MT.adminMsg?'<div class="notebox">'+esc(MT.adminMsg)+'</div>':'')
+ +'<div class="acard"><h4>➕ Naya Test Banao</h4><div class="grid2">'
+ +'<label class="alabel">Test Naam*<input class="ainput" id="mtaTitle"></label>'
+ +'<label class="alabel">Exam<select class="aselect" id="mtaExam">'+MT_EXAMS.concat(['Sab Exam']).map(e=>'<option>'+e+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Category<select class="aselect" id="mtaCat">'+MT_CATS.map(c=>'<option value="'+c[0]+'">'+c[2]+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Subject<select class="aselect" id="mtaSub">'+MT_SUBS.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Sawal<input class="ainput" id="mtaCount" type="number" value="20"></label>'
+ +'<label class="alabel">Minute<input class="ainput" id="mtaMins" type="number" value="20"></label>'
+ +'<label class="alabel">Sahi Marks<input class="ainput" id="mtaMarks" type="number" step="0.25" value="1"></label>'
+ +'<label class="alabel">Negative<input class="ainput" id="mtaNeg" type="number" step="0.25" value="0.25"></label>'
+ +'<label class="alabel">Difficulty<select class="aselect" id="mtaDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>'
+ +'<label class="alabel">Status<select class="aselect" id="mtaStatus"><option value="published">Publish</option><option value="draft">Draft</option><option value="scheduled">Schedule</option></select></label>'
+ +'<label class="alabel">Start Date<input class="ainput" id="mtaStart" type="date"></label>'
+ +'<label class="alabel">End Date<input class="ainput" id="mtaEnd" type="date"></label></div>'
+ +'<label class="alabel">Description<textarea class="atext" id="mtaDesc" rows="2"></textarea></label>'
+ +'<button class="abtn green" onclick="mtAdminAddTest()">💾 Test Save Karo</button></div>'
+ +'<div class="acard"><h4>📋 Admin Tests</h4>'+(d.tests.length?d.tests.map((t,i)=>'<p><b>'+esc(t.title)+'</b> — '+esc(t.status)+' • '+t.count+' sawal <button class="abtn light" onclick="mtAdminToggleTest('+i+')">Publish/Draft</button><button class="abtn red" onclick="mtAdminDelTest('+i+')">Delete</button></p>').join(''):'<p>Abhi koi admin test nahi.</p>')+'</div>'
+ +'<div class="acard"><h4>➕ Sawal Jodo</h4><label class="alabel">Subject<select class="aselect" id="mtaQSub">'+MT_SUBS.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join('')+'</select></label>'
+ +'<label class="alabel">Chapter<input class="ainput" id="mtaQCh"></label><label class="alabel">Sawal*<textarea class="atext" id="mtaQQ" rows="2"></textarea></label>'
+ +'<input class="ainput" id="mtaQ1" placeholder="Option A"><input class="ainput" id="mtaQ2" placeholder="Option B"><input class="ainput" id="mtaQ3" placeholder="Option C"><input class="ainput" id="mtaQ4" placeholder="Option D">'
+ +'<label class="alabel">Sahi Jawab<select class="aselect" id="mtaQAns"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>'
+ +'<label class="alabel">Explanation<input class="ainput" id="mtaQExpl"></label>'
+ +'<button class="abtn green" onclick="mtAdminAddQ()">Sawal Save Karo</button></div>'
+ +'<div class="acard"><h4>📥 CSV Bulk Import</h4><p>Format: subject,chapter,question,optionA,optionB,optionC,optionD,answer(0-3),explanation</p>'
+ +'<button class="abtn light" onclick="mtCsvTemplate()">⬇ Template Download</button>'
+ +'<input type="file" id="mtaCsv" accept=".csv,text/csv" onchange="mtCsvRead(this)">'
+ +'<div id="mtCsvBox">'+(MT.csvPreview?mtCsvPreviewHtml():'')+'</div></div>'
+ +'<div class="acard"><h4>📤 Export / Import</h4><button class="abtn light" onclick="mtAdminExport()">Export JSON</button>'
+ +'<input type="file" accept=".json" onchange="mtAdminImport(this)"></div>';
+ return h;
+}
+window.mtAdminAddTest=function(){
+ const title=$('mtaTitle').value.trim();if(!title){MT.adminMsg='Test ka naam likho.';mtRender();return;}
+ const sub=$('mtaSub').value,d=mtAdmin();
+ d.tests.unshift({id:'adm-'+Date.now(),title:title,exam:$('mtaExam').value,cat:$('mtaCat').value,sub:sub,count:+$('mtaCount').value||20,mins:+$('mtaMins').value||20,marks:+$('mtaMarks').value||1,neg:+$('mtaNeg').value||0,diff:$('mtaDiff').value,status:$('mtaStatus').value,startAt:$('mtaStart').value,endAt:$('mtaEnd').value,desc:$('mtaDesc').value,date:mtToday(0),subs:[sub]});
+ mtSaveAdmin(d);MT.adminMsg='Test save ho gaya.';mtRender();
+};
+window.mtAdminToggleTest=function(i){const d=mtAdmin();d.tests[i].status=d.tests[i].status==='published'?'draft':'published';mtSaveAdmin(d);mtRender();};
+window.mtAdminDelTest=function(i){const d=mtAdmin();d.tests.splice(i,1);mtSaveAdmin(d);mtRender();};
+window.mtAdminAddQ=function(){
+ const q=$('mtaQQ').value.trim(),o=[$('mtaQ1').value,$('mtaQ2').value,$('mtaQ3').value,$('mtaQ4').value];
+ if(!q||o.some(x=>!x.trim())){MT.adminMsg='Sawal aur chaaro option bharo.';mtRender();return;}
+ const d=mtAdmin();
+ if(d.questions.some(x=>x.q===q)){MT.adminMsg='Ye sawal pehle se hai (duplicate).';mtRender();return;}
+ d.questions.unshift({sub:$('mtaQSub').value,chapter:$('mtaQCh').value,q:q,o:o,ans:+$('mtaQAns').value,expl:$('mtaQExpl').value});
+ mtSaveAdmin(d);MT.adminMsg='Sawal save ho gaya.';mtRender();
+};
+window.mtCsvTemplate=function(){
+ const csv='subject,chapter,question,optionA,optionB,optionC,optionD,answer,explanation\nmaths,Percentage,100 ka 10% kitna hai?,5,10,20,25,1,100x10/100=10\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mock-questions-template.csv';a.click();
+};
+function mtParseCsv(text){
+ const rows=[];let cur=[''],inQ=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(c==='"'){if(inQ&&text[i+1]==='"'){cur[cur.length-1]+='"';i++;}else inQ=!inQ;}
+  else if(c===','&&!inQ)cur.push('');
+  else if((c==='\n'||c==='\r')&&!inQ){if(cur.join('').trim())rows.push(cur);cur=[''];if(c==='\r'&&text[i+1]==='\n')i++;}
+  else cur[cur.length-1]+=c;}
+ if(cur.join('').trim())rows.push(cur);
+ return rows;
+}
+window.mtCsvRead=function(input){
+ const f=input.files[0];if(!f)return;
+ f.text().then(text=>{
+  const rows=mtParseCsv(text),head=rows.shift()||[];
+  const valid=[],errors=[],d=mtAdmin(),seen={};
+  d.questions.forEach(q=>seen[q.q]=1);
+  rows.forEach((r,i)=>{
+   if(r.length<8){errors.push('Line '+(i+2)+': column kam hain');return;}
+   const q={sub:r[0].trim(),chapter:r[1].trim(),q:r[2].trim(),o:[r[3],r[4],r[5],r[6]],ans:+r[7],expl:r[8]||''};
+   if(!q.q||q.o.some(x=>!String(x).trim())||!(q.ans>=0&&q.ans<=3)){errors.push('Line '+(i+2)+': sawal/option/answer galat');return;}
+   if(seen[q.q]){errors.push('Line '+(i+2)+': duplicate sawal');return;}
+   seen[q.q]=1;valid.push(q);
+  });
+  MT.csvPreview={valid:valid,errors:errors};mtRender();
+ });
+};
+function mtCsvPreviewHtml(){
+ const p=MT.csvPreview;
+ return '<p>✅ Sahi sawal: '+p.valid.length+' • ⚠️ Galtiyaan: '+p.errors.length+'</p>'
+ +(p.errors.length?'<p style="color:#e11d48">'+p.errors.map(esc).join('<br>')+'</p>':'')
+ +p.valid.slice(0,5).map(q=>'<p>• '+esc(q.q)+'</p>').join('')
+ +(p.valid.length?'<button class="abtn green" onclick="mtCsvConfirm()">✔ Confirm Import ('+p.valid.length+' sawal)</button>':'');
+}
+window.mtCsvConfirm=function(){const d=mtAdmin();d.questions=MT.csvPreview.valid.concat(d.questions);mtSaveAdmin(d);MT.csvPreview=null;MT.adminMsg='CSV import ho gaya.';mtRender();};
+window.mtAdminExport=function(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(mtAdmin(),null,2)],{type:'application/json'}));a.download='mock-test-admin.json';a.click();
+};
+window.mtAdminImport=function(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);mtSaveAdmin({tests:d.tests||[],questions:d.questions||[],notifs:d.notifs||[]});MT.adminMsg='Import ho gaya.';}catch(e){MT.adminMsg='File galat hai.';}mtRender();});};
+window.mtRender=mtRender;
+document.addEventListener('DOMContentLoaded',function(){mtState();mtRender();});
+if(document.readyState!=='loading'){mtState();setTimeout(mtRender,0);}
+})();
 
 </script>
 <script id="sz-clean-ui-js">
