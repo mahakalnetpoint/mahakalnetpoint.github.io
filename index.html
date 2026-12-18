@@ -163,7 +163,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 </style></head><body>
 <header><div class="logo"><span class="tri">🔱</span><span><b>MNP</b><small>Mahakal Net Point</small></span></div>
 <div class="divider"></div><div class="brand"><b>MNP Student Zone</b><span>पढ़ाई अब सबके लिए मुफ्त!</span></div>
-<div class="sp"></div><span class="bell">🔔</span><button class="login" onclick="location.hash='login';showPanel('login')">👤 Login / Register</button></header>
+<div class="sp"></div><span class="bell">🔔</span><button class="login" onclick="location.hash='login';showPanel('login\')">👤 Login / Register</button></header>
 
 <div class="switch">
 <a class="pill green" href="./">🎓 Student Zone ✓</a>
@@ -195,11 +195,11 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <label class="alabel">Naam (Register ke liye)</label><input class="ainput" id="authName" placeholder="Tumhara naam">
 <label class="alabel">Email</label><input class="ainput" id="authEmail" type="email" placeholder="email@example.com">
 <label class="alabel">Password (kam se kam 6 akshar)</label><input class="ainput" id="authPass" type="password" placeholder="Password">
-<button class="abtn green" onclick="szAuth('register')">✅ Naya Account Banao</button>
-<button class="abtn" onclick="szAuth('login')">▶ Login Karo</button>
-<button class="abtn light" onclick="szAuth('forgot')">Password Bhool Gaye?</button>
+<button class="abtn green" onclick="szAuth('register\')">✅ Naya Account Banao</button>
+<button class="abtn" onclick="szAuth('login\')">▶ Login Karo</button>
+<button class="abtn light" onclick="szAuth('forgot\')">Password Bhool Gaye?</button>
 </div>
-<button class="abtn red" id="logoutBtn" style="display:none" onclick="szAuth('logout')">Logout</button>
+<button class="abtn red" id="logoutBtn" style="display:none" onclick="szAuth('logout\')">Logout</button>
 <p id="authMsg"></p></section>
 
 <section class="apppanel" id="panel-dashboard"><h2>📊 Student Dashboard</h2><p id="dashWelcome"></p><div id="dashResume"></div><div class="statgrid" id="dashStats"></div>
@@ -2001,7 +2001,7 @@ function schChapterHtml(ch){
  }else{
   h+='<div class="notebox">📭 Is chapter ke notes abhi taiyaar nahi hain — jald jode jayenge. Tab tak neeche official kitaab se padho aur subject practice do. Jhoothe notes nahi dikhaye gaye hain.</div>';
  }
- h+='<p><a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://ncert.nic.in/textbook.php">📚 Official NCERT Kitaab Kholo ↗</a> '
+ h+='<p><button class="abtn light" onclick="szOpenInSite(\'NCERT Official Kitaabein\',\'https://ncert.nic.in/textbook.php\')">📚 Official NCERT Kitaab Yahin Kholo</button> '
  +'<button class="abtn yellow" onclick="toggleBookmark(\''+schSubject+':'+ch.replace(/'/g,'')+'\');renderSchool()">'+(bm?'🔖 Bookmark Hatao':'🔖 Bookmark Karo')+'</button> '
  +'<button class="abtn '+(done?'light':'green')+'" onclick="schToggleDone()">'+(done?'↩ Baaki Mark Karo':'✅ Chapter Poora Mark Karo')+'</button></p>'
  +'<p><button class="abtn green" onclick="schStartChapterQuiz(false)">✏️ Practice MCQs</button> '
@@ -2018,11 +2018,11 @@ function schLibraryHtml(){
  +'<div class="grid2">'
  +'<div class="acard"><b>🧮 गणित की जादुई ट्रिक्स</b><p>35 Maths Tricks Book (PDF) — Mahakal Net Point ki apni kitaab, FREE</p><a class="abtn green" style="text-decoration:none" href="'+window.BOOK1+'" download>⬇ FREE Download</a></div>'
  +'<div class="acard"><b>📘 Mathematics Master Book</b><p>39 Chapter, poori Maths (PDF) — FREE</p><a class="abtn green" style="text-decoration:none" href="'+window.BOOK2+'" download>⬇ FREE Download</a></div>'
- +'<div class="acard"><b>🏛️ NCERT Official Kitaabein</b><p>Class '+schClass+' '+schSubject+' ki sarkari kitaab official website se FREE download karo. Wahan Class, Subject aur Book chuno.</p><a class="abtn" style="text-decoration:none" target="_blank" rel="noopener" href="https://ncert.nic.in/textbook.php">NCERT Kitaab Kholo ↗</a></div>'
- +'<div class="acard"><b>🏫 HBSE (BSEH Bhiwani) Official</b><p>Haryana Board ki e-books aur jaankari official website par hai.</p><a class="abtn" style="text-decoration:none" target="_blank" rel="noopener" href="https://bseh.org.in/">HBSE Website Kholo ↗</a></div>'
+ +'<div class="acard"><b>🏛️ NCERT Official Kitaabein</b><p>Class '+schClass+' '+schSubject+' ki sarkari kitaab official website se FREE download karo. Button dabane par hamari website ke andar hi khulegi.</p><button class="abtn" onclick="szOpenInSite(\'NCERT Official Kitaabein\',\'https://ncert.nic.in/textbook.php\')">📖 NCERT Kitaab Yahin Kholo</button></div>'
+ +'<div class="acard"><b>🏫 HBSE (BSEH Bhiwani) Official</b><p>Haryana Board ki e-books aur jaankari official website par hai.</p><button class="abtn" onclick="szOpenInSite(\'HBSE Official Website\',\'https://bseh.org.in/\')">📖 HBSE Yahin Kholo</button></div>'
  +'<div class="acard"><b>🎓 CBSE Official Sample Papers</b><p>Class 10 aur 12 ke official sample paper aur marking scheme.</p>'
- +'<a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html">Class 10 Sample Paper ↗</a> '
- +'<a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html">Class 12 Sample Paper ↗</a></div>'
+ +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 10 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html\')">Class 10 Sample Paper Yahin Kholo</button> '
+ +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 12 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html\')">Class 12 Sample Paper Yahin Kholo</button></div>'
  +adminBooks.map(b=>'<div class="acard"><b>📕 '+esc(b.title)+'</b><p>'+esc(b.desc||'')+'</p><a class="abtn green" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(b.url)+'">Kholo ↗</a></div>').join('')
  +'</div><p>Kitaabein copy karke yahan nahi rakhi gayi hain — official link se seedha sarkari website se milengi, isliye hamesha taaza edition milega.</p>';
  return h;
@@ -2848,11 +2848,11 @@ function libBaseResources(){
  MATHS_TOPICS.forEach((m,i)=>{R.push({id:'formula-'+i,t:m.n+' — Formula Sheet',cat:'formula',cats:['formula','maths','notes','hindi'],type:'Formula Notes',subject:'Mathematics',topic:m.n,lang:'Hindi',desc:m.f,body:'Formula: '+m.f+'\n\nTrick: '+m.trick+'\n\nExample: '+m.ex,added:'2026-12-18',download:true,read:true,icon:'📐',kw:(m.n+' formula maths').toLowerCase()});});
  REASON_TOPICS.forEach((m,i)=>{R.push({id:'reason-'+i,t:m.n+' — Reasoning Trick',cat:'reasoning',cats:['reasoning','notes','hindi'],type:'Topic-wise Notes',subject:'Reasoning',topic:m.n,lang:'Hindi',desc:m.t.slice(0,110)+'...',body:'Samjho: '+m.t+'\n\nExample: '+m.ex,added:'2026-12-18',download:true,read:true,icon:'🧠',kw:(m.n+' reasoning trick').toLowerCase()});});
  const off=[
-  ['off-ncert','NCERT Official Textbooks','school','NCERT','https://ncert.nic.in/textbook.php','Class 1–12 ki NCERT kitaabein official website se padho/download karo.','NCERT','School'],
-  ['off-hbse','HBSE (Bhiwani Board) Official Website','school','HBSE','https://bseh.org.in/','Haryana Board ki official jaankari, syllabus aur notification.','HBSE','School'],
-  ['off-cbse','CBSE Academic — Sample Papers','pyq','CBSE','https://cbseacademic.nic.in/','CBSE ke official sample paper aur marking scheme.','CBSE','School'],
-  ['off-hssc','HSSC Official Website','gov','Haryana Staff Selection Commission','https://hssc.gov.in/','CET aur Haryana ki bharti ki official notification yahan dekho.','HSSC','Haryana CET Group C'],
-  ['off-police','Haryana Police Official Website','gov','Haryana Police','https://haryanapolice.gov.in/','Haryana Police ki official jaankari aur bharti update.','Haryana Police','Haryana Police']];
+  ['off-ncert','NCERT Official Textbooks','school','NCERT\',\'https://ncert.nic.in/textbook.php','Class 1–12 ki NCERT kitaabein official website se padho/download karo.','NCERT','School'],
+  ['off-hbse','HBSE (Bhiwani Board) Official Website','school','HBSE\',\'https://bseh.org.in/','Haryana Board ki official jaankari, syllabus aur notification.','HBSE','School'],
+  ['off-cbse','CBSE Academic — Sample Papers','pyq','CBSE\',\'https://cbseacademic.nic.in/','CBSE ke official sample paper aur marking scheme.','CBSE','School'],
+  ['off-hssc','HSSC Official Website','gov','Haryana Staff Selection Commission\',\'https://hssc.gov.in/','CET aur Haryana ki bharti ki official notification yahan dekho.','HSSC','Haryana CET Group C'],
+  ['off-police','Haryana Police Official Website','gov','Haryana Police\',\'https://haryanapolice.gov.in/','Haryana Police ki official jaankari aur bharti update.','Haryana Police','Haryana Police']];
  off.forEach(o=>{R.push({id:o[0],t:o[1],cat:o[2],cats:[o[2],'gov'],type:'Official Link',subject:o[7],exam:o[7],board:o[3],lang:'Hindi/English',desc:o[5],href:o[4],external:true,official:true,authority:o[3],added:'2026-12-18',download:false,read:true,icon:'🏛️',kw:(o[1]+' official').toLowerCase()});});
  [['Haryana CET Practice Paper','Haryana CET Group C'],['Haryana Police Practice Paper','Haryana Police'],['SSC Practice Paper','SSC'],['Railway Practice Paper','Railway'],['Banking Practice Paper','Banking'],['Class 10 Maths Practice Paper','School']].forEach((p,i)=>{
   R.push({id:'pyq-'+i,t:p[0],cat:'pyq',cats:['pyq','exambooks'],type:'Practice Paper',subject:'Mixed',exam:p[1],lang:'Hindi',desc:'Purane exam pattern par banaya gaya practice paper. Ye official previous year paper NAHI hai.',paper:i,added:'2026-12-18',download:false,read:true,icon:'📄',kw:(p[0]+' paper practice').toLowerCase()});});
@@ -2978,7 +2978,7 @@ function libOpen(id){
  const u=libUser();u.views[id]=(u.views[id]||0)+1;
  u.history=[{id:id,at:new Date().toISOString()}].concat(u.history.filter(x=>x.id!==id)).slice(0,30);
  libSaveUser(u);
- libView={name:'detail',arg:id};renderLibrary();
+ libView={name:'detail',arg:id};renderLibrary();setTimeout(function(){var b=document.getElementById('libraryApp');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});window.scrollTo({top:0,behavior:'smooth'});},30);
 }
 function libCountDl(id){const u=libUser();u.downloads[id]=(u.downloads[id]||0)+1;libSaveUser(u);}
 function libToggleBookmark(id){
@@ -2997,7 +2997,7 @@ function libDetail(id){
  +'<div style="margin-top:10px">'
  +(r.pdf?'<button class="abtn green" onclick="libReadPdf(\''+r.id+'\')">📖 Read Online (yahin padho)</button>':'')
  +(r.body?'<button class="abtn green" onclick="libReadText(\''+r.id+'\')">📖 Read Online</button>':'')
- +(r.external?'<a class="abtn green" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(r.href)+'">🌐 Official Website Kholo ↗</a>':'')
+ +(r.external?'<button class="abtn green" onclick="szOpenInSite(\''+esc(r.t).replace(/'/g,'')+'\',\''+esc(r.href)+'\')">📖 Yahin Kholo / Padho</button><div class="notebox">ℹ️ <b>'+esc(r.t)+'</b><br>'+esc(r.desc||'')+'<br>Ye official jaankari hai — upar wala button dabane par hamari website ke andar hi khulega, bahar jaakar select nahi karna padega.</div>':'')
  +(r.paper!=null?'<button class="abtn green" onclick="startPaper('+r.paper+')">▶ Practice Paper Do</button>':'')
  +(r.download&&r.href?'<a class="abtn" style="text-decoration:none" href="'+esc(r.href)+'" download onclick="libCountDl(\''+r.id+'\')">⬇ Download PDF'+(r.size?' ('+esc(r.size)+')':'')+'</a>':'<span class="tag">Download allowed nahi hai</span>')
  +'<button class="abtn yellow" onclick="libToggleBookmark(\''+r.id+'\')">'+(u.bookmarks.includes(r.id)?'🔖 Saved':'🔖 Bookmark / Favorite')+'</button>'
@@ -3075,8 +3075,8 @@ function libShelfPage(){
  +'<input class="ainput" id="libNewColl" placeholder="Nayi collection ka naam, jaise: Haryana CET Preparation"><button class="abtn green" onclick="libNewCollection()">➕ Collection Banao</button>';
  Object.keys(u.shelf).forEach(c=>{
   const items=u.shelf[c].map(libById).filter(Boolean);
-  h+='<h4>📁 '+esc(c)+' ('+items.length+') <button class="chip" onclick="libRenameCollection(\''+esc(c).replace(/'/g,"\\'")+'\')">✏️ Naam Badlo</button></h4>'
-  +(items.length?items.map(r=>libCard(r)+'<button class="abtn red" onclick="libRemoveShelf(\''+esc(c).replace(/'/g,"\\'")+'\',\''+r.id+'\')">Bookshelf Se Hatao</button>').join(''):'<div class="notebox">📭 Is collection me abhi kuch nahi hai. Kisi book par "Bookshelf Me Jodo" dabao.</div>');
+  h+='<h4>📁 '+esc(c)+' ('+items.length+') <button class="chip" onclick="libRenameCollection(\''+esc(c).replace(/'/g,"\'")+'\')">✏️ Naam Badlo</button></h4>'
+  +(items.length?items.map(r=>libCard(r)+'<button class="abtn red" onclick="libRemoveShelf(\''+esc(c).replace(/'/g,"\'")+'\',\''+r.id+'\')">Bookshelf Se Hatao</button>').join(''):'<div class="notebox">📭 Is collection me abhi kuch nahi hai. Kisi book par "Bookshelf Me Jodo" dabao.</div>');
  });
  return h;
 }
@@ -3321,12 +3321,12 @@ submitTest=function(){
 
 /* ---------- Video Learning + Video GK Quiz ---------- */
 const VIDEOS=[
- ['Day 1 Trick 3 — 2+4+...+100 = 2550','https://www.instagram.com/reel/DhF51fwJgif/','Instagram Reel'],
- ['Day 1 Trick 2 — 1+3+...+99 = 2500','https://www.instagram.com/reel/DhFU213u-fm/','Instagram Reel'],
- ['30 Days Maths Challenge — Intro','https://www.instagram.com/reel/DhE4B89so6U/','Instagram Reel'],
- ['2 Sec Maths — Facebook Page Videos','https://www.facebook.com/profile.php?id=61597048246940','Facebook'],
- ['MNP LOHARU — YouTube Channel','https://www.youtube.com/@MNPLoharu','YouTube'],
- ['@2secmaths.official — Saari Reels','https://www.instagram.com/2secmaths.official/','Instagram']
+ ['Day 1 Trick 3 — 2+4+...+100 = 2550\',\'https://www.instagram.com/reel/DhF51fwJgif/','Instagram Reel'],
+ ['Day 1 Trick 2 — 1+3+...+99 = 2500\',\'https://www.instagram.com/reel/DhFU213u-fm/','Instagram Reel'],
+ ['30 Days Maths Challenge — Intro\',\'https://www.instagram.com/reel/DhE4B89so6U/','Instagram Reel'],
+ ['2 Sec Maths — Facebook Page Videos\',\'https://www.facebook.com/profile.php?id=61597048246940','Facebook'],
+ ['MNP LOHARU — YouTube Channel\',\'https://www.youtube.com/@MNPLoharu','YouTube'],
+ ['@2secmaths.official — Saari Reels\',\'https://www.instagram.com/2secmaths.official/','Instagram']
 ];
 let vgSub='gk',vgItems=[],vgIdx=0,vgScore=0,vgTimer=null;
 function renderVideo(){
@@ -3717,7 +3717,7 @@ function mtInstructions(){
  +'<li>Page refresh ya band ho jaye to timer wahin se chalega, reset nahi hoga.</li><li>Samay khatm hote hi test apne aap submit ho jayega.</li></ol>'
  +'<label style="font-weight:800"><input type="checkbox" id="mtAgree" onchange="document.getElementById(\'mtStartBtn\').disabled=!this.checked"> Maine nirdesh padh liye hain aur samajh liye hain.</label><br>'
  +'<button class="abtn green" id="mtStartBtn" disabled onclick="mtBegin()">▶ Start Test</button>'
- +'<button class="abtn light" onclick="MT.view=\'details\';mtRender()">← Wapas</button></div>';
+ +'<button class="abtn sz-redback" onclick="MT.view=\'details\';mtRender()">← Back</button></div>';
 }
 function mtMakeItems(t){
  if(t.wrong)return (progress.wrong||[]).slice(0,t.count).map((w,i)=>({id:'wrong-'+i,q:w.q,opts:w.opts,ans:w.right,expl:w.expl||'',sub:w.sub||'mixed',subName:w.subName||'Revision',chapter:''}));
@@ -3827,7 +3827,7 @@ function mtReview(){
  +'<button class="abtn" onclick="MT.reviewIdx=Math.min('+(r.items.length-1)+',MT.reviewIdx+1);mtRender()">Agla ➡</button>'
  +'<button class="abtn yellow" onclick="mtBookmark(\''+it.id+'\')">'+(bm?'🔖 Bookmark Hataya':'🔖 Bookmark Karo')+'</button>'
  +'<button class="abtn light" onclick="mtReportQ()">⚠️ Answer Key Galat Lage To Report</button>'
- +'<button class="abtn green" onclick="MT.view=\'result\';mtRender()">Result Par Wapas</button></div>';
+ +'<button class="abtn green" onclick="MT.view=\'result\';mtRender()">← Back to Result</button></div>';
 }
 window.mtBookmark=function(id){const s=mtState();const i=s.bookmarks.indexOf(id);if(i>=0)s.bookmarks.splice(i,1);else s.bookmarks.push(id);saveProgress();mtRender();};
 window.mtReportQ=function(){alert('Report note ho gayi. Admin answer key check karega.');const d=mtAdmin();d.notifs=d.notifs||[];d.notifs.unshift({id:'rep-'+Date.now(),t:'Answer key report: '+(MT.result?MT.result.title:''),date:mtToday(0)});mtSaveAdmin(d);};
@@ -3991,7 +3991,7 @@ if(document.readyState!=='loading'){mtState();setTimeout(mtRender,0);}
    var el=SEC[id];
    if(el.querySelector('.sz-back'))return;
    var b=document.createElement('button');
-   b.type='button';b.className='sz-back';b.textContent='\u2190 Wapas';
+   b.type='button';b.className='sz-back';b.textContent='\u2190 Back';
    b.addEventListener('click',function(){goHome(true);});
    el.insertBefore(b,el.firstChild);
  });
@@ -4730,7 +4730,7 @@ function filtersHtml(){
 function catCards(title,items,key){
  return '<h3>'+title+'</h3><div class="grid2">'+items.map(function(x){
   var c=allNotes().filter(function(n){return key==='cls'?(n.cls==='6-12'||String(n.cls)===x):key==='type'?n.type===x:n[key]===x;}).length;
-  return '<div class="acard" style="text-align:center;cursor:pointer" onclick="snCat(\''+key+'\',\''+e(x).replace(/'/g,"\\'")+'\')"><b>'+e(key==='cls'?'Class '+x:x)+'</b><br><small>'+c+' notes</small></div>';
+  return '<div class="acard" style="text-align:center;cursor:pointer" onclick="snCat(\''+key+'\',\''+e(x).replace(/'/g,"\'")+'\')"><b>'+e(key==='cls'?'Class '+x:x)+'</b><br><small>'+c+' notes</small></div>';
  }).join('')+'</div>';
 }
 function homeHtml(){
@@ -5035,5 +5035,48 @@ window.snRender=render;
 render();
 })();
 
+</script>
+
+<style id="sz-fix-20261218">
+.sz-back{background:#d90429!important;color:#fff!important;box-shadow:0 3px 10px rgba(217,4,41,.3)!important}
+.abtn.sz-redback{background:#d90429!important;color:#fff!important}
+header{flex-wrap:nowrap}header .brand{min-width:0}header .brand b,header .brand span{white-space:nowrap}
+.login{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#szViewer{position:fixed;inset:0;z-index:9999;background:#fff;display:none;flex-direction:column}
+#szViewer.on{display:flex}
+#szViewer .vbar{display:flex;gap:8px;align-items:center;padding:10px;background:#0b3d91;color:#fff;flex-wrap:wrap}
+#szViewer .vbar b{flex:1;min-width:140px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#szViewer iframe{flex:1;width:100%;border:0;background:#f1f5f9}
+#szViewer .vnote{padding:8px 12px;font-size:14px;background:#fff8db;color:#5b4a00}
+@media(max-width:640px){
+ header{padding:8px;gap:6px}.tri{font-size:24px}.logo b{font-size:18px}.logo small{font-size:9px}
+ .brand b{font-size:14px}.brand span{font-size:11px}.bell{display:none}
+ .login{max-width:118px;padding:8px 10px;font-size:12px}
+ .grid2{grid-template-columns:1fr!important}.acard{padding:12px}.abtn{font-size:15px;padding:11px 12px}
+ .wrap{padding:8px}h2{font-size:22px}
+}
+@media(min-width:1024px){
+ .wrap{max-width:1240px}.grid2{grid-template-columns:repeat(3,1fr)}
+ .acard{padding:18px}.login{max-width:220px}
+}
+</style>
+<div id="szViewer" role="dialog" aria-label="Book viewer">
+ <div class="vbar"><button class="abtn sz-redback" onclick="szCloseViewer()">← Back</button><b id="szViewerTitle">Book</b>
+ <a id="szViewerDl" class="abtn green" style="text-decoration:none;display:none" download>⬇ Download</a>
+ <a id="szViewerExt" class="abtn light" style="text-decoration:none" target="_blank" rel="noopener">Official Site ↗</a></div>
+ <div class="vnote">📖 Ye hamari website ke andar hi khula hai. Agar andar na dikhe to upar <b>Official Site</b> dabao, ya PDF hai to <b>Download</b> karo.</div>
+ <iframe id="szViewerFrame" title="Book / Official page"></iframe>
+</div>
+<script>
+window.szOpenInSite=function(title,url){
+ var v=document.getElementById('szViewer');if(!v){window.open(url,'_blank');return;}
+ document.getElementById('szViewerTitle').textContent=title||'Book';
+ var f=document.getElementById('szViewerFrame');f.src=url;
+ var dl=document.getElementById('szViewerDl');
+ if(/\.pdf(\?|#|$)/i.test(url)){dl.style.display='';dl.href=url;}else dl.style.display='none';
+ document.getElementById('szViewerExt').href=url;
+ v.classList.add('on');document.body.style.overflow='hidden';
+};
+window.szCloseViewer=function(){var v=document.getElementById('szViewer');v.classList.remove('on');document.getElementById('szViewerFrame').src='about:blank';document.body.style.overflow='';};
 </script>
 </body></html>
