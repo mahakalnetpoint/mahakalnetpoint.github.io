@@ -4120,4 +4120,499 @@ onAuthStateChanged(auth,function(user){
 });
 
 </script>
+<script id="dq-adv-js">
+/* ===== Advanced Daily Quiz Challenge (sirf Daily Quiz tool) ===== */
+(function(){
+const DQ_CATS=[
+ ['haryanagk','🌾','Haryana GK','Haryana ke itihaas, bhugol, sanskriti par quiz'],
+ ['current','📰','Current Affairs','Taaza ghatnaon par quiz (source/date ke saath)'],
+ ['maths','🧮','Mathematics','Formula aur trick wale sawal'],
+ ['reasoning','🧠','Reasoning','Series, coding, disha, sambandh'],
+ ['science','🔬','General Science','Physics, Chemistry, Biology, sharir'],
+ ['hindi','📖','Hindi','Vyakaran, shabd, muhavare'],
+ ['english','🔤','English','Grammar, vocabulary, synonyms'],
+ ['computer','💻','Computer Knowledge','Hardware, software, internet, MS Office'],
+ ['indiagk','🇮🇳','Static GK','Bharat GK, itihaas, bhugol, polity'],
+ ['mixed','🎲','Mixed Quiz','Sab subject mix karke'],
+ ['school','🎓','School Quiz','Class 6-12, board aur subject ke hisaab se'],
+ ['competitive','🏆','Competitive Exam Quiz','CET Group C/D, Mains, Haryana Police']];
+const DQ_TOPICS={
+ haryanagk:['Haryana History','Haryana Formation','Haryana Geography','Haryana Districts','Haryana Rivers','Haryana Culture','Haryana Folk Dances','Haryana Fairs and Festivals','Haryana Economy','Haryana Government Schemes','Haryana Important Personalities','Haryana Current Affairs'],
+ current:['Daily Current Affairs','Weekly Current Affairs','Monthly Current Affairs','National News','International News','Sports','Awards','Government Schemes','Important Appointments','Science and Technology'],
+ maths:['Number System','Simplification','LCM and HCF','Percentage','Ratio and Proportion','Average','Profit and Loss','Simple Interest','Compound Interest','Time and Work','Speed and Distance','Algebra','Geometry','Mensuration','Data Interpretation'],
+ reasoning:['Analogy','Classification','Coding-Decoding','Number Series','Alphabet Series','Blood Relations','Direction Test','Ranking','Calendar','Clock','Syllogism','Non-Verbal Reasoning'],
+ science:['Physics','Chemistry','Biology','Human Body','Environment','Scientific Discoveries'],
+ hindi:['Grammar','Vocabulary','Synonyms','Antonyms','Idioms','Sentence Correction','Comprehension'],
+ english:['Grammar','Vocabulary','Synonyms','Antonyms','Idioms','Sentence Correction','Comprehension'],
+ computer:['Computer Fundamentals','Hardware','Software','Internet','Networking','MS Office','Operating Systems','Cyber Security Basics'],
+ indiagk:['Indian History','Geography','Polity','Indian GK','Freedom Movement','Important Days']};
+const DQ_BADGES=[
+ ['first','🌱','First Quiz Completed','Pehla quiz poora karo'],
+ ['streak7','🔥','7 Day Streak','7 din lagatar daily quiz'],
+ ['streak30','🏅','30 Day Streak','30 din lagatar daily quiz'],
+ ['quiz50','🎯','50 Quizzes Completed','Kul 50 quiz poore karo'],
+ ['acc90','💎','Accuracy Achievement','Kisi quiz me 90% ya zyada accuracy'],
+ ['hgk','🌾','Haryana GK Achievement','Haryana GK quiz me 80% ya zyada'],
+ ['maths','🧮','Mathematics Achievement','Maths quiz me 80% ya zyada'],
+ ['consist','📅','Consistency Achievement','Ek mahine me 15 din quiz khelo']];
+let DQ={view:'home',cat:null,active:null,result:null,search:'',lang:'hi',mode:'challenge',school:{cls:10,board:'HBSE',sub:'maths'},exam:'Haryana CET Group C',lbTab:'daily',csvPreview:null,adminMsg:''};
+function dqState(){if(!progress.dailyQuiz)progress.dailyQuiz={attempts:[],xp:0,badges:{},streakDays:[],longest:0,optIn:false,notifRead:[],active:null};
+ const s=progress.dailyQuiz;s.attempts=s.attempts||[];s.badges=s.badges||{};s.streakDays=s.streakDays||[];s.notifRead=s.notifRead||[];s.xp=s.xp||0;return s;}
+function dqAdmin(){return store.get('quizAdmin',{quizzes:[],questions:[],notifs:[]});}
+function dqSaveAdmin(d){store.set('quizAdmin',d);}
+function dqIsAdmin(){const u=window.szUser;return !!(u&&u.email&&String(u.email).toLowerCase()==='pklhu007@gmail.com');}
+function dqDate(offset){const d=new Date();d.setDate(d.getDate()-(offset||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dqSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function dqShuffle(a,seed){a=a.slice();const r=seed!=null?seeded(seed):Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function dqPool(cat){
+ let subs=[];
+ if(cat==='mixed'||cat==='competitive')subs=['haryanagk','maths','reasoning','science','current','computer'];
+ else if(cat==='school')subs=[DQ.school.sub];
+ else subs=[cat];
+ let pool=[];
+ subs.forEach(id=>{try{pool=pool.concat(cePool(id));}catch(e){}});
+ dqAdmin().questions.forEach(q=>{if(subs.includes(q.sub)||cat==='mixed')pool.push({q:[q.q,q.o[0],q.o[1],q.o[2],q.o[3],q.ans,q.expl||''],sub:q.sub});});
+ const seen={},out=[];
+ pool.forEach(x=>{if(x&&x.q&&x.q[0]&&x.q.length>=7&&!seen[x.q[0]]){seen[x.q[0]]=1;out.push(x);}});
+ return out;
+}
+function dqCatName(id){const c=DQ_CATS.find(x=>x[0]===id);return c?c[2]:id;}
+function dqDefs(){
+ const defs=[],today=dqDate(0);
+ for(let d=0;d<7;d++){const date=dqDate(d);defs.push({id:'daily-'+date,title:(d===0?'Aaj Ka Daily Quiz':'Daily Quiz')+' — '+date,cat:'mixed',kind:'daily',date:date,count:10,mins:10,marks:1,neg:0,diff:'Medium',seed:'daily'+date,desc:d===0?'Aaj ke 10 sawal — streak ke liye ye poora karo.':'Pichhla daily quiz, practice ke liye.'});}
+ const wk=dqDate(0).slice(0,8)+'W'+Math.ceil(new Date().getDate()/7);
+ defs.push({id:'weekly-'+wk,title:'Weekly Quiz Challenge',cat:'mixed',kind:'weekly',date:today,count:25,mins:25,marks:1,neg:0.25,diff:'Medium',seed:wk,desc:'Is hafte ka bada challenge — 25 sawal.'});
+ DQ_CATS.forEach(c=>{
+  if(c[0]==='school'||c[0]==='competitive')return;
+  defs.push({id:'cat-'+c[0],title:c[2]+' Quiz',cat:c[0],kind:'subject',date:today,count:10,mins:10,marks:1,neg:0,diff:'Medium',desc:c[3]});
+  (DQ_TOPICS[c[0]]||[]).forEach((t,i)=>defs.push({id:'topic-'+c[0]+'-'+i,title:c[2]+' — '+t,cat:c[0],kind:'topic',topic:t,date:today,count:10,mins:10,marks:1,neg:0,diff:'Medium',seed:c[0]+t,desc:t+' par practice quiz.'}));
+ });
+ dqAdmin().quizzes.filter(q=>q.status==='published'&&(!q.date||q.date<=today)).forEach(q=>defs.unshift(q));
+ return defs;
+}
+function dqStreak(){
+ const days=dqState().streakDays.slice().sort();
+ let cur=0;let d=new Date();
+ if(!days.includes(dqDate(0))){d.setDate(d.getDate()-1);}
+ while(true){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(days.includes(k)){cur++;d.setDate(d.getDate()-1);}else break;}
+ return cur;
+}
+function dqStats(){
+ const s=dqState(),a=s.attempts;
+ const best=a.length?Math.max.apply(null,a.map(x=>x.score)):0;
+ return {streak:dqStreak(),longest:Math.max(s.longest||0,dqStreak()),xp:s.xp,total:a.length,best:best};
+}
+function dqNotifs(){
+ const n=[{id:'daily-'+dqDate(0),t:'📅 Aaj ka Daily Quiz taiyaar hai — 10 sawal, streak banao!'}];
+ dqAdmin().quizzes.filter(q=>q.status==='published').forEach(q=>n.push({id:'adm-'+q.id,t:'🆕 Naya quiz: '+q.title}));
+ Object.keys(dqState().badges).forEach(b=>{const bd=DQ_BADGES.find(x=>x[0]===b);if(bd)n.push({id:'badge-'+b,t:'🏅 Badge mila: '+bd[2]});});
+ return n;
+}
+function dqHead(){
+ const unread=dqNotifs().filter(n=>!dqState().notifRead.includes(n.id)).length;
+ return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">'
+ +'<div><h2 style="margin:4px 0">❓ MNP Daily Quiz Challenge</h2><p style="margin:2px 0;color:#475569">Challenge Your Knowledge Every Day!</p></div>'
+ +'<div style="display:flex;gap:6px;flex-wrap:wrap"><select class="aselect" style="width:auto" onchange="dqSetLang(this.value)"><option value="hi"'+(DQ.lang==='hi'?' selected':'')+'>हिंदी</option><option value="en"'+(DQ.lang==='en'?' selected':'')+'>English</option></select>'
+ +'<button class="abtn light" onclick="dqGo(\'notifs\')">🔔'+(unread?' '+unread:'')+'</button>'
+ +'<button class="abtn light" onclick="showPanel(\'login\')">👤 Profile</button></div></div>'
+ +'<div class="chips"><button class="chip" onclick="dqGo(\'home\')">🏠 Dashboard</button>'
+ +'<button class="chip" onclick="dqGo(\'history\')">🕘 My Quiz History</button>'
+ +'<button class="chip" onclick="dqGo(\'badges\')">🏅 Badges</button>'
+ +'<button class="chip" onclick="dqGo(\'leaderboard\')">🏆 Leaderboard</button>'
+ +'<button class="chip" onclick="dqGo(\'wrong\')">❌ Wrong Notebook</button>'
+ +'<button class="chip" onclick="dqGo(\'admin\')">🛠️ Admin</button></div>';
+}
+window.dqSetLang=function(v){DQ.lang=v;dqRender();};
+window.dqGo=function(v,arg){DQ.view=v;if(arg)DQ.cat=arg;dqRender();const p=$('panel-quiz');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});};
+function dqQuizCard(d){
+ const att=dqState().attempts.filter(a=>a.quizId===d.id);
+ const poolN=dqPool(d.cat).length;
+ return '<div class="acard"><b>'+esc(d.title)+'</b><p>'+d.count+' sawal • '+d.mins+' minute • '+esc(d.diff||'Medium')
+ +(poolN?' • bank me '+poolN+' sawal':'')+(att.length?'<br>✔ '+att.length+' baar diya, best score '+Math.max.apply(null,att.map(a=>a.score))+'/'+d.count:'')
+ +'<br>'+esc(d.desc||'')+'</p>'
+ +'<button class="abtn green" onclick="dqStart(\''+d.id+'\',\'challenge\')">▶ Challenge Mode</button> '
+ +'<button class="abtn yellow" onclick="dqStart(\''+d.id+'\',\'practice\')">✏️ Practice Mode</button></div>';
+}
+function dqHome(){
+ const st=dqStats(),defs=dqDefs(),today=defs.find(d=>d.id==='daily-'+dqDate(0));
+ const doneToday=dqState().streakDays.includes(dqDate(0));
+ let h='<div class="acard" style="background:linear-gradient(135deg,#fff7e6,#e8f2ff)"><h3>🔥 Aaj Ka Challenge — '+dqDate(0)+'</h3>'
+ +'<p>10 sawal • 10 minute • Haryana GK, Maths, Reasoning, Science, Current Affairs mix</p>'
+ +(doneToday?'<p>✔ Aaj ka quiz poora ho gaya, streak credit mil gaya. Fir practice kar sakte ho, streak ek din me ek hi baar judti hai.</p>':'<p>Poora karne par streak + XP milega.</p>')
+ +'<button class="abtn green" onclick="dqStart(\''+today.id+'\',\'challenge\')">▶ Start Quiz</button> '
+ +'<button class="abtn yellow" onclick="dqStart(\''+today.id+'\',\'practice\')">✏️ Practice Mode (turant jawab)</button></div>';
+ const act=dqState().active;
+ if(act)h+='<div class="notebox">⏳ Adhoora quiz: <b>'+esc(act.title)+'</b> ('+Object.keys(act.answers||{}).length+'/'+act.items.length+' jawab)<br><button class="abtn green" onclick="dqResume()">▶ Wahin Se Jaari Rakho</button> <button class="abtn light" onclick="dqState().active=null;saveProgress();dqRender()">Chhodo</button></div>';
+ h+='<div class="statgrid">'
+ +'<div class="stat"><b>'+st.streak+' din</b>Current Streak</div>'
+ +'<div class="stat"><b>'+st.longest+' din</b>Longest Streak</div>'
+ +'<div class="stat"><b>'+st.xp+' XP</b>Total XP Points</div>'
+ +'<div class="stat"><b>'+st.total+'</b>Quiz Poore Kiye</div>'
+ +'<div class="stat"><b>'+st.best+'</b>Best Quiz Score</div></div>';
+ h+='<input class="ainput" placeholder="🔍 Quiz khojo — subject ya topic likho..." value="'+esc(DQ.search)+'" oninput="DQ.search=this.value;dqRenderResults()"><div id="dqSearchRes"></div>';
+ h+='<h3>📚 Quiz Categories</h3><div class="grid2">'
+ +DQ_CATS.map(c=>{
+   const n=c[0]==='school'||c[0]==='competitive'?1:defs.filter(d=>d.cat===c[0]).length;
+   return '<div class="acard"><b>'+c[1]+' '+c[2]+'</b><p>'+c[3]+'<br><span class="tag">'+n+' quiz</span> <span class="tag">'+dqPool(c[0]).length+' sawal bank me</span></p>'
+   +'<button class="abtn" onclick="dqGo(\'cat\',\''+c[0]+'\')">Explore ➡</button></div>';}).join('')+'</div>';
+ const recent=dqState().attempts.slice(0,5);
+ if(recent.length)h+='<h3>🕘 My Recent Quiz Results</h3>'+recent.map(a=>'<div class="jobrow"><div><b>'+esc(a.title)+'</b><p>'+esc(a.date)+' • '+esc(a.mode)+'</p></div><b>'+a.score+'/'+a.total+' ('+a.acc+'%)</b></div>').join('');
+ const wk=defs.find(d=>d.kind==='weekly');
+ h+='<h3>📅 Weekly Quiz Challenge</h3>'+dqQuizCard(wk);
+ h+='<h3>🗓️ Pichhle Daily Quiz</h3><div class="grid2">'+defs.filter(d=>d.kind==='daily'&&d.date!==dqDate(0)).map(dqQuizCard).join('')+'</div>';
+ h+='<p style="color:#64748b">Sawal site ke asal question bank se aate hain. Current Affairs sawal bank snapshot (17 Dec 2026) ke hain — taaza khabar ke liye Current Affairs section dekho. '+(window.szUser?'Login hai, progress account se judi hai.':'Bina login progress is phone/browser me save hai.')+'</p>';
+ return h;
+}
+window.dqRenderResults=function(){
+ const box=$('dqSearchRes');if(!box)return;
+ const q=DQ.search.trim().toLowerCase();
+ if(!q){box.innerHTML='';return;}
+ const res=dqDefs().filter(d=>(d.title+' '+dqCatName(d.cat)+' '+(d.topic||'')).toLowerCase().includes(q)).slice(0,12);
+ box.innerHTML=res.length?'<div class="grid2">'+res.map(dqQuizCard).join('')+'</div>':'<div class="notebox">📭 Is naam ka quiz nahi mila. Subject ka naam likh kar dekho, jaise Maths ya Haryana.</div>';
+};
+function dqCatPage(cat){
+ if(cat==='school'){
+  const subs=[['maths','Maths'],['science','Science'],['hindi','Hindi'],['english','English'],['computer','Computer'],['history','History'],['geography','Geography']];
+  let h='<button class="abtn light" onclick="dqGo(\'home\')">⬅ Dashboard</button><h3>🎓 School Quiz — Class 6-12</h3>'
+  +'<label class="alabel">Class</label><select class="aselect" onchange="DQ.school.cls=+this.value;dqRender()">'
+  +[6,7,8,9,10,11,12].map(c=>'<option'+(DQ.school.cls===c?' selected':'')+'>'+c+'</option>').join('')+'</select>'
+  +'<label class="alabel">Board</label><select class="aselect" onchange="DQ.school.board=this.value;dqRender()">'
+  +['HBSE','CBSE','NCERT'].map(b=>'<option'+(DQ.school.board===b?' selected':'')+'>'+b+'</option>').join('')+'</select>'
+  +'<label class="alabel">Subject</label><select class="aselect" onchange="DQ.school.sub=this.value;dqRender()">'
+  +subs.map(s=>'<option value="'+s[0]+'"'+(DQ.school.sub===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select>'
+  +'<div class="acard"><b>Class '+DQ.school.cls+' '+DQ.school.board+' — '+esc(subs.find(s=>s[0]===DQ.school.sub)[1])+' Quiz</b>'
+  +'<p>10 sawal • 10 minute • bank me '+dqPool('school').length+' sawal. Chapter-wise notes School Learning tool me hain.</p>'
+  +'<button class="abtn green" onclick="dqStartSchool(\'challenge\')">▶ Challenge Mode</button> '
+  +'<button class="abtn yellow" onclick="dqStartSchool(\'practice\')">✏️ Practice Mode</button></div>';
+  return h;
+ }
+ if(cat==='competitive'){
+  const exams=['Haryana CET Group C','Haryana CET Group D','Haryana CET Mains','Haryana Police'];
+  let h='<button class="abtn light" onclick="dqGo(\'home\')">⬅ Dashboard</button><h3>🏆 Competitive Exam Quiz</h3>'
+  +'<label class="alabel">Exam chuno</label><select class="aselect" onchange="DQ.exam=this.value;dqRender()">'
+  +exams.map(e=>'<option'+(DQ.exam===e?' selected':'')+'>'+e+'</option>').join('')+'</select>'
+  +'<div class="acard"><b>'+esc(DQ.exam)+' — Mixed Quiz</b><p>20 sawal • 20 minute • Haryana GK, Maths, Reasoning, Science, Current Affairs, Computer mix</p>'
+  +'<button class="abtn green" onclick="dqStartExam(\'challenge\')">▶ Challenge Mode</button> '
+  +'<button class="abtn yellow" onclick="dqStartExam(\'practice\')">✏️ Practice Mode</button></div>'
+  +'<h3>Subject-wise Practice</h3><div class="grid2">'
+  +dqDefs().filter(d=>d.kind==='subject').map(dqQuizCard).join('')+'</div>';
+  return h;
+ }
+ const c=DQ_CATS.find(x=>x[0]===cat);
+ let h='<button class="abtn light" onclick="dqGo(\'home\')">⬅ Dashboard</button><h3>'+c[1]+' '+c[2]+' Quiz</h3><p>'+c[3]+' • Bank me '+dqPool(cat).length+' asal sawal</p>';
+ if(cat==='current')h+='<div class="notebox">📰 Source: site question bank snapshot, 17 Dec 2026. Ye taaza roz ki khabar nahi hai — exam updates ke liye Current Affairs / Latest Jobs section dekho.</div>';
+ h+='<div class="grid2">'+dqDefs().filter(d=>d.cat===cat).map(dqQuizCard).join('')+'</div>';
+ return h;
+}
+function dqMakeItems(def){
+ let pool=dqPool(def.cat);
+ if(def.kind==='daily'||def.kind==='weekly')pool=dqPool('mixed');
+ const seed=def.seed?dqSeed(def.seed):null;
+ return dqShuffle(pool,seed).slice(0,Math.min(def.count,pool.length));
+}
+window.dqStart=function(id,mode){
+ const def=dqDefs().find(d=>d.id===id);if(!def)return;
+ dqBegin(def,dqMakeItems(def),mode);
+};
+window.dqStartSchool=function(mode){
+ const def={id:'school-'+DQ.school.cls+'-'+DQ.school.board+'-'+DQ.school.sub,title:'Class '+DQ.school.cls+' '+DQ.school.board+' '+DQ.school.sub+' Quiz',cat:'school',count:10,mins:10,marks:1,neg:0};
+ dqBegin(def,dqShuffle(dqPool('school')).slice(0,10),mode);
+};
+window.dqStartExam=function(mode){
+ const def={id:'exam-'+dqSeed(DQ.exam),title:DQ.exam+' Mixed Quiz',cat:'competitive',count:20,mins:20,marks:1,neg:0.25};
+ dqBegin(def,dqShuffle(dqPool('competitive')).slice(0,20),mode);
+};
+function dqBegin(def,items,mode){
+ if(!items.length){alert('Is quiz ke sawal abhi bank me nahi hain.');return;}
+ DQ.active={quizId:def.id,title:def.title,cat:def.cat,kind:def.kind||'',items:items,idx:0,answers:{},marked:{},visited:{0:1},mode:mode,marks:def.marks||1,neg:def.neg||0,endsAt:Date.now()+(def.mins||10)*60000,startedAt:Date.now(),locked:{}};
+ DQ.view='play';dqSaveActive();dqRender();
+}
+function dqSaveActive(){dqState().active=DQ.active;saveProgress();}
+window.dqResume=function(){const a=dqState().active;if(!a)return;DQ.active=a;DQ.view='play';dqRender();};
+let dqTimer=null;
+function dqPlay(){
+ const a=DQ.active;if(!a)return dqHome();
+ const it=a.items[a.idx],q=it.q;
+ const answered=Object.keys(a.answers).length;
+ let h='<div class="qmeta"><span>❓ '+esc(a.title)+'</span><span>'+(a.mode==='practice'?'✏️ Practice':'🏆 Challenge')+'</span><span>⏱ <span id="dqClock">'+fmtTime(a.endsAt-Date.now())+'</span></span><span>Sawal '+(a.idx+1)+' / '+a.items.length+'</span></div>'
+ +'<div class="progressbar"><i style="width:'+Math.round(answered/a.items.length*100)+'%"></i></div>'
+ +'<h3>Q'+(a.idx+1)+'. '+esc(q[0])+'</h3>';
+ const locked=a.mode==='practice'&&a.locked[a.idx];
+ h+=[1,2,3,4].map(o=>{
+   let cls='opt';
+   if(locked){if(o-1===q[5])cls+=' right';else if(a.answers[a.idx]===o-1)cls+=' wrong';}
+   else if(a.answers[a.idx]===o-1)cls+=' sel';
+   return '<button class="'+cls+'" '+(locked?'disabled':'')+' onclick="dqAnswer('+(o-1)+')">'+'ABCD'[o-1]+'. '+esc(q[o])+'</button>';}).join('');
+ if(locked){
+  const ok=a.answers[a.idx]===q[5];
+  h+='<div class="notebox">'+(ok?'✔ Sahi jawab! ':'✘ Galat. Sahi jawab: <b>'+esc(q[q[5]+1])+'</b>. ')+'💡 '+esc(q[6])+'</div>';
+ }
+ h+='<div style="display:flex;flex-wrap:wrap;gap:6px"><button class="abtn light" onclick="dqMove(-1)">⬅ Pichla</button>'
+ +'<button class="abtn light" onclick="dqClear()">🧹 Clear Answer</button>'
+ +'<button class="abtn yellow" onclick="dqMark()">🚩 '+(a.marked[a.idx]?'Review Mark Hatao':'Mark for Review')+'</button>'
+ +'<button class="abtn" onclick="dqMove(1)">Agla ➡</button>'
+ +'<button class="abtn green" onclick="dqSubmitAsk()">✅ Submit Karo</button></div>'
+ +'<div class="palette">'+a.items.map((x,i)=>{
+   let cls=i===a.idx?'cur ':'';
+   if(a.marked[i]&&a.answers[i]!=null)cls+='mark';
+   else if(a.answers[i]!=null)cls+='done';
+   else if(a.visited[i])cls+='mark';
+   return '<button class="'+cls+'" onclick="dqGoto('+i+')">'+(i+1)+'</button>';}).join('')+'</div>'
+ +'<p style="color:#64748b">Hara = jawab diya • Peela = review/dekha par jawab nahi • Jawab dete hi save ho jata hai, page band ho jaye to Dashboard se resume hoga. Timer refresh par reset nahi hota.</p>';
+ setTimeout(()=>{clearInterval(dqTimer);dqTimer=setInterval(()=>{const c=$('dqClock');if(!c||!DQ.active){clearInterval(dqTimer);return;}
+  const left=DQ.active.endsAt-Date.now();c.textContent=fmtTime(left);
+  if(left<=0){clearInterval(dqTimer);dqSubmit();}},1000);},50);
+ return h;
+}
+window.dqAnswer=function(o){
+ const a=DQ.active;if(!a)return;
+ a.answers[a.idx]=o;
+ if(a.mode==='practice')a.locked[a.idx]=1;
+ dqSaveActive();dqRender();
+};
+window.dqClear=function(){const a=DQ.active;if(a.mode==='practice'&&a.locked[a.idx])return;delete a.answers[a.idx];dqSaveActive();dqRender();};
+window.dqMark=function(){const a=DQ.active;a.marked[a.idx]=!a.marked[a.idx];dqSaveActive();dqRender();};
+window.dqMove=function(d){const a=DQ.active;a.idx=Math.min(a.items.length-1,Math.max(0,a.idx+d));a.visited[a.idx]=1;dqSaveActive();dqRender();};
+window.dqGoto=function(i){const a=DQ.active;a.idx=i;a.visited[i]=1;dqSaveActive();dqRender();};
+window.dqSubmitAsk=function(){
+ const a=DQ.active,ans=Object.keys(a.answers).length,mark=Object.keys(a.marked).filter(k=>a.marked[k]).length;
+ if(confirm('Quiz submit karein?\nKul sawal: '+a.items.length+'\nJawab diye: '+ans+'\nBina jawab: '+(a.items.length-ans)+'\nReview mark: '+mark+'\nBacha samay: '+fmtTime(a.endsAt-Date.now())))dqSubmit();
+};
+function dqSubmit(){
+ const a=DQ.active;if(!a)return;clearInterval(dqTimer);
+ let correct=0,wrong=0;
+ a.items.forEach((it,i)=>{const q=it.q,ans=a.answers[i];
+  if(ans===q[5])correct++;
+  else if(ans!=null){wrong++;
+   if(!progress.wrong.some(w=>w.q===q[0]))progress.wrong.unshift({q:q[0],opts:[q[1],q[2],q[3],q[4]],right:q[5],expl:q[6],date:new Date().toLocaleDateString('hi-IN')});}});
+ const total=a.items.length,att=Object.keys(a.answers).length;
+ const acc=att?Math.round(correct/att*100):0;
+ const score=Math.round((correct*(a.marks||1)-wrong*(a.neg||0))*100)/100;
+ const s=dqState();
+ const attempt={id:'att-'+Date.now(),quizId:a.quizId,title:a.title,cat:a.cat,mode:a.mode,date:new Date().toLocaleString('hi-IN'),day:dqDate(0),score:correct,marks:score,total:total,acc:acc,timeSec:Math.round((Date.now()-a.startedAt)/1000),answers:a.answers,items:a.items};
+ s.attempts.unshift(attempt);
+ const xpGain=correct*10+20;s.xp+=xpGain;progress.points=(progress.points||0)+correct*10;
+ let streakMsg='';
+ if(a.kind==='daily'&&!s.streakDays.includes(dqDate(0))){
+  s.streakDays.push(dqDate(0));
+  const cur=dqStreak();if(cur>(s.longest||0))s.longest=cur;
+  progress.streak=cur;progress.lastQuiz=dqDate(0).replace(/-0/g,'-');
+  streakMsg='🔥 Streak credit mil gaya — ab '+cur+' din ki streak hai!';
+ }
+ dqAwardBadges(attempt);
+ s.active=null;progress.wrong=(progress.wrong||[]).slice(0,100);saveProgress();
+ DQ.result={attempt:attempt,correct:correct,wrong:wrong,unatt:total-att,acc:acc,xpGain:xpGain,streakMsg:streakMsg};
+ DQ.active=null;DQ.view='result';dqRender();
+}
+function dqAwardBadges(att){
+ const s=dqState(),today=dqDate(0);
+ const give=id=>{if(!s.badges[id])s.badges[id]=today;};
+ give('first');
+ if(dqStreak()>=7)give('streak7');
+ if(dqStreak()>=30)give('streak30');
+ if(s.attempts.length>=50)give('quiz50');
+ if(att.acc>=90&&att.total>=10)give('acc90');
+ if(att.cat==='haryanagk'&&att.acc>=80)give('hgk');
+ if(att.cat==='maths'&&att.acc>=80)give('maths');
+ const month=dqDate(0).slice(0,7);
+ if(s.streakDays.filter(d=>d.startsWith(month)).length>=15)give('consist');
+}
+function dqResult(){
+ const r=DQ.result;if(!r)return dqHome();
+ const a=r.attempt;
+ let h='<h3>🎉 Result — '+esc(a.title)+'</h3>'
+ +(r.streakMsg?'<div class="notebox">'+r.streakMsg+'</div>':'')
+ +'<div class="statgrid"><div class="stat"><b>'+a.marks+'</b>Score (marks)</div>'
+ +'<div class="stat"><b>'+r.correct+'</b>Sahi</div><div class="stat"><b>'+r.wrong+'</b>Galat</div>'
+ +'<div class="stat"><b>'+r.unatt+'</b>Bina Jawab</div><div class="stat"><b>'+r.acc+'%</b>Accuracy</div>'
+ +'<div class="stat"><b>'+Math.floor(a.timeSec/60)+'m '+(a.timeSec%60)+'s</b>Samay Laga</div>'
+ +'<div class="stat"><b>+'+r.xpGain+' XP</b>XP Mila</div></div>'
+ +'<div class="progressbar"><i style="width:'+Math.round(r.correct/a.total*100)+'%;background:#159947"></i></div>'
+ +'<p>Galat sawal Wrong Question Notebook me save ho gaye hain.</p>'
+ +'<button class="abtn green" onclick="dqGo(\'home\')">🏠 Dashboard</button> '
+ +'<button class="abtn" onclick="dqGo(\'history\')">🕘 Quiz History</button> '
+ +'<button class="abtn yellow" onclick="dqRetry()">🔁 Fir Se Khelo</button>'
+ +'<h3>📖 Har sawal ka review aur solution</h3>'
+ +a.items.map((it,i)=>{const q=it.q,ans=a.answers[i];
+   return '<div class="acard"><b>Q'+(i+1)+'. '+esc(q[0])+'</b>'
+   +[1,2,3,4].map(o=>'<div class="opt '+(o-1===q[5]?'right':(ans===o-1?'wrong':''))+'">'+'ABCD'[o-1]+'. '+esc(q[o])+(o-1===q[5]?' ✔':'')+(ans===o-1&&o-1!==q[5]?' ✘ tumhara jawab':'')+'</div>').join('')
+   +(ans==null?'<p>⏭️ Jawab nahi diya</p>':'')+'<p>💡 '+esc(q[6])+'</p></div>';}).join('');
+ return h;
+}
+window.dqRetry=function(){if(DQ.result)dqStart(DQ.result.attempt.quizId,'challenge');};
+function dqHistory(){
+ const a=dqState().attempts;
+ if(!a.length)return '<h3>🕘 My Quiz History</h3><p>Abhi koi quiz nahi diya. <button class="abtn green" onclick="dqGo(\'home\')">Pehla Quiz Khelo</button></p>';
+ return '<h3>🕘 My Quiz History</h3>'+a.slice(0,30).map((x,i)=>'<div class="jobrow"><div><b>'+esc(x.title)+'</b><p>'+esc(x.date)+' • '+esc(x.mode)+' • '+Math.floor(x.timeSec/60)+'m '+(x.timeSec%60)+'s</p></div>'
+ +'<span><b>'+x.score+'/'+x.total+' ('+x.acc+'%)</b> <button class="abtn light" onclick="dqReview('+i+')">Review</button></span></div>').join('');
+}
+window.dqReview=function(i){
+ const a=dqState().attempts[i];if(!a)return;
+ DQ.result={attempt:a,correct:a.score,wrong:Object.keys(a.answers).length-a.score,unatt:a.total-Object.keys(a.answers).length,acc:a.acc,xpGain:0,streakMsg:''};
+ DQ.view='result';dqRender();
+};
+function dqBadges(){
+ const s=dqState();
+ const days=s.streakDays;
+ const week=[...Array(7)].map((_,i)=>dqDate(6-i));
+ const monthDays=days.filter(d=>d.startsWith(dqDate(0).slice(0,7))).length;
+ let h='<h3>🏅 Badges aur Streak</h3><div class="statgrid">'
+ +'<div class="stat"><b>'+dqStreak()+' din</b>Current Streak</div>'
+ +'<div class="stat"><b>'+Math.max(s.longest||0,dqStreak())+' din</b>Longest Streak</div>'
+ +'<div class="stat"><b>'+s.xp+' XP</b>Total XP</div>'
+ +'<div class="stat"><b>'+monthDays+' din</b>Is Mahine Quiz</div></div>'
+ +'<p><b>Pichhle 7 din:</b> '+week.map(d=>'<span class="tag">'+(days.includes(d)?'✔':'○')+' '+d.slice(5)+'</span>').join(' ')+'</p>'
+ +'<div class="grid2">'+DQ_BADGES.map(b=>{
+   const got=s.badges[b[0]];
+   return '<div class="acard" style="'+(got?'':'opacity:.55')+'"><b>'+b[1]+' '+b[2]+'</b><p>'+b[3]+'<br>'+(got?'✔ Mila: '+esc(got):'🔒 Abhi band hai')+'</p></div>';}).join('')+'</div>';
+ return h;
+}
+function dqLeaderboard(){
+ const s=dqState();
+ let h='<h3>🏆 Leaderboard</h3><p>Ye sirf is platform par khelne walon ki ranking hai, official exam ranking nahi. Dusre students ka data server par judne tak yahan sirf tumhara asal score dikhega — fake naam/rank nahi lagaye jate.</p>'
+ +'<label style="font-size:16px"><input type="checkbox" '+(s.optIn?'checked':'')+' onchange="dqState().optIn=this.checked;saveProgress();dqRender()"> Mera naam leaderboard me dikhao (opt-in)</label>'
+ +'<div class="chips">'+[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(t=>'<button class="chip'+(DQ.lbTab===t[0]?' on':'')+'" onclick="DQ.lbTab=\''+t[0]+'\';dqRender()">'+t[1]+'</button>').join('')+'</div>';
+ if(!s.optIn)return h+'<div class="notebox">Leaderboard me aane ke liye upar opt-in tick karo. Tumhara XP: <b>'+s.xp+'</b></div>';
+ const now=new Date();
+ const filt=s.attempts.filter(a=>{
+  if(DQ.lbTab==='daily')return a.day===dqDate(0);
+  if(DQ.lbTab==='monthly')return a.day.startsWith(dqDate(0).slice(0,7));
+  return (now-new Date(a.day))<7*86400000;});
+ const xp=filt.reduce((x,a)=>x+a.score*10+20,0);
+ const acc=filt.length?Math.round(filt.reduce((x,a)=>x+a.acc,0)/filt.length):0;
+ const name=(window.szUser&&(window.szUser.displayName||'Student'))||progress.name||'Student';
+ h+='<div class="jobrow"><div><b>1. '+esc(name)+' (tum)</b><p>'+filt.length+' quiz • '+acc+'% accuracy</p></div><b>'+xp+' XP</b></div>'
+ +'<p style="color:#64748b">Server leaderboard judne par dusre students yahin dikhenge.</p>';
+ return h;
+}
+function dqWrong(){
+ const w=progress.wrong||[];
+ let h='<h3>❌ Wrong Question Notebook</h3>';
+ if(!w.length)return h+'<p>Galat sawal yahan apne aap note honge.</p>';
+ h+='<button class="abtn green" onclick="dqWrongQuiz()">🔁 In Sawalon Ka Revision Quiz Khelo</button>'
+ +w.slice(0,20).map((x,i)=>'<div class="acard"><b>'+esc(x.q)+'</b><p>✔ Sahi jawab: <b>'+esc(x.opts[x.right])+'</b> — '+esc(x.expl)+'</p>'
+ +'<button class="abtn light" onclick="progress.wrong.splice('+i+',1);saveProgress();dqRender()">Seekh Liya, Hatao</button></div>').join('');
+ return h;
+}
+window.dqWrongQuiz=function(){
+ const items=(progress.wrong||[]).slice(0,10).map(w=>({q:[w.q,w.opts[0],w.opts[1],w.opts[2],w.opts[3],w.right,w.expl],sub:'mixed'}));
+ dqBegin({id:'wrong-revision',title:'Revision Quiz — Galat Sawal',cat:'mixed',count:items.length,mins:10,marks:1,neg:0},items,'practice');
+};
+function dqNotifsPage(){
+ const s=dqState();
+ return '<h3>🔔 Notifications</h3>'+dqNotifs().map(n=>'<div class="jobrow"><div>'+esc(n.t)+'</div>'
+ +(s.notifRead.includes(n.id)?'<span class="tag">Padha</span>':'<button class="abtn light" onclick="dqState().notifRead.push(\''+n.id+'\');saveProgress();dqRender()">Padha Mark Karo</button>')+'</div>').join('');
+}
+function dqAdminPage(){
+ if(!dqIsAdmin())return '<div class="notebox">🔒 Admin Quiz Manager sirf Prince ke admin email <b>pklhu007@gmail.com</b> se login karne par khulta hai.<br>'
+ +(window.szUser?'Abhi tum <b>'+esc(window.szUser.email||'')+'</b> se login ho — ye admin email nahi hai.':'Abhi login nahi hai.')
+ +'<br><button class="abtn" onclick="showPanel(\'login\')">Login Karo</button> <button class="abtn light" onclick="dqRender()">Login Ke Baad Refresh</button></div>';
+ const adm=dqAdmin(),s=dqState();
+ const avgAcc=s.attempts.length?Math.round(s.attempts.reduce((x,a)=>x+a.acc,0)/s.attempts.length):0;
+ let h='<h3>🛠️ Admin — Daily Quiz Manager</h3>'
+ +(DQ.adminMsg?'<div class="notebox">'+esc(DQ.adminMsg)+'</div>':'')
+ +'<div class="statgrid"><div class="stat"><b>'+dqDefs().length+'</b>Published Quiz</div>'
+ +'<div class="stat"><b>'+adm.quizzes.length+'</b>Admin Quiz</div>'
+ +'<div class="stat"><b>'+adm.questions.length+'</b>Admin Sawal</div>'
+ +'<div class="stat"><b>'+s.attempts.length+'</b>Attempts (is device)</div>'
+ +'<div class="stat"><b>'+avgAcc+'%</b>Average Accuracy</div></div>'
+ +'<p style="color:#64748b">Admin content abhi is browser/device me save hota hai. Sab students ke liye live karne ke liye Export JSON Muse ko bhejo.</p>'
+ +'<div class="acard"><b>➕ Naya Quiz Banao</b>'
+ +'<label class="alabel">Quiz Title</label><input class="ainput" id="dqAdmTitle" placeholder="Jaise: Haryana GK Special Quiz">'
+ +'<label class="alabel">Category / Subject</label><select class="aselect" id="dqAdmCat">'+DQ_CATS.map(c=>'<option value="'+c[0]+'">'+c[2]+'</option>').join('')+'</select>'
+ +'<label class="alabel">Sawal Kitne</label><input class="ainput" id="dqAdmCount" type="number" value="10">'
+ +'<label class="alabel">Samay (minute)</label><input class="ainput" id="dqAdmMins" type="number" value="10">'
+ +'<label class="alabel">Negative Marking</label><select class="aselect" id="dqAdmNeg"><option value="0">0</option><option value="0.25">0.25</option><option value="0.5">0.5</option><option value="1">1</option></select>'
+ +'<label class="alabel">Publish Date (schedule)</label><input class="ainput" id="dqAdmDate" type="date" value="'+dqDate(0)+'">'
+ +'<label class="alabel">Status</label><select class="aselect" id="dqAdmStatus"><option value="published">Published</option><option value="draft">Draft</option></select>'
+ +'<button class="abtn green" onclick="dqAdminAddQuiz()">Quiz Save Karo</button></div>'
+ +'<div class="acard"><b>➕ Naya Sawal Jodo</b>'
+ +'<label class="alabel">Sawal</label><input class="ainput" id="dqAdmQ" placeholder="Sawal likho">'
+ +'<label class="alabel">4 Option (comma se)</label><input class="ainput" id="dqAdmOpts" placeholder="Option1, Option2, Option3, Option4">'
+ +'<label class="alabel">Sahi Option Number (1-4)</label><input class="ainput" id="dqAdmAns" type="number" value="1" min="1" max="4">'
+ +'<label class="alabel">Explanation</label><input class="ainput" id="dqAdmExpl" placeholder="Jawab ki wajah">'
+ +'<label class="alabel">Subject</label><select class="aselect" id="dqAdmSub">'+DQ_CATS.map(c=>'<option value="'+c[0]+'">'+c[2]+'</option>').join('')+'</select>'
+ +'<button class="abtn green" onclick="dqAdminAddQ()">Sawal Save Karo</button></div>'
+ +'<div class="acard"><b>📥 CSV Import</b><p>Format: sawal,option1,option2,option3,option4,sahi(1-4),explanation,subject</p>'
+ +'<button class="abtn light" onclick="dqCsvTemplate()">Template Download</button> '
+ +'<input class="ainput" type="file" accept=".csv" onchange="dqCsvPreview(this)">'
+ +'<div id="dqCsvBox"></div></div>'
+ +'<div class="acard"><b>📦 Export / Import</b><br>'
+ +'<button class="abtn" onclick="dqAdminExport()">Export JSON</button> '
+ +'<input class="ainput" type="file" accept=".json" onchange="dqAdminImport(this)"></div>';
+ if(adm.quizzes.length)h+='<h3>Admin Quiz List</h3>'+adm.quizzes.map((q,i)=>'<div class="jobrow"><div><b>'+esc(q.title)+'</b><p>'+esc(q.status)+' • '+esc(q.date||'')+' • '+q.count+' sawal</p></div>'
+ +'<span><button class="abtn light" onclick="dqAdminToggle('+i+')">'+(q.status==='published'?'Draft Karo':'Publish Karo')+'</button> '
+ +'<button class="abtn red" onclick="dqAdminDel('+i+')">Delete</button></span></div>').join('');
+ return h;
+}
+window.dqAdminAddQuiz=function(){
+ const adm=dqAdmin();
+ const title=$('dqAdmTitle').value.trim();if(!title){alert('Quiz title likho');return;}
+ adm.quizzes.unshift({id:'adm-'+Date.now(),title:title,cat:$('dqAdmCat').value,kind:'admin',count:Math.max(1,+$('dqAdmCount').value||10),mins:Math.max(1,+$('dqAdmMins').value||10),marks:1,neg:+$('dqAdmNeg').value,diff:'Medium',date:$('dqAdmDate').value,status:$('dqAdmStatus').value,desc:'Admin dwara banaya gaya quiz.'});
+ dqSaveAdmin(adm);DQ.adminMsg='✅ Quiz save ho gaya: '+title;dqRender();
+};
+window.dqAdminAddQ=function(){
+ const adm=dqAdmin();
+ const opts=$('dqAdmOpts').value.split(',').map(x=>x.trim()).filter(Boolean);
+ if(!$('dqAdmQ').value.trim()||opts.length!==4){alert('Sawal aur 4 option sahi likho');return;}
+ adm.questions.unshift({q:$('dqAdmQ').value.trim(),o:opts,ans:Math.min(3,Math.max(0,+$('dqAdmAns').value-1)),expl:$('dqAdmExpl').value.trim(),sub:$('dqAdmSub').value});
+ dqSaveAdmin(adm);DQ.adminMsg='✅ Sawal save ho gaya';dqRender();
+};
+window.dqAdminToggle=function(i){const adm=dqAdmin();adm.quizzes[i].status=adm.quizzes[i].status==='published'?'draft':'published';dqSaveAdmin(adm);dqRender();};
+window.dqAdminDel=function(i){const adm=dqAdmin();adm.quizzes.splice(i,1);dqSaveAdmin(adm);dqRender();};
+window.dqCsvTemplate=function(){
+ const blob=new Blob(['sawal,option1,option2,option3,option4,sahi,explanation,subject\nHaryana kab bana?,1966,1947,1950,1969,1,1 Nov 1966 ko bana,haryanagk'],{type:'text/csv'});
+ const a=document.createElement('a');a.download='mnp-quiz-template.csv';a.href=URL.createObjectURL(blob);a.click();
+};
+window.dqCsvPreview=function(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=function(){
+  const lines=String(r.result).split(/\r?\n/).filter(x=>x.trim());
+  const rows=[],errs=[];
+  lines.slice(1).forEach((ln,i)=>{
+   const p=ln.split(',').map(x=>x.trim());
+   if(p.length<8||!p[0]||![1,2,3,4].includes(+p[5])){errs.push('Line '+(i+2)+' galat hai');return;}
+   rows.push({q:p[0],o:[p[1],p[2],p[3],p[4]],ans:+p[5]-1,expl:p[6],sub:p[7]||'mixed'});});
+  DQ.csvPreview=rows;
+  $('dqCsvBox').innerHTML='<p>'+rows.length+' sawal sahi mile.'+(errs.length?' Galtiyaan: '+esc(errs.join('; ')):'')+'</p>'
+  +(rows.length?'<button class="abtn green" onclick="dqCsvConfirm()">Confirm Import ('+rows.length+' sawal)</button>':'');
+ };
+ r.readAsText(f);
+};
+window.dqCsvConfirm=function(){
+ const adm=dqAdmin();const seen=new Set(adm.questions.map(q=>q.q));
+ let added=0;(DQ.csvPreview||[]).forEach(q=>{if(!seen.has(q.q)){adm.questions.unshift(q);added++;}});
+ dqSaveAdmin(adm);DQ.csvPreview=null;DQ.adminMsg='✅ '+added+' sawal import ho gaye (duplicate chhod diye)';dqRender();
+};
+window.dqAdminExport=function(){
+ const blob=new Blob([JSON.stringify(dqAdmin(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.download='mnp-quiz-admin-content.json';a.href=URL.createObjectURL(blob);a.click();
+};
+window.dqAdminImport=function(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=function(){try{dqSaveAdmin(JSON.parse(r.result));DQ.adminMsg='✅ Import ho gaya';dqRender();}catch(e){alert('File sahi nahi hai');}};
+ r.readAsText(f);
+};
+function dqRender(){
+ const panel=$('panel-quiz');if(!panel)return;
+ let body='';
+ if(DQ.view==='home')body=dqHome();
+ else if(DQ.view==='cat')body=dqCatPage(DQ.cat);
+ else if(DQ.view==='play')body=dqPlay();
+ else if(DQ.view==='result')body=dqResult();
+ else if(DQ.view==='history')body=dqHistory();
+ else if(DQ.view==='badges')body=dqBadges();
+ else if(DQ.view==='leaderboard')body=dqLeaderboard();
+ else if(DQ.view==='wrong')body=dqWrong();
+ else if(DQ.view==='notifs')body=dqNotifsPage();
+ else if(DQ.view==='admin')body=dqAdminPage();
+ panel.innerHTML=dqHead()+body;
+ if(DQ.view==='home')dqRenderResults();
+}
+window.dqRender=dqRender;
+window.renderQuizHome=function(){if(DQ.view==='play'||DQ.view==='result'){dqRender();return;}DQ.view='home';dqRender();};
+window.startDailyQuiz=function(){dqStart('daily-'+dqDate(0),'challenge');};
+})();
+</script>
 </body></html>
