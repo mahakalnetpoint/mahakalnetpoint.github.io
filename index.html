@@ -185,6 +185,8 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <a class="card" style="background:#e8f2ff" href="#tools"><span class="ic">🃏</span><span class="nm">Flashcards<br>Yaad Karo</span></a>
 <a class="card" style="background:#fff4dd" href="#dashboard"><span class="ic">❌</span><span class="nm">Wrong Question<br>Notebook</span></a>
 <a class="card" style="background:#e9f9ee" href="#dashboard"><span class="ic">🗓️</span><span class="nm">Study Planner<br>Roz Ka Target</span></a>
+<a class="card" style="background:#f3eaff" href="#notes"><span class="ic">📝</span><span class="nm">Study Notes<br>Smart Notes Maker</span></a>
+
 </div>
 
 <div id="szapp">
@@ -212,6 +214,8 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <section class="apppanel" id="panel-exam"><div id="examApp"></div></section>
 
 <section class="apppanel" id="panel-library"><div id="libraryApp"></div></section>
+
+<section class="apppanel" id="panel-notes"><div id="notesApp"></div></section>
 
 <section class="apppanel" id="panel-test"><h2>📋 Mock Test Series</h2><div id="testHome"></div><div id="testBox"></div></section>
 
@@ -4614,5 +4618,422 @@ window.dqRender=dqRender;
 window.renderQuizHome=function(){if(DQ.view==='play'||DQ.view==='result'){dqRender();return;}DQ.view='home';dqRender();};
 window.startDailyQuiz=function(){dqStart('daily-'+dqDate(0),'challenge');};
 })();
+</script>
+<script id="sn-notes-js">
+/* ===== Tool 06: Study Notes & Smart Notes Maker ===== */
+(function(){
+'use strict';
+var ADMIN='pklhu007@gmail.com';
+var TYPES=['Complete Chapter Notes','Short Revision Notes','Handwritten Style Notes','Important Questions and Answers','Mathematics Formula Sheets','Reasoning Tricks and Notes','Haryana GK Notes','Current Affairs Notes','Definitions and Important Facts','Diagram-Based Notes','Quick Revision Notes'];
+var EXAMS=['Haryana CET','Haryana Police','Group C','Group D','Other Competitive Exams'];
+var V={name:'home',id:'',q:'',cls:'',exam:'',subject:'',chapter:'',topic:'',type:'',lang:'',sort:'latest',font:17,mode:'normal',editId:'',msg:'',aiBusy:false};
+function el(id){return document.getElementById(id);}
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function get(k,d){try{var v=localStorage.getItem('sz_'+k);return v?JSON.parse(v):d;}catch(x){return d;}}
+function set(k,v){try{localStorage.setItem('sz_'+k,JSON.stringify(v));}catch(x){alert('Save nahi ho paya — browser storage full ho sakta hai. Badi image hata kar try karo.');}}
+function userKey(){var u=window.szUser;return 'notesUser_'+(u?(u.uid||u.email||'user'):'guest');}
+function udata(){return get(userKey(),{saved:[],recent:[],downloads:[],progress:{},mine:[]});}
+function saveU(d){set(userKey(),d);}
+function adminData(){return get('notesAdmin',{notes:[],deleted:[],featured:[]});}
+function stats(){return get('notesStats',{views:{},downloads:{}});}
+function isAdmin(){var u=window.szUser;return !!(u&&u.email&&String(u.email).toLowerCase()===ADMIN);}
+function sec(h,t){return {h:h,t:t};}
+function baseNotes(){
+ var R=[],d='2026-12-18';
+ (typeof SCH_TOPICS!=='undefined'?SCH_TOPICS:[]).forEach(function(t,i){
+  var subj=t.bank==='hindi'?'Hindi':t.bank==='english'?'English':t.bank==='science'?'Science':t.bank==='sst'?'Social Science':t.bank==='computer'?'Computer':'Mathematics';
+  R.push({id:'sn-ch-'+i,title:t.t+' — Complete Chapter Notes',type:TYPES[0],subject:subj,chapter:t.t,topic:t.t,cls:'6-12',exam:'Haryana CET',lang:'Hindi',date:d,desc:t.def,icon:'📘',sections:[sec('Paribhasha (Definition)',t.def),sec('Aasan Samjhaya',t.exp+(t.en?'\n\nEnglish: '+t.en:'')),sec('Formula / Mukhya Niyam',t.f),sec('Solved Example',t.ex),sec('Important Question',t.imp)]});
+  R.push({id:'sn-rev-'+i,title:t.t+' — Short Revision',type:TYPES[1],subject:subj,chapter:t.t,topic:t.t,cls:'6-12',exam:'Group D',lang:'Hindi',date:d,desc:t.def,icon:'⚡',sections:[sec('Ek Line Me',t.def),sec('Formula',t.f),sec('Example',t.ex)]});
+  R.push({id:'sn-imp-'+i,title:t.t+' — Important Questions',type:TYPES[3],subject:subj,chapter:t.t,topic:t.t,cls:'6-12',exam:'Haryana Police',lang:'Hindi',date:d,desc:t.imp,icon:'❓',sections:[sec('Important Question',t.imp),sec('Samjhaya',t.exp),sec('Formula',t.f)]});
+  R.push({id:'sn-def-'+i,title:t.t+' — Definitions and Facts',type:TYPES[8],subject:subj,chapter:t.t,topic:t.t,cls:'6-12',exam:'Group C',lang:'Hindi/English',date:d,desc:t.def,icon:'📌',sections:[sec('Definition',t.def),sec('English Meaning',t.en||t.def),sec('Mukhya Tathya',t.f)]});
+  R.push({id:'sn-quick-'+i,title:t.t+' — Quick Revision Card',type:TYPES[10],subject:subj,chapter:t.t,topic:t.t,cls:'6-12',exam:'Haryana CET',lang:'Hindi',date:d,desc:t.f,icon:'🃏',sections:[sec('Formula',t.f),sec('Example',t.ex)]});
+ });
+ (typeof MATHS_TOPICS!=='undefined'?MATHS_TOPICS:[]).forEach(function(m,i){
+  R.push({id:'sn-formula-'+i,title:m.n+' — Formula Sheet',type:TYPES[4],subject:'Mathematics',chapter:m.n,topic:m.n,cls:'6-12',exam:'Haryana CET',lang:'Hindi',date:d,desc:m.f,icon:'📐',sections:[sec('Formula',m.f),sec('Easy Trick',m.trick),sec('Example',m.ex)]});
+ });
+ (typeof REASON_TOPICS!=='undefined'?REASON_TOPICS:[]).forEach(function(m,i){
+  R.push({id:'sn-reason-'+i,title:m.n+' — Reasoning Tricks',type:TYPES[5],subject:'Reasoning',chapter:m.n,topic:m.n,cls:'6-12',exam:'Haryana Police',lang:'Hindi',date:d,desc:m.t,icon:'🧠',sections:[sec('Trick / Logic',m.t),sec('Example',m.ex)]});
+ });
+ R.push({id:'sn-book-tricks',title:'गणित की जादुई ट्रिक्स — Handwritten Style Book',type:TYPES[2],subject:'Mathematics',chapter:'35 Tricks',topic:'Maths Tricks',cls:'6-12',exam:'Haryana CET',lang:'Hindi',date:d,desc:'Mahakal Net Point ki apni handwritten-style book, 278 page, bilkul FREE.',icon:'✍️',pdf:window.BOOK1,pages:278});
+ R.push({id:'sn-book-master',title:'Mathematics Master Book — Handwritten Style',type:TYPES[2],subject:'Mathematics',chapter:'39 Chapters',topic:'Complete Maths',cls:'6-12',exam:'Group D',lang:'Hindi',date:d,desc:'39 chapter, basic se advanced, 780 MCQ ke saath. Bilkul FREE.',icon:'✍️',pdf:window.BOOK2,pages:365});
+ var haryana=[
+  ['Haryana — Itihaas aur Sthapna','Haryana 1 November 1966 ko Punjab se alag hokar bana. Rajdhani Chandigarh hai (Punjab ke saath saajha). Pehle Mukhyamantri Bhagwat Dayal Sharma the. Kurukshetra Mahabharat ke yuddh se juda hai aur Panipat me teen prasiddh yuddh (1526, 1556, 1761) hue.'],
+  ['Haryana — Bhugol, Jile aur Nadiyan','Haryana me 22 jile hain. Yamuna sabse badi nadi hai jo purvi seema banati hai; Ghaggar, Sahibi aur Markanda bhi mukhya nadiyan hain. Sabse uncha sthan Karoh Choti (Morni pahadi, Panchkula) hai.'],
+  ['Haryana — Sanskriti, Mele aur Lok Nritya','Saang Haryana ka prasiddh lok natak hai. Phag, Teej, Ghoomar aur Khoria lok nritya hain. Surajkund Mela (Faridabad) duniya bhar me mashhoor hai. Haryanvi boli yahan ki mukhya boli hai.'],
+  ['Haryana — Khel aur Khiladi','Haryana kushti, boxing aur kabaddi ke liye mashhoor hai. Yogeshwar Dutt, Sakshi Malik, Bajrang Punia aur Neeraj Chopra jaise khiladi Haryana se hain. Neeraj Chopra ne Tokyo Olympics me bhala phenk me sona jeeta tha.'],
+  ['Haryana — Sarkari Yojanaen','Mukhya yojanaon me Parivar Pehchan Patra (Family ID), Ladli Samajik Suraksha, aur kisanon ke liye Meri Fasal Mera Byora shamil hain. Kisi bhi yojana ki taaza jaankari hamesha official Haryana sarkar website se confirm karo.']];
+ haryana.forEach(function(h,i){R.push({id:'sn-haryana-'+i,title:h[0],type:TYPES[6],subject:'Haryana GK',chapter:'Haryana GK',topic:h[0],cls:'6-12',exam:'Haryana CET',lang:'Hindi',date:d,desc:h[1].slice(0,110)+'...',icon:'🌾',sections:[sec('Notes',h[1]),sec('Yaad Rakho','Exam se pehle taaza tathya official source se dobara check karo.')]});});
+ R.push({id:'sn-current',title:'Current Affairs — Exam Updates Notes',type:TYPES[7],subject:'Current Affairs',chapter:'Exam Updates',topic:'Latest Forms',cls:'6-12',exam:'Haryana CET',lang:'Hindi',date:'2026-12-17',desc:'SarkariNetwork snapshot (17 Dec 2026) par aadharit exam updates. Taaza khabar ke liye Current Affairs section dekho.',icon:'📰',sections:[sec('Note','Ye notes 17 Dec 2026 ki snapshot par hain — ye roz ki taaza khabar nahi hai. Naye form, admit card aur result ke liye Student Zone ke Latest Jobs aur Current Affairs section dekho, aur apply karne se pehle official website par confirm karo.')]});
+ R.push({id:'sn-diagram-geo',title:'Geometry — Diagram Notes (Tribhuj aur Vritt)',type:TYPES[9],subject:'Mathematics',chapter:'Geometry',topic:'Triangle and Circle',cls:'6-12',exam:'Group C',lang:'Hindi',date:d,desc:'Tribhuj ke kon aur vritt ke bhaag diagram ke saath.',icon:'📐',diagram:'triangle',sections:[sec('Tribhuj','Teeno konon ka yog 180° hota hai. Samkon tribhuj me Karn² = Aadhar² + Lamb².'),sec('Vritt','Kendra se kinare tak ki doori trijya (radius) hai. Vyaas = 2 x trijya. Paridhi = 2πr, Kshetrafal = πr².')]});
+ R.push({id:'sn-diagram-light',title:'Light — Diagram Notes (Darpan Paravartan)',type:TYPES[9],subject:'Science',chapter:'Light',topic:'Reflection',cls:'6-12',exam:'Group D',lang:'Hindi',date:d,desc:'Samtal darpan me paravartan ka niyam diagram ke saath.',icon:'🔦',diagram:'mirror',sections:[sec('Paravartan Ka Niyam','Aapat kon hamesha paravartan kon ke barabar hota hai.'),sec('Samtal Darpan','Pratibimb seedha, barabar aakar ka aur utna hi peeche banta hai jitna vastu aage hoti hai.')]});
+ return R;
+}
+function allNotes(){
+ var a=adminData(),del=a.deleted||[];
+ var mine=udata().mine.filter(function(n){return n.status!=='draft';}).map(function(n){n.mine=true;return n;});
+ return baseNotes().concat(a.notes.filter(function(n){return n.status==='published';})).concat(mine).filter(function(n){return del.indexOf(n.id)<0;});
+}
+function byId(id){return allNotes().find(function(n){return n.id===id;})||udata().mine.find(function(n){return n.id===id;})||adminData().notes.find(function(n){return n.id===id;});}
+function isFeatured(n){return (adminData().featured||[]).indexOf(n.id)>=0;}
+function filtered(){
+ var items=allNotes(),q=V.q.trim().toLowerCase();
+ if(q)items=items.filter(function(n){return (n.title+' '+n.subject+' '+n.chapter+' '+n.topic+' '+n.type+' '+(n.desc||'')).toLowerCase().indexOf(q)>=0;});
+ if(V.cls)items=items.filter(function(n){return n.cls==='6-12'||String(n.cls)===V.cls;});
+ if(V.exam)items=items.filter(function(n){return n.exam===V.exam;});
+ if(V.subject)items=items.filter(function(n){return n.subject===V.subject;});
+ if(V.chapter)items=items.filter(function(n){return n.chapter===V.chapter;});
+ if(V.topic)items=items.filter(function(n){return n.topic===V.topic;});
+ if(V.type)items=items.filter(function(n){return n.type===V.type;});
+ if(V.lang)items=items.filter(function(n){return (n.lang||'').indexOf(V.lang)>=0;});
+ var st=stats();
+ if(V.sort==='latest')items.sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+ if(V.sort==='popular')items.sort(function(a,b){return (st.views[b.id]||0)-(st.views[a.id]||0);});
+ if(V.sort==='downloaded')items.sort(function(a,b){return (st.downloads[b.id]||0)-(st.downloads[a.id]||0);});
+ if(V.sort==='az')items.sort(function(a,b){return a.title.localeCompare(b.title);});
+ return items;
+}
+function uniq(k){var s=[];allNotes().forEach(function(n){if(n[k]&&s.indexOf(n[k])<0)s.push(n[k]);});return s.sort();}
+function opts(list,val,all){return '<option value="">'+all+'</option>'+list.map(function(x){return '<option '+(x===val?'selected ':'')+'value="'+e(x)+'">'+e(x)+'</option>';}).join('');}
+function card(n){
+ var u=udata(),saved=u.saved.indexOf(n.id)>=0,st=stats();
+ return '<div class="acard" style="display:flex;gap:12px;align-items:flex-start"><div style="font-size:40px;line-height:1">'+(n.icon||'📝')+'</div><div style="flex:1;min-width:0"><b style="font-size:17px">'+e(n.title)+'</b>'+(isFeatured(n)?' <span class="tag" style="background:#fff4dd">⭐ Featured</span>':'')
+ +'<div><span class="tag">'+e(n.type)+'</span><span class="tag">'+e(n.subject)+'</span><span class="tag">'+e(n.chapter)+'</span><span class="tag">'+e(n.lang)+'</span>'+(n.exam?'<span class="tag">'+e(n.exam)+'</span>':'')+'</div>'
+ +'<p style="margin:6px 0">'+e(n.desc||'')+'</p><small>'+e(n.date||'')+((st.views[n.id]||0)?' • 👁 '+(st.views[n.id])+' baar padha':'')+((st.downloads[n.id]||0)?' • ⬇ '+(st.downloads[n.id])+' download':'')+'</small><br>'
+ +'<button class="abtn" onclick="snOpen(\''+n.id+'\')">📖 Padho</button>'
+ +'<button class="abtn yellow" onclick="snToggleSave(\''+n.id+'\')">'+(saved?'🔖 Saved':'🔖 Save Karo')+'</button>'
+ +'<button class="abtn light" onclick="snDownload(\''+n.id+'\')">⬇ PDF</button></div></div>';
+}
+function sectionList(title,items){return items.length?'<h3>'+title+'</h3>'+items.map(card).join(''):'';}
+function head(){
+ var u=window.szUser;
+ return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:36px">📝</span><div style="flex:1;min-width:180px"><h2 style="margin:0">Study Notes & Smart Notes Maker</h2><small>Notes padho, apne notes banao, PDF download karo — sab FREE</small></div>'
+ +'<button class="chip" onclick="showPanel(\'login\')">👤 '+(u?e(u.displayName||u.email||'Profile'):'Login')+'</button></div>'
+ +(V.msg?'<div class="notebox">'+e(V.msg)+'</div>':'')
+ +'<div class="chips">'
+ +[['home','🏠 Notes Dashboard'],['list','📚 Saare Notes'],['maker','✍️ Create Your Own Notes'],['ai','🤖 AI Notes Generator'],['saved','🔖 Saved Notes'],['mine','📓 My Created Notes'],['admin','🛠️ Admin Notes']].map(function(x){return '<button class="chip'+(V.name===x[0]?' on':'')+'" onclick="snGo(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')
+ +'</div>';
+}
+function filtersHtml(){
+ var classes=['6','7','8','9','10','11','12'];
+ return '<div class="acard"><input class="ainput" placeholder="🔍 Notes khojo — title, subject, chapter..." value="'+e(V.q)+'" oninput="snSet(\'q\',this.value)">'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'
+ +'<select class="ainput" onchange="snSet(\'cls\',this.value)">'+opts(classes,V.cls,'Class — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'exam\',this.value)">'+opts(EXAMS,V.exam,'Exam — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'subject\',this.value)">'+opts(uniq('subject'),V.subject,'Subject — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'chapter\',this.value)">'+opts(uniq('chapter'),V.chapter,'Chapter — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'topic\',this.value)">'+opts(uniq('topic'),V.topic,'Topic — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'type\',this.value)">'+opts(TYPES,V.type,'Notes Type — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'lang\',this.value)">'+opts(['Hindi','English'],V.lang,'Language — Sab')+'</select>'
+ +'<select class="ainput" onchange="snSet(\'sort\',this.value)"><option value="latest"'+(V.sort==='latest'?' selected':'')+'>Latest Upload Pehle</option><option value="popular"'+(V.sort==='popular'?' selected':'')+'>Popular (zyada padhe)</option><option value="downloaded"'+(V.sort==='downloaded'?' selected':'')+'>Most Downloaded</option><option value="az"'+(V.sort==='az'?' selected':'')+'>Naam A–Z</option></select>'
+ +'</div><button class="abtn light" onclick="snClearFilters()">✖ Filter Saaf Karo</button></div>';
+}
+function catCards(title,items,key){
+ return '<h3>'+title+'</h3><div class="grid2">'+items.map(function(x){
+  var c=allNotes().filter(function(n){return key==='cls'?(n.cls==='6-12'||String(n.cls)===x):key==='type'?n.type===x:n[key]===x;}).length;
+  return '<div class="acard" style="text-align:center;cursor:pointer" onclick="snCat(\''+key+'\',\''+e(x).replace(/'/g,"\\'")+'\')"><b>'+e(key==='cls'?'Class '+x:x)+'</b><br><small>'+c+' notes</small></div>';
+ }).join('')+'</div>';
+}
+function homeHtml(){
+ var all=allNotes(),u=udata(),st=stats();
+ var recent=all.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).slice(0,4);
+ var popular=all.filter(function(n){return (st.views[n.id]||0)>0;}).sort(function(a,b){return (st.views[b.id]||0)-(st.views[a.id]||0);}).slice(0,4);
+ var downloaded=all.filter(function(n){return (st.downloads[n.id]||0)>0;}).sort(function(a,b){return (st.downloads[b.id]||0)-(st.downloads[a.id]||0);}).slice(0,4);
+ var featured=all.filter(isFeatured).slice(0,4);
+ var saved=all.filter(function(n){return u.saved.indexOf(n.id)>=0;}).slice(0,4);
+ var mine=u.mine.slice(0,4);
+ var h='<div class="statgrid">'
+ +[['📚 Kul Notes',all.length],['🔖 Saved Notes',u.saved.length],['📓 Mere Banaye Notes',u.mine.length],['⬇ Mere Downloads',u.downloads.length]].map(function(x){return '<div class="acard" style="text-align:center"><div style="font-size:28px;font-weight:800;color:#0b3d91">'+x[1]+'</div><small>'+x[0]+'</small></div>';}).join('')+'</div>';
+ h+=filtersHtml();
+ h+=catCards('🎓 Class 6 to 12',['6','7','8','9','10','11','12'],'cls');
+ h+=catCards('🏆 Exam Ke Notes',EXAMS,'exam');
+ h+=catCards('📚 Subject Categories',uniq('subject'),'subject');
+ h+=catCards('🗂️ Notes Types',TYPES,'type');
+ h+=sectionList('🆕 Recently Added Notes',recent);
+ h+=sectionList('⭐ Featured Notes',featured);
+ h+=sectionList('🔥 Popular Notes (asal me zyada padhe gaye)',popular);
+ h+=sectionList('⬇ Most Downloaded Notes',downloaded);
+ h+=sectionList('🔖 Saved Notes',saved);
+ if(mine.length)h+='<h3>📓 My Created Notes</h3>'+mine.map(card).join('');
+ h+='<div class="acard" style="text-align:center"><h3>✍️ Apne Notes Khud Banao</h3><p>Heading, bold, highlight, list, table, photo — sab ke saath. PDF bhi download hoga.</p><button class="abtn green" onclick="snGo(\'maker\')">✍️ Create Your Own Notes</button><button class="abtn" onclick="snGo(\'ai\')">🤖 AI Se Notes Banao</button></div>';
+ return h;
+}
+function listHtml(){
+ var items=filtered();
+ return filtersHtml()+'<p><b>'+items.length+' notes mile.</b></p>'
+ +(items.length?items.map(card).join(''):'<div class="notebox">😕 Is filter par koi note nahi mila. Filter badal kar dekho, ya AI Notes Generator se topic ke notes bana lo.</div>');
+}
+function diagram(kind){
+ if(kind==='triangle')return '<svg viewBox="0 0 320 180" style="width:100%;max-width:420px;background:#f4f9ff;border-radius:12px"><polygon points="160,20 40,150 280,150" fill="#dbeafe" stroke="#1565d8" stroke-width="3"/><text x="152" y="16" font-size="16" font-weight="bold">A</text><text x="24" y="168" font-size="16" font-weight="bold">B</text><text x="286" y="168" font-size="16" font-weight="bold">C</text><text x="120" y="105" font-size="15">∠A + ∠B + ∠C = 180°</text></svg>';
+ if(kind==='mirror')return '<svg viewBox="0 0 320 180" style="width:100%;max-width:420px;background:#f4f9ff;border-radius:12px"><line x1="160" y1="10" x2="160" y2="170" stroke="#94a3b8" stroke-width="5"/><line x1="60" y1="150" x2="160" y2="70" stroke="#e11d48" stroke-width="3"/><line x1="160" y1="70" x2="260" y2="150" stroke="#159947" stroke-width="3"/><text x="40" y="168" font-size="14">Aati Roshni</text><text x="205" y="168" font-size="14">Lautti Roshni</text><text x="168" y="30" font-size="14">Darpan</text></svg>';
+ return '';
+}
+function sanitize(html){
+ var d=document.createElement('div');d.innerHTML=String(html||'');
+ d.querySelectorAll('script,iframe,object,embed,link,style,form').forEach(function(x){x.remove();});
+ d.querySelectorAll('*').forEach(function(x){Array.prototype.slice.call(x.attributes).forEach(function(a){if(/^on/i.test(a.name)||/javascript:/i.test(a.value))x.removeAttribute(a.name);});});
+ return d.innerHTML;
+}
+function noteBodyHtml(n){
+ if(n.html)return sanitize(n.html);
+ if(n.pdf)return '<iframe src="'+e(n.pdf)+'" style="width:100%;height:70vh;border:2px solid #dbeafe;border-radius:12px" title="'+e(n.title)+'"></iframe><p><a class="abtn green" style="text-decoration:none" href="'+e(n.pdf)+'" download onclick="snCountDl(\''+n.id+'\')">⬇ PDF Download Karo'+(n.pages?' ('+n.pages+' page)':'')+'</a></p>';
+ var h=diagram(n.diagram);
+ (n.sections||[]).forEach(function(s,i){h+='<h3 id="sn-sec-'+i+'">'+e(s.h)+'</h3>'+String(s.t).split('\n').map(function(p){return '<p>'+e(p)+'</p>';}).join('');});
+ return h;
+}
+function readHtml(){
+ var n=byId(V.id);if(!n)return '<div class="notebox">Note nahi mila.</div>';
+ var items=filtered().length?filtered():allNotes();
+ var idx=items.findIndex(function(x){return x.id===n.id;});
+ var prev=idx>0?items[idx-1]:null,next=idx>=0&&idx<items.length-1?items[idx+1]:null;
+ var u=udata(),saved=u.saved.indexOf(n.id)>=0;
+ var toc=(n.sections||[]).map(function(s,i){return '<button class="chip" onclick="document.getElementById(\'sn-sec-'+i+'\').scrollIntoView({behavior:\'smooth\'})">'+e(s.h)+'</button>';}).join('');
+ var related=allNotes().filter(function(x){return x.id!==n.id&&(x.subject===n.subject||x.chapter===n.chapter);}).slice(0,4);
+ var modeStyle=V.mode==='sepia'?'background:#fdf6e3;color:#4a3f28':V.mode==='dark'?'background:#16233a;color:#e8f2ff':'background:#fff';
+ return '<button class="abtn light" onclick="snGo(\'list\')">← Saare Notes</button>'
+ +'<div class="acard" id="snReadBox" style="'+modeStyle+';font-size:'+V.font+'px;line-height:1.75">'
+ +'<h2 style="margin-top:0">'+(n.icon||'📝')+' '+e(n.title)+'</h2>'
+ +'<div><span class="tag">'+e(n.type)+'</span><span class="tag">'+e(n.subject)+'</span><span class="tag">'+e(n.chapter)+'</span><span class="tag">'+e(n.lang)+'</span>'+(n.exam?'<span class="tag">'+e(n.exam)+'</span>':'')+'<span class="tag">'+e(n.date||'')+'</span></div>'
+ +(toc?'<h3>📑 Table of Contents</h3><div class="chips">'+toc+'</div>':'')
+ +noteBodyHtml(n)
+ +'<hr><div class="chips">'
+ +'<button class="chip" onclick="snToggleSave(\''+n.id+'\')">'+(saved?'🔖 Saved Hai':'🔖 Bookmark Karo')+'</button>'
+ +'<button class="chip" onclick="snDownload(\''+n.id+'\')">⬇ Download PDF</button>'
+ +'<button class="chip" onclick="snPrint(\''+n.id+'\')">🖨️ Print</button>'
+ +'<button class="chip" onclick="snFont(-1)">A− Chhota</button><button class="chip" onclick="snFont(1)">A+ Bada</button>'
+ +'<button class="chip" onclick="snMode()">🌙 Reading Mode</button>'
+ +'<button class="chip" onclick="snFullscreen()">⛶ Full Screen</button>'
+ +'</div></div>'
+ +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+ +(prev?'<button class="abtn light" onclick="snOpen(\''+prev.id+'\')">⬅ Pichhla Note</button>':'<span></span>')
+ +(next?'<button class="abtn" onclick="snOpen(\''+next.id+'\')">Agla Note ➡</button>':'')
+ +'</div>'+sectionList('🔗 Related Notes',related);
+}
+function editorHtml(n){
+ n=n||{title:'',subject:'Mathematics',chapter:'',lang:'Hindi',type:TYPES[0],html:'<h2>Heading Yahan Likho</h2><p>Apne notes yahan likho...</p>',status:'draft'};
+ return '<div class="acard"><h3>✍️ Create Your Own Notes</h3>'
+ +'<p>'+(window.szUser?'✅ Login hai — tumhare notes tumhare account se jude hain, sirf tumhe dikhenge.':'ℹ️ Bina login notes is phone/browser me private save honge. Login karne par account se jud jayenge.')+'</p>'
+ +'<label class="alabel">Note Ka Title</label><input class="ainput" id="snTitle" value="'+e(n.title)+'" placeholder="Jaise: Percentage — Mere Notes">'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'
+ +'<select class="ainput" id="snSubject">'+uniq('subject').concat(['Other']).map(function(s){return '<option '+(s===n.subject?'selected ':'')+'>'+e(s)+'</option>';}).join('')+'</select>'
+ +'<input class="ainput" id="snChapter" value="'+e(n.chapter||'')+'" placeholder="Chapter ka naam">'
+ +'<select class="ainput" id="snLang">'+['Hindi','English','Hindi/English'].map(function(s){return '<option '+(s===n.lang?'selected ':'')+'>'+s+'</option>';}).join('')+'</select>'
+ +'<select class="ainput" id="snType">'+TYPES.map(function(s){return '<option '+(s===n.type?'selected ':'')+'>'+e(s)+'</option>';}).join('')+'</select>'
+ +'</div>'
+ +'<div class="chips">'
+ +'<button class="chip" onclick="snCmd(\'bold\')"><b>B Bold</b></button>'
+ +'<button class="chip" onclick="snCmd(\'italic\')"><i>I Italic</i></button>'
+ +'<button class="chip" onclick="snCmd(\'formatBlock\',\'H2\')">Heading</button>'
+ +'<button class="chip" onclick="snCmd(\'formatBlock\',\'H3\')">Sub-heading</button>'
+ +'<button class="chip" onclick="snCmd(\'hiliteColor\',\'#fff3a3\')">🖍️ Highlight</button>'
+ +'<button class="chip" onclick="snCmd(\'insertUnorderedList\')">• Bullet List</button>'
+ +'<button class="chip" onclick="snCmd(\'insertOrderedList\')">1. Number List</button>'
+ +'<button class="chip" onclick="snTable()">▦ Table Jodo</button>'
+ +'<label class="chip" style="cursor:pointer">🖼️ Photo Jodo<input type="file" accept="image/*" style="display:none" onchange="snImage(this)"></label>'
+ +'</div>'
+ +'<div id="snEditor" contenteditable="true" style="border:2px solid #bfdbfe;border-radius:12px;padding:14px;min-height:260px;line-height:1.7;background:#fff">'+sanitize(n.html||'')+'</div>'
+ +'<button class="abtn light" onclick="snSaveMine(\'draft\')">💾 Draft Save Karo</button>'
+ +'<button class="abtn green" onclick="snSaveMine(\'published\')">✅ Notes Save Karo</button>'
+ +'<button class="abtn" onclick="snExportEditor()">⬇ PDF Export</button>'
+ +'</div>';
+}
+function mineHtml(){
+ var u=udata();
+ if(!u.mine.length)return '<div class="notebox">Abhi tumne koi note nahi banaya. <button class="abtn green" onclick="snGo(\'maker\')">✍️ Pehla Note Banao</button></div>';
+ return '<h3>📓 My Created Notes ('+u.mine.length+')</h3>'+u.mine.map(function(n){
+  return '<div class="acard"><b>'+e(n.title)+'</b> <span class="tag">'+(n.status==='draft'?'Draft':'Saved')+'</span><span class="tag">'+e(n.subject)+'</span><span class="tag">'+e(n.date||'')+'</span><br>'
+  +'<button class="abtn" onclick="snOpen(\''+n.id+'\')">📖 Padho</button>'
+  +'<button class="abtn yellow" onclick="snEditMine(\''+n.id+'\')">✏️ Edit</button>'
+  +'<button class="abtn light" onclick="snDownload(\''+n.id+'\')">⬇ PDF</button>'
+  +'<button class="abtn red" onclick="snDeleteMine(\''+n.id+'\')">🗑️ Delete</button></div>';
+ }).join('');
+}
+function savedHtml(){
+ var u=udata(),items=allNotes().filter(function(n){return u.saved.indexOf(n.id)>=0;});
+ var recent=u.recent.map(byId).filter(Boolean);
+ return sectionList('🔖 Saved Notes',items)+(items.length?'':'<div class="notebox">Abhi koi note save nahi hai. Kisi note par 🔖 Save Karo dabao.</div>')
+ +sectionList('🕘 Recently Viewed Notes',recent)
+ +(u.downloads.length?'<h3>⬇ Download History</h3><div class="acard">'+u.downloads.map(function(d){return '<p>⬇ '+e(d.title)+' — <small>'+e(d.at)+'</small></p>';}).join('')+'</div>':'');
+}
+function aiHtml(){
+ return '<div class="acard"><h3>🤖 AI Smart Notes Generator</h3>'
+ +'<p>Topic likho, AI aasan notes bana dega. Banne ke baad tum notes ko <b>edit karke save</b> kar sakte ho. AI kabhi galti kar sakta hai — exam se pehle kitaab se check zaroor karo.</p>'
+ +'<label class="alabel">Topic Ka Naam</label><input class="ainput" id="snAiTopic" placeholder="Jaise: Percentage, Haryana ka Itihaas, Tense">'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'
+ +'<select class="ainput" id="snAiSubject">'+uniq('subject').concat(['Other']).map(function(s){return '<option>'+e(s)+'</option>';}).join('')+'</select>'
+ +'<select class="ainput" id="snAiLevel"><option>Class 6-8</option><option selected>Class 9-10</option><option>Class 11-12</option><option>Haryana CET</option><option>Haryana Police</option><option>Group C</option><option>Group D</option></select>'
+ +'<select class="ainput" id="snAiLang"><option>Hindi</option><option>English</option></select>'
+ +'<select class="ainput" id="snAiType">'+TYPES.map(function(s){return '<option>'+e(s)+'</option>';}).join('')+'</select>'
+ +'</div>'
+ +'<button class="abtn green" id="snAiBtn" onclick="snAiGenerate()" '+(V.aiBusy?'disabled':'')+'>'+(V.aiBusy?'⏳ AI Notes Bana Raha Hai...':'🤖 AI Se Notes Banao')+'</button>'
+ +'<div id="snAiOut"></div></div>';
+}
+function adminHtml(){
+ if(!isAdmin()){
+  var u=window.szUser;
+  return '<div class="notebox">🔒 Admin Notes Management sirf admin login par khulta hai.<br>'+(u?'Abhi tum <b>'+e(u.email||'')+'</b> se login ho — ye admin email nahi hai.':'Abhi login nahi hai.')+'<br><button class="abtn" onclick="showPanel(\'login\')">👤 Login Karo</button></div>';
+ }
+ var a=adminData(),st=stats(),all=allNotes();
+ var tv=Object.keys(st.views).reduce(function(s,k){return s+st.views[k];},0);
+ var td=Object.keys(st.downloads).reduce(function(s,k){return s+st.downloads[k];},0);
+ return '<div class="acard"><h3>🛠️ Admin — Study Notes Management</h3>'
+ +'<p>Kul notes: <b>'+all.length+'</b> • Admin notes: <b>'+a.notes.length+'</b> • Asal views (is device): <b>'+tv+'</b> • Asal downloads (is device): <b>'+td+'</b></p>'
+ +'<p><small>Admin content abhi is browser/device me save hota hai. Sab students ke liye live karne ke liye Export JSON Muse ko bhejo.</small></p>'
+ +'<label class="alabel">Title</label><input class="ainput" id="snAdTitle" placeholder="Note ka title">'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'
+ +'<select class="ainput" id="snAdSubject">'+uniq('subject').concat(['Other']).map(function(s){return '<option>'+e(s)+'</option>';}).join('')+'</select>'
+ +'<input class="ainput" id="snAdChapter" placeholder="Chapter">'
+ +'<select class="ainput" id="snAdType">'+TYPES.map(function(s){return '<option>'+e(s)+'</option>';}).join('')+'</select>'
+ +'<select class="ainput" id="snAdExam">'+EXAMS.map(function(s){return '<option>'+e(s)+'</option>';}).join('')+'</select>'
+ +'<select class="ainput" id="snAdLang"><option>Hindi</option><option>English</option><option>Hindi/English</option></select>'
+ +'<select class="ainput" id="snAdStatus"><option value="published">Publish Karo</option><option value="draft">Draft Rakho</option></select>'
+ +'</div>'
+ +'<label class="alabel">PDF Link (agar PDF note hai, warna khaali chhodo)</label><input class="ainput" id="snAdPdf" placeholder="https://...pdf">'
+ +'<label class="alabel">Notes Ka Content (har line alag paragraph)</label><textarea class="ainput" id="snAdBody" rows="6" placeholder="Yahan notes likho..."></textarea>'
+ +'<button class="abtn green" onclick="snAdminAdd()">➕ Note Jodo</button>'
+ +'<button class="abtn light" onclick="snAdminExport()">⬇ Export JSON</button>'
+ +'<label class="abtn light" style="cursor:pointer">⬆ Import JSON<input type="file" accept=".json" style="display:none" onchange="snAdminImport(this)"></label>'
+ +'</div><h3>Admin Ke Notes</h3>'
+ +(a.notes.length?a.notes.map(function(n){
+   return '<div class="acard"><b>'+e(n.title)+'</b> <span class="tag">'+e(n.status)+'</span>'+(isFeatured(n)?'<span class="tag">⭐ Featured</span>':'')+'<br>'
+   +'<button class="abtn light" onclick="snAdminToggle(\''+n.id+'\')">'+(n.status==='published'?'Unpublish':'Publish')+'</button>'
+   +'<button class="abtn yellow" onclick="snAdminFeature(\''+n.id+'\')">'+(isFeatured(n)?'Featured Hatao':'⭐ Featured Karo')+'</button>'
+   +'<button class="abtn red" onclick="snAdminDelete(\''+n.id+'\')">🗑️ Delete</button></div>';
+  }).join(''):'<div class="notebox">Abhi admin ne koi note nahi joda.</div>')
+ +'<h3>Saare Notes — Featured / Hatao</h3>'+all.slice(0,30).map(function(n){
+   return '<div class="acard"><b>'+e(n.title)+'</b> <small>👁 '+(st.views[n.id]||0)+' • ⬇ '+(st.downloads[n.id]||0)+'</small><br>'
+   +'<button class="abtn yellow" onclick="snAdminFeature(\''+n.id+'\')">'+(isFeatured(n)?'Featured Hatao':'⭐ Featured Karo')+'</button>'
+   +'<button class="abtn red" onclick="snAdminHide(\''+n.id+'\')">🗑️ Site Se Hatao</button></div>';
+  }).join('');
+}
+function render(){
+ var p=el('notesApp');if(!p)return;
+ var body='';
+ if(V.name==='home')body=homeHtml();
+ else if(V.name==='list')body=listHtml();
+ else if(V.name==='read')body=readHtml();
+ else if(V.name==='maker')body=editorHtml(V.editId?byId(V.editId):null);
+ else if(V.name==='ai')body=aiHtml();
+ else if(V.name==='saved')body=savedHtml();
+ else if(V.name==='mine')body=mineHtml();
+ else if(V.name==='admin')body=adminHtml();
+ p.innerHTML=head()+body;
+}
+window.snGo=function(name){V.name=name;V.msg='';if(name!=='maker')V.editId='';render();};
+window.snSet=function(k,v){V[k]=v;if(V.name==='home')V.name='list';render();var q=document.querySelector('#notesApp input');};
+window.snClearFilters=function(){V.q='';V.cls='';V.exam='';V.subject='';V.chapter='';V.topic='';V.type='';V.lang='';V.sort='latest';render();};
+window.snCat=function(key,val){window.snClearFiltersSilent();V[key]=val;V.name='list';render();};
+window.snClearFiltersSilent=function(){V.q='';V.cls='';V.exam='';V.subject='';V.chapter='';V.topic='';V.type='';V.lang='';};
+window.snOpen=function(id){
+ var n=byId(id);if(!n)return;
+ var st=stats();st.views[id]=(st.views[id]||0)+1;set('notesStats',st);
+ var u=udata();u.recent=[id].concat(u.recent.filter(function(x){return x!==id;})).slice(0,12);
+ u.progress[id]=new Date().toISOString();saveU(u);
+ V.id=id;V.name='read';V.msg='';render();
+ var panel=el('panel-notes');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.snToggleSave=function(id){
+ var u=udata(),i=u.saved.indexOf(id);
+ if(i>=0)u.saved.splice(i,1);else u.saved.push(id);
+ saveU(u);render();
+};
+window.snFont=function(d){V.font=Math.max(14,Math.min(24,V.font+d));render();};
+window.snMode=function(){V.mode=V.mode==='normal'?'sepia':V.mode==='sepia'?'dark':'normal';render();};
+window.snFullscreen=function(){var b=el('snReadBox');if(b&&b.requestFullscreen)b.requestFullscreen();};
+window.snCountDl=function(id){
+ var n=byId(id),st=stats();st.downloads[id]=(st.downloads[id]||0)+1;set('notesStats',st);
+ var u=udata();u.downloads.unshift({id:id,title:n?n.title:id,at:new Date().toLocaleString('hi-IN')});u.downloads=u.downloads.slice(0,30);saveU(u);
+};
+function printNote(title,bodyHtml){
+ var w=window.open('','_blank');
+ if(!w){alert('Popup band hai. Browser me popup allow karo, phir PDF download hoga.');return;}
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+e(title)+'</title><style>@page{margin:18mm;@bottom-center{content:"MNP Student Zone — Page " counter(page) " / " counter(pages);font-size:11px;color:#64748b}}body{font-family:system-ui,sans-serif;line-height:1.75;color:#16233a}h1{color:#0b3d91;border-bottom:3px solid #ffd21f;padding-bottom:8px}h2,h3{color:#0b3d91}.brand{color:#159947;font-weight:800}table{border-collapse:collapse}td,th{border:1px solid #94a3b8;padding:6px 10px}img{max-width:100%}</style></head><body><p class="brand">🎓 MNP Student Zone — Mahakal Net Point, Loharu</p><h1>'+e(title)+'</h1>'+bodyHtml+'<hr><p><small>MNP Student Zone — हर विद्यार्थी के लिए मुफ्त और बेहतर शिक्षा।</small></p></body></html>');
+ w.document.close();setTimeout(function(){w.focus();w.print();},400);
+}
+window.snDownload=function(id){
+ var n=byId(id);if(!n)return;
+ window.snCountDl(id);
+ if(n.pdf){var a=document.createElement('a');a.href=n.pdf;a.download='';document.body.appendChild(a);a.click();a.remove();return;}
+ printNote(n.title,noteBodyHtml(n));
+};
+window.snPrint=function(id){var n=byId(id);if(n)printNote(n.title,noteBodyHtml(n));};
+window.snCmd=function(cmd,val){document.execCommand(cmd,false,val||null);var ed=el('snEditor');if(ed)ed.focus();};
+window.snTable=function(){document.execCommand('insertHTML',false,'<table border="1" style="border-collapse:collapse"><tr><th>Heading 1</th><th>Heading 2</th></tr><tr><td>Yahan likho</td><td>Yahan likho</td></tr></table><p></p>');};
+window.snImage=function(input){
+ var f=input.files[0];if(!f)return;
+ if(f.size>1500000){alert('Photo bahut badi hai (1.5 MB se zyada). Chhoti photo lagao.');return;}
+ var r=new FileReader();r.onload=function(){document.execCommand('insertHTML',false,'<img src="'+r.result+'" style="max-width:100%;border-radius:10px"><p></p>');};r.readAsDataURL(f);
+};
+window.snSaveMine=function(status){
+ var title=(el('snTitle').value||'').trim();
+ if(!title){alert('Pehle note ka title likho.');return;}
+ var u=udata();
+ var data={title:title,subject:el('snSubject').value,chapter:el('snChapter').value||'Mere Notes',topic:el('snChapter').value||title,lang:el('snLang').value,type:el('snType').value,cls:'6-12',exam:'Haryana CET',desc:'Mere khud ke banaye notes.',icon:'📓',html:sanitize(el('snEditor').innerHTML),status:status,date:new Date().toISOString().slice(0,10)};
+ if(V.editId){var i=u.mine.findIndex(function(n){return n.id===V.editId;});if(i>=0){data.id=V.editId;u.mine[i]=data;}}
+ else{data.id='mine-'+Date.now();u.mine.unshift(data);}
+ saveU(u);V.editId='';V.name='mine';V.msg=status==='draft'?'💾 Draft save ho gaya.':'✅ Tumhare notes save ho gaye.';render();
+};
+window.snEditMine=function(id){V.editId=id;V.name='maker';render();};
+window.snDeleteMine=function(id){
+ if(!confirm('Ye note delete kar dein?'))return;
+ var u=udata();u.mine=u.mine.filter(function(n){return n.id!==id;});saveU(u);render();
+};
+window.snExportEditor=function(){
+ printNote((el('snTitle').value||'Mere Notes'),sanitize(el('snEditor').innerHTML));
+};
+window.snAiGenerate=function(){
+ var topic=(el('snAiTopic').value||'').trim();
+ if(!topic){alert('Pehle topic ka naam likho.');return;}
+ var subject=el('snAiSubject').value,level=el('snAiLevel').value,lang=el('snAiLang').value,type=el('snAiType').value;
+ V.aiBusy=true;render();
+ var prompt='Tum ek achhe teacher ho. "'+topic+'" topic par '+level+' ke student ke liye '+type+' banao. Subject: '+subject+'. Bhasha: '+(lang==='Hindi'?'aasan Hindi (Devanagari)':'simple English')+'. Sections rakho: Paribhasha, Aasan Samjhaya, Formula/Mukhya Niyam, Solved Example, Important Questions jawab ke saath, Quick Revision. Galat tathya mat likho; pakka na ho to saaf likho ki check karna hoga. Sirf notes likho, koi extra baat nahi.';
+ var ctrl=('AbortController' in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},45000):null;
+ fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt),ctrl?{signal:ctrl.signal}:{})
+ .then(function(r){if(!r.ok)throw new Error('bad');return r.text();})
+ .then(function(text){
+  if(timer)clearTimeout(timer);V.aiBusy=false;
+  if(!text||text.trim().length<40)throw new Error('empty');
+  var u=udata();
+  var html=text.trim().split(/\n+/).map(function(line){
+   line=line.replace(/\*\*/g,'').trim();if(!line)return '';
+   if(/^#{1,3}\s/.test(line)||/^[A-Z][A-Za-z ]{2,40}:$/.test(line))return '<h3>'+e(line.replace(/^#+\s/,''))+'</h3>';
+   return '<p>'+e(line)+'</p>';
+  }).join('');
+  var note={id:'mine-'+Date.now(),title:topic+' — AI Notes',subject:subject,chapter:topic,topic:topic,lang:lang,type:type,cls:'6-12',exam:'Haryana CET',desc:'AI se banaye notes — edit karke apne hisaab se kar lo.',icon:'🤖',html:html,status:'draft',date:new Date().toISOString().slice(0,10)};
+  u.mine.unshift(note);saveU(u);
+  V.editId=note.id;V.name='maker';V.msg='🤖 AI notes ban gaye aur draft me save hain. Padho, galti ho to edit karo, phir Save Karo dabao.';render();
+ })
+ .catch(function(){
+  if(timer)clearTimeout(timer);V.aiBusy=false;V.name='ai';
+  V.msg='⚠️ AI service abhi uplabdh nahi hai (internet ya service ki dikkat). Thodi der baad try karo — tab tak Smart Notes Maker se khud notes bana sakte ho.';
+  render();
+ });
+};
+window.snAdminAdd=function(){
+ if(!isAdmin())return;
+ var title=(el('snAdTitle').value||'').trim();
+ if(!title){alert('Title likho.');return;}
+ var body=(el('snAdBody').value||'').trim(),pdf=(el('snAdPdf').value||'').trim();
+ if(!body&&!pdf){alert('Notes ka content ya PDF link, ek to do.');return;}
+ var a=adminData();
+ a.notes.unshift({id:'admin-note-'+Date.now(),title:title,subject:el('snAdSubject').value,chapter:el('snAdChapter').value||'General',topic:el('snAdChapter').value||title,type:el('snAdType').value,exam:el('snAdExam').value,lang:el('snAdLang').value,cls:'6-12',desc:body.slice(0,110),icon:'📝',pdf:pdf||'',html:body?body.split(/\n+/).map(function(p){return '<p>'+e(p)+'</p>';}).join(''):'',status:el('snAdStatus').value,date:new Date().toISOString().slice(0,10)});
+ set('notesAdmin',a);V.msg='✅ Note jud gaya.';render();
+};
+window.snAdminToggle=function(id){var a=adminData();var n=a.notes.find(function(x){return x.id===id;});if(n)n.status=n.status==='published'?'draft':'published';set('notesAdmin',a);render();};
+window.snAdminDelete=function(id){if(!confirm('Delete kar dein?'))return;var a=adminData();a.notes=a.notes.filter(function(x){return x.id!==id;});set('notesAdmin',a);render();};
+window.snAdminFeature=function(id){var a=adminData();a.featured=a.featured||[];var i=a.featured.indexOf(id);if(i>=0)a.featured.splice(i,1);else a.featured.push(id);set('notesAdmin',a);render();};
+window.snAdminHide=function(id){if(!confirm('Ye note site se hata dein?'))return;var a=adminData();a.deleted=a.deleted||[];if(a.deleted.indexOf(id)<0)a.deleted.push(id);set('notesAdmin',a);render();};
+window.snAdminExport=function(){
+ var blob=new Blob([JSON.stringify(adminData(),null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mnp-notes-admin.json';a.click();URL.revokeObjectURL(a.href);
+};
+window.snAdminImport=function(input){
+ var f=input.files[0];if(!f)return;
+ f.text().then(function(t){try{var d=JSON.parse(t);set('notesAdmin',{notes:d.notes||[],deleted:d.deleted||[],featured:d.featured||[]});V.msg='✅ Import ho gaya.';}catch(x){V.msg='⚠️ File sahi nahi hai.';}render();});
+};
+window.snRender=render;
+render();
+})();
+
 </script>
 </body></html>
