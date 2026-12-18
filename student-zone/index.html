@@ -134,6 +134,15 @@ canvas.sheet{max-width:100%;border:2px solid #cfe2f7;border-radius:12px;margin-t
 @media(max-width:560px){.sz-sec{padding:15px}.sz-sec h2{font-size:21px}.sz-form{grid-template-columns:1fr}.jobrow{flex-wrap:wrap}.jobrow a{margin-left:38px}.stage .q{font-size:20px}.opt{font-size:16px}}
 @media print{body>*{display:none!important}#resumePrint{display:block!important}}
 </style>
+
+<style id="sz-clean-ui">
+.sz-sec{display:none}
+.sz-sec.on{display:block}
+body.sz-view .sz-home,body.sz-view footer{display:none!important}
+.sz-back{display:inline-flex;align-items:center;gap:6px;background:#0b3d91;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:800;cursor:pointer;margin:0 0 14px;box-shadow:0 3px 10px rgba(11,61,145,.25)}
+.sz-back:active{transform:scale(.97)}
+.sz-books-hide{display:none!important}
+</style>
 </head><body>
 <header><div class="logo"><span class="tri">🔱</span><span><b>MNP</b><small>Mahakal Net Point</small></span></div>
 <div class="divider"></div><div class="brand"><b>MNP Student Zone</b><span>पढ़ाई अब सबके लिए मुफ्त!</span></div>
@@ -1871,7 +1880,87 @@ function makeResume(){
  +'<button class="abtn" onclick="printHtml(document.getElementById(\'resumeCard\').outerHTML)">🖨️ Print / PDF Save Karo</button>';
 }
 function printHtml(html){
- const w=window.open('','_blank');w.document.write('<html><head><title>Mahakal Net Point</title></head><body style="font-family:sans-serif;padding:30px">'+html+'</body></html>');
+ const w=window.open('','_blank');w.document.write('<html><head><title>Mahakal Net Point</title></head><body style="font-family:sans-serif;padding:30px">'+html+'
+<script id="sz-clean-ui-js">
+(function(){
+ var SEC={};
+ document.querySelectorAll('.apppanel,.sz-sec').forEach(function(el){SEC[el.id]=el;});
+ // hash name -> section id
+ var MAP={};
+ Object.keys(SEC).forEach(function(id){
+   MAP[id]=id;
+   if(id.indexOf('panel-')===0)MAP[id.slice(6)]=id;
+ });
+ MAP['jobs']='jobs-sec';MAP['vgquiz']='vgquiz-sec';MAP['mocktest']='mocktest-sec';MAP['docs']='doctools-sec';MAP['doctools']='doctools-sec';
+ // homepage elements
+ document.querySelectorAll('.hero,.grid,.row,h2.sec').forEach(function(el){
+   if(el.id==='library'){el.classList.add('sz-books-hide');}
+   else el.classList.add('sz-home');
+ });
+ var books=document.querySelector('.books'); if(books)books.classList.add('sz-books-hide');
+ // back button in every section
+ Object.keys(SEC).forEach(function(id){
+   var el=SEC[id];
+   if(el.querySelector('.sz-back'))return;
+   var b=document.createElement('button');
+   b.type='button';b.className='sz-back';b.textContent='\u2190 Wapas';
+   b.addEventListener('click',function(){goHome(true);});
+   el.insertBefore(b,el.firstChild);
+ });
+ function setNav(id){
+   document.querySelectorAll('.bottomnav a').forEach(function(a){
+     var h=(a.getAttribute('href')||'').replace('#','');
+     var on = id ? (MAP[h]===id) : (h==='./'||h===''||h==='#');
+     a.classList.toggle('on',!!on);
+   });
+ }
+ function openSection(id,push){
+   Object.keys(SEC).forEach(function(k){SEC[k].classList.toggle('on',k===id);});
+   document.body.classList.add('sz-view');
+   setNav(id);
+   if(push){try{history.pushState(null,'','#'+id.replace('panel-',''));}catch(e){location.hash=id.replace('panel-','');}}
+   window.scrollTo({top:0,behavior:'instant'});
+ }
+ function goHome(push){
+   Object.keys(SEC).forEach(function(k){SEC[k].classList.remove('on');});
+   document.body.classList.remove('sz-view');
+   setNav(null);
+   if(push){try{history.pushState(null,'',location.pathname+location.search);}catch(e){location.hash='';}}
+   window.scrollTo({top:0,behavior:'instant'});
+ }
+ window.szOpenSection=openSection;window.szGoHome=goHome;
+ var origShowPanel=window.showPanel;
+ window.showPanel=function(name){
+   var id=MAP[name]||('panel-'+name);
+   if(!SEC[id]){if(origShowPanel)origShowPanel(name);return;}
+   // keep original render hooks without its scroll-into-view of hidden layout
+   if(name==='dashboard'&&window.renderDashboard)renderDashboard();
+   if(name==='quiz'&&window.renderQuizHome)renderQuizHome();
+   if(name==='test'&&window.renderTestHome)renderTestHome();
+   openSection(id,false);
+   try{history.replaceState(null,'','#'+name);}catch(e){}
+ };
+ document.addEventListener('click',function(e){
+   var a=e.target.closest?e.target.closest('a'):null;
+   if(!a)return;
+   var href=a.getAttribute('href')||'';
+   if(a.closest('.bottomnav')&&(href==='./'||href==='#'||href==='')){
+     e.preventDefault();goHome(true);return;
+   }
+   if(href.charAt(0)!=='#')return;
+   var h=href.slice(1);
+   if(h==='features'){e.preventDefault();goHome(false);var f=document.getElementById('features');if(f)setTimeout(function(){f.scrollIntoView({behavior:'smooth'});},30);return;}
+   if(MAP[h]){e.preventDefault();openSection(MAP[h],true);}
+ },true);
+ window.addEventListener('popstate',function(){
+   var h=location.hash.replace('#','');
+   if(MAP[h])openSection(MAP[h],false);else goHome(false);
+ });
+ var h0=location.hash.replace('#','');
+ if(MAP[h0])openSection(MAP[h0],false);else goHome(false);
+})();
+</script>
+</body></html>');
  w.document.close();setTimeout(()=>w.print(),400);
 }
 function loadImg(file,cb){if(!file)return;const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>cb(img);img.src=e.target.result;};r.readAsDataURL(file);}
