@@ -100,6 +100,7 @@ footer .tri{color:#ffd21f}footer a{margin:0 8px}
 .formula{background:#0b3d91;color:#fff;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:800;text-align:center;margin:10px 0}
 canvas.sheet{max-width:100%;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff}
 @media(max-width:720px){.apppanel{padding:14px}.apppanel h2{font-size:22px}.abtn{width:100%}}
+html,body{overflow-x:hidden;max-width:100%}img,canvas,video,iframe{max-width:100%}table{max-width:100%}
 </style><style>
 .sz-sec{background:#fff;border-radius:18px;padding:20px;box-shadow:0 3px 12px rgba(11,42,91,.08);margin:18px 0;scroll-margin-top:86px}
 .sz-sec h2{font-size:26px;margin-bottom:6px}.sz-sub{color:#5b6b82;font-weight:600;margin-bottom:14px;line-height:1.5}
@@ -247,6 +248,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <section class="apppanel" id="panel-login"><h2>👤 Student Login / Register</h2><p id="loginState">Login karne par tumhari progress tumhare account se jud jayegi. Bina login bhi sab free hai, progress is phone/browser me save hogi.</p>
 <div id="authForms">
 <label class="alabel">Naam (Register ke liye)</label><input class="ainput" id="authName" placeholder="Tumhara naam">
+<label class="alabel">Mobile Number (Register ke liye, chaaho to)</label><input class="ainput" id="authMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 ankon ka mobile number">
 <label class="alabel">Email</label><input class="ainput" id="authEmail" type="email" placeholder="email@example.com">
 <label class="alabel">Password (kam se kam 6 akshar)</label><input class="ainput" id="authPass" type="password" placeholder="Password">
 <button class="abtn green" onclick="szAuth('register\')">✅ Naya Account Banao</button>
@@ -322,7 +324,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <button type="button" data-v="diploma">ITI / Diploma</button>
 <button type="button" data-v="grad">Degree / Graduate</button>
 </div></div>
-<div id="jobList"></div>
+<input class="ainput" id="jobSearch" placeholder="🔍 Form खोजो… जैसे Haryana, Railway, Police" style="margin:10px 0"><div id="jobList"></div>
 <div class="sz-note">ℹ️ Form भरवाना, admit card या result निकलवाना हो तो दुकान (महाकाल नेट पॉइंट, Loharu) पर आओ या WhatsApp करो: <a href="https://wa.me/918059509480" target="_blank" rel="noopener"><b>80595 09480</b></a>। रोज़ के नए form के लिए <a href="https://www.sarkarinetwork.com" target="_blank" rel="noopener"><b>SarkariNetwork.com</b></a> भी देखो।</div>
 </section>
 
@@ -1303,6 +1305,7 @@ function daysLeft(f){var m=/Last Date:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(f.d
 function renderJobs(){
  var list=JOBDATA[jobTab].slice();
  if(jobTab==="forms"&&jobQ!=="all")list=list.filter(function(f){return (f.q||[]).indexOf(jobQ)>=0});
+ var jq=($("jobSearch")||{}).value;if(jq)list=list.filter(function(f){return f.t.toLowerCase().indexOf(jq.trim().toLowerCase())>=0});
  $("jobFilter").style.display=jobTab==="forms"?"":"none";
  $("jobCount").textContent="अभी "+FORMS.length+" नए form, "+ADMIT.length+" admit card, "+RESULTS.length+" result और "+KEYS.length+" answer key हैं।";
  $("jobList").innerHTML=list.map(function(f){
@@ -1316,6 +1319,7 @@ function renderJobs(){
 function setJobTab(v){jobTab=v;document.querySelectorAll("#jobTabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});renderJobs()}
 document.querySelectorAll("#jobTabs button").forEach(function(b){b.addEventListener("click",function(){setJobTab(b.dataset.v)})});
 document.querySelectorAll("#jobQ button").forEach(function(b){b.addEventListener("click",function(){jobQ=b.dataset.v;document.querySelectorAll("#jobQ button").forEach(function(x){x.classList.toggle("on",x===b)});renderJobs()})});
+if($("jobSearch"))$("jobSearch").addEventListener("input",renderJobs);
 renderJobs();
 document.querySelectorAll("[data-jobtab]").forEach(function(a){a.addEventListener("click",function(){setJobTab(a.dataset.jobtab)})});
 
@@ -1389,7 +1393,7 @@ $("vgqExit").addEventListener("click",function(){vgqStop();$("vgqPlay").style.di
 
 /* ---------- Mock Test ---------- */
 var M={qs:[],i:0,ans:[],int:null,left:0};
-$("mockStart").addEventListener("click",function(){
+if($("mockStart"))$("mockStart").addEventListener("click",function(){
  var s=$("mockSubj").value,pool=s==="mix"?QBANK.gk.concat(QBANK.reasoning,QBANK.math,QBANK.science):QBANK[s];
  M.qs=prepQs(pool,+$("mockCount").value);M.i=0;M.ans=M.qs.map(function(){return -1});
  M.left=M.qs.length*60;
@@ -1409,8 +1413,8 @@ function mockShow(){
  $("mockPalette").innerHTML=M.qs.map(function(_,i){return '<button type="button" data-i="'+i+'" class="'+(M.ans[i]>=0?"done":"")+(i===M.i?" cur":"")+'">'+(i+1)+"</button>"}).join("");
  document.querySelectorAll("#mockPalette button").forEach(function(b){b.addEventListener("click",function(){M.i=+b.dataset.i;mockShow()})});
 }
-$("mockPrev").addEventListener("click",function(){if(M.i>0){M.i--;mockShow()}});
-$("mockNext").addEventListener("click",function(){if(M.i+1<M.qs.length){M.i++;mockShow()}});
+if($("mockPrev"))$("mockPrev").addEventListener("click",function(){if(M.i>0){M.i--;mockShow()}});
+if($("mockNext"))$("mockNext").addEventListener("click",function(){if(M.i+1<M.qs.length){M.i++;mockShow()}});
 function mockSubmit(){
  if(M.int)clearInterval(M.int);
  var correct=0,attempted=0;
@@ -1424,7 +1428,7 @@ function mockSubmit(){
  e.innerHTML='<div class="stage"><div style="font-size:60px">🎓</div><div class="q">Mock Test पूरा!</div><p style="font-size:20px;font-weight:800;line-height:1.7">Score: '+correct+" / "+M.qs.length+"<br>दिए हुए सवाल: "+attempted+" • सही: "+correct+" • गलत: "+(attempted-correct)+"</p><button class=\"sz-btn\" type=\"button\" onclick=\"document.getElementById('mockEnd').style.display='none';document.getElementById('mockSetup').style.display=''\">🔁 फिर Test दो</button></div><h3 style=\"margin:18px 0 6px\">📋 हर सवाल का सही जवाब</h3>"+rows;
  e.scrollIntoView({behavior:"smooth"});
 }
-$("mockSubmit").addEventListener("click",mockSubmit);
+if($("mockSubmit"))$("mockSubmit").addEventListener("click",mockSubmit);
 
 /* ---------- Document tools tabs ---------- */
 function setDocTab(v){
@@ -1557,6 +1561,7 @@ $("jpMake").addEventListener("click",function(){
 
 /* ===== MNP Student Zone App — sab feature asal me chalte hain ===== */
 const $=id=>document.getElementById(id);
+window.szParseCsv=function(text){const rows=[];let cur=[''],inQ=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(inQ&&text[i+1]==='"'){cur[cur.length-1]+='"';i++;}else inQ=!inQ;}else if(c===','&&!inQ)cur.push('');else if((c==='\n'||c==='\r')&&!inQ){if(cur.join('').trim())rows.push(cur.map(x=>x.trim()));cur=[''];if(c==='\r'&&text[i+1]==='\n')i++;}else cur[cur.length-1]+=c;}if(cur.join('').trim())rows.push(cur.map(x=>x.trim()));return rows;};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function seeded(seed){let x=seed;return function(){x=(x*1103515245+12345)%2147483648;return x/2147483648;};}
@@ -3401,7 +3406,7 @@ function renderCurrent(){
 let szJobTab='forms',jobQual='all';
 function renderJobs(){
  const tabs=[['forms','📋 New Forms'],['admit','🎫 Admit Card'],['result','📊 Result'],['key','🔑 Answer Key']];
- $('jobTabs').innerHTML=tabs.map(t=>'<button class="chip'+(szJobTab===t[0]?' on':'')+'" onclick="jobTab=\''+t[0]+'\';renderJobs()">'+t[1]+'</button>').join('');
+ $('jobTabs').innerHTML=tabs.map(t=>'<button class="chip'+(szJobTab===t[0]?' on':'')+'" onclick="szJobTab=\''+t[0]+'\';renderJobs()">'+t[1]+'</button>').join('');
  const quals=[['all','सब'],['10th','10th'],['12th','12th'],['diploma','ITI / Diploma'],['grad','Degree / Graduate']];
  $('jobQual').innerHTML=szJobTab==='forms'?quals.map(q=>'<button class="chip'+(jobQual===q[0]?' on':'')+'" onclick="jobQual=\''+q[0]+'\';renderJobs()">'+q[1]+'</button>').join(''):'';
  let list=szJobTab==='forms'?FORMS.filter(f=>jobQual==='all'||(f.q||[]).includes(jobQual)):szJobTab==='admit'?ADMIT:szJobTab==='result'?RESULTS:KEYS;
@@ -3478,16 +3483,16 @@ function answerVg(o,btn){
 /* ---------- Smart Tools ---------- */
 function doCalc(){
  const v=$('calcIn').value.replace(/[^0-9+\-*/(). %]/g,'');
- try{const r=Function('return ('+v+')')();$('calcOut').innerHTML='<b style="font-size:22px">= '+r+'</b>';}
+ try{if(!v.trim())throw 0;const r=Function('return ('+v+')')();if(typeof r!=='number'||!isFinite(r)){$('calcOut').textContent='0 se bhaag nahi hota. Sahi hisaab likho, jaise 125*8+40';return;}$('calcOut').innerHTML='<b style="font-size:22px">= '+(Math.round(r*1e10)/1e10)+'</b>';}
  catch(e){$('calcOut').textContent='Sahi hisaab likho, jaise 125*8+40';}
 }
 function doPct(){const a=parseFloat($('pctA').value),b=parseFloat($('pctB').value);
- $('pctOut').innerHTML=(b>0)?'<b style="font-size:22px">'+(a/b*100).toFixed(2)+'%</b>':'Kul number sahi likho.';}
-function doAvg(){const a=$('avgIn').value.split(',').map(Number).filter(x=>!isNaN(x));
+ $('pctOut').innerHTML=(isFinite(a)&&b>0)?'<b style="font-size:22px">'+(a/b*100).toFixed(2)+'%</b>':'Dono number sahi likho, kul number 0 se bada ho.';}
+function doAvg(){const a=$('avgIn').value.split(',').map(x=>x.trim()).filter(x=>x!=='').map(Number).filter(x=>isFinite(x));
  $('avgOut').innerHTML=a.length?'<b style="font-size:22px">Average = '+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2)+'</b> (kul yog '+a.reduce((x,y)=>x+y,0)+', sankhya '+a.length+')':'Number comma se likho.';}
 function gcd(a,b){return b?gcd(b,a%b):a;}
-function doLcm(){const a=$('lcmIn').value.split(',').map(Number).filter(x=>x>0);
- if(a.length<2){$('lcmOut').textContent='Kam se kam 2 number likho.';return;}
+function doLcm(){const a=$('lcmIn').value.split(',').map(x=>x.trim()).filter(x=>x!=='').map(Number).filter(x=>Number.isInteger(x)&&x>0);
+ if(a.length<2){$('lcmOut').textContent='Kam se kam 2 poore number (1, 2, 3…) likho.';return;}
  let h=a[0],l=a[0];a.slice(1).forEach(x=>{h=gcd(h,x);l=l*x/gcd(l,x);});
  $('lcmOut').innerHTML='<b style="font-size:22px">HCF = '+h+' &nbsp; LCM = '+l+'</b>';}
 let studyInt=null;
@@ -3500,7 +3505,7 @@ function startTimer(min){
 function stopTimer(){if(studyInt)clearInterval(studyInt);studyInt=null;}
 function doCountdown(){
  const v=$('examDate').value;if(!v){$('countOut').textContent='Pehle exam ki date chuno.';return;}
- const days=Math.ceil((new Date(v)-new Date().setHours(0,0,0,0))/86400000);
+ const dt=new Date(v+'T00:00:00');if(isNaN(dt)){$('countOut').textContent='Sahi date chuno.';return;}const days=Math.round((dt-new Date().setHours(0,0,0,0))/86400000);
  $('countOut').innerHTML=days>=0?'<b style="font-size:22px">Exam me '+days+' din bache hain.</b> Roz thoda padho, jeet pakki!':'Ye date beet chuki hai, aane wali date chuno.';
  store.set('examDate',v);
 }
@@ -3574,15 +3579,15 @@ function renderDocs(){
   +'<button class="abtn green" onclick="makeResume()">📄 Resume Banao</button><div id="resumeOut"></div>';
  }else if(docTab==='passport'){
   v.innerHTML='<p>Photo chuno, passport size ki 8 copy wali sheet yahin banegi. Photo kahin upload nahi hoti.</p>'
-  +'<input class="ainput" type="file" accept="image/*" id="ppFile" onchange="makePassport(this)">'
-  +'<canvas class="sheet" id="ppCanvas" width="1240" height="877"></canvas><br>'
-  +'<button class="abtn green" onclick="downloadCanvas(\'ppCanvas\',\'passport-photo-sheet.png\')">⬇ Sheet Download Karo</button>';
+  +'<input class="ainput" type="file" accept="image/*" id="ppFile2" onchange="makePassport(this)">'
+  +'<canvas class="sheet" id="ppCanvas2" width="1240" height="877"></canvas><br>'
+  +'<button class="abtn green" onclick="downloadCanvas(\'ppCanvas2\',\'passport-photo-sheet.png\')">⬇ Sheet Download Karo</button>';
  }else if(docTab==='idcard'){
   v.innerHTML='<p>ID card ke aage aur peeche ki photo chuno, A4 sheet yahin banegi.</p>'
-  +'<label class="alabel">Aage wali photo (Front)</label><input class="ainput" type="file" accept="image/*" id="idFront" onchange="makeIdCard()">'
-  +'<label class="alabel">Peeche wali photo (Back)</label><input class="ainput" type="file" accept="image/*" id="idBack" onchange="makeIdCard()">'
-  +'<canvas class="sheet" id="idCanvas" width="1240" height="1754"></canvas><br>'
-  +'<button class="abtn green" onclick="downloadCanvas(\'idCanvas\',\'id-card-print.png\')">⬇ A4 Sheet Download Karo</button>';
+  +'<label class="alabel">Aage wali photo (Front)</label><input class="ainput" type="file" accept="image/*" id="idFront2" onchange="makeIdCard()">'
+  +'<label class="alabel">Peeche wali photo (Back)</label><input class="ainput" type="file" accept="image/*" id="idBack2" onchange="makeIdCard()">'
+  +'<canvas class="sheet" id="idCanvas2" width="1240" height="1754"></canvas><br>'
+  +'<button class="abtn green" onclick="downloadCanvas(\'idCanvas2\',\'id-card-print.png\')">⬇ A4 Sheet Download Karo</button>';
  }else if(docTab==='application'){
   v.innerHTML='<label class="alabel">Kisko likhna hai?</label><select class="aselect" id="appTo"><option>Principal Mahoday</option><option>Sarpanch Mahoday</option><option>Thana Prabhari</option><option>Bank Manager</option><option>Tehsildar Mahoday</option></select>'
   +'<label class="alabel">Vishay kya hai?</label><select class="aselect" id="appSub"><option>Chhutti ke liye prarthana</option><option>Fees maafi ke liye prarthana</option><option>Pramaan patra ke liye prarthana</option><option>Shikayat ke sambandh me</option></select>'
@@ -3622,14 +3627,14 @@ function drawCover(ctx,img,x,y,w,h){
 }
 function makePassport(input){
  loadImg(input.files[0],img=>{
-  const c=$('ppCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  const c=$('ppCanvas2'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
   const w=260,h=325,gx=36,gy=36;let n=0;
   for(let r=0;r<2;r++)for(let col=0;col<4;col++){drawCover(ctx,img,gx+col*(w+gx),gy+r*(h+gy),w,h);n++;}
  });
 }
 function makeIdCard(){
- const f=$('idFront').files[0],b=$('idBack').files[0];
- const c=$('idCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+ const f=$('idFront2').files[0],b=$('idBack2').files[0];
+ const c=$('idCanvas2'),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
  const w=1011,h=638,x=(c.width-w)/2;
  if(f)loadImg(f,img=>drawCover(ctx,img,x,120,w,h));
  if(b)loadImg(b,img=>drawCover(ctx,img,x,120+h+80,w,h));
@@ -3662,8 +3667,7 @@ function makeBill(){
 
 /* ---------- Init ---------- */
 function szInit(){
- renderSchool();renderExams();renderLibrary();renderMaths();renderReasoning();
- renderPapers();renderCurrent();renderVideo();renderFlash();renderDashboard();renderQuizHome();renderTestHome();
+ [renderSchool,renderExams,renderLibrary,renderPapers,renderCurrent,renderFlash,renderDashboard,renderQuizHome,renderTestHome].forEach(function(f){try{f();}catch(e){}});
  const h=location.hash.replace('#','');if(PANELS.includes(h))showPanel(h);
 }
 document.addEventListener('DOMContentLoaded',szInit);
@@ -5343,7 +5347,7 @@ window.engAdminAddQ=function(){if(!isAdmin())return;var q=$('engAdQ').value.trim
  saveAdmin(d);V.msg='✅ सवाल जुड़ गया।';render();};
 window.engAdminCsv=function(input){if(!isAdmin())return;var f=input.files[0];if(!f)return;
  f.text().then(function(t){var d=adminData(),added=0;
-  t.split(/\r?\n/).forEach(function(line){var p=line.split(',').map(function(x){return x.trim();});
+  window.szParseCsv(t).forEach(function(p){
    if(p.length>=2&&p[0]&&p[1]&&!allWords().some(function(x){return x.w.toLowerCase()===p[0].toLowerCase();})){
     d.words.unshift({w:p[0],hi:p[1],pr:p[2]||'',def:p[3]||'',ex:p[4]||'',exhi:p[5]||'',syn:p[6]||'',ant:p[7]||'',cats:(p[8]||'exam')+' exam'});added++;}});
   saveAdmin(d);V.msg='✅ CSV से '+added+' शब्द जुड़े।';render();});};
@@ -5441,7 +5445,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",
   authDomain: "mahakal-net-point.firebaseapp.com",
@@ -5464,11 +5468,15 @@ window.szAuth = async function(mode){
   const email=document.getElementById('authEmail').value.trim();
   const pass=document.getElementById('authPass').value;
   const name=document.getElementById('authName').value.trim();
+  const mobile=(document.getElementById('authMobile')||{}).value?document.getElementById('authMobile').value.trim():'';
+  if(mode==='register'&&mobile&&!/^[6-9]\d{9}$/.test(mobile)){msg('⚠️ Mobile number 10 ankon ka sahi likho, ya khaali chhod do.');return;}
+  if(mode!=='logout'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('⚠️ Email sahi likho, jaise naam@gmail.com');return;}
   try{
     if(mode==='register'){
       if(!email||pass.length<6){msg('⚠️ Email aur kam se kam 6 akshar ka password likho.');return;}
       const cred=await createUserWithEmailAndPassword(auth,email,pass);
       if(name)await updateProfile(cred.user,{displayName:name});
+      try{await setDoc(doc(db,'users',cred.user.uid),{name:name,email:email,mobile:mobile,updatedAt:Date.now()},{merge:true});}catch(e){}
       msg('🎉 Account ban gaya! Ab tum login ho.');
     }else if(mode==='login'){
       await signInWithEmailAndPassword(auth,email,pass);
@@ -5502,9 +5510,25 @@ onAuthStateChanged(auth,function(user){
     if(btn)btn.textContent='👤 '+nm;
     if(logout)logout.style.display='';
     if(forms)forms.style.display='none';
-    if(state)state.innerHTML='✅ Tum <b>'+nm+'</b> ke naam se login ho. Tumhari progress account se judi hai.';
-    if(window.progress!==undefined){}
-    try{progress.name=user.displayName||'';saveProgress();}catch(e){}
+    const escNm=String(nm).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+    if(state)state.innerHTML='✅ Tum <b>'+escNm+'</b> ke naam se login ho. Tumhari progress account se judi hai.';
+    try{progress.name=user.displayName||'';}catch(e){}
+    getDoc(doc(db,'users',user.uid)).then(function(snap){
+      try{
+        const cloud=snap.exists()?snap.data().studentProgress:null;
+        if(cloud&&typeof progress!=='undefined'){
+          const seen={};const hist=[];
+          (cloud.history||[]).concat(progress.history||[]).forEach(function(h){const k=JSON.stringify(h);if(!seen[k]){seen[k]=1;hist.push(h);}});
+          progress.history=hist;
+          ['wrong','bookmarks','plans'].forEach(function(k){const set2={};progress[k]=(cloud[k]||[]).concat(progress[k]||[]).filter(function(x){const kk=JSON.stringify(x);if(set2[kk])return false;set2[kk]=1;return true;});});
+          progress.points=Math.max(progress.points||0,cloud.points||0);
+          progress.streak=Math.max(progress.streak||0,cloud.streak||0);
+          if(!progress.lastQuiz)progress.lastQuiz=cloud.lastQuiz||'';
+        }
+        saveProgress();
+        if(window.renderDashboard)try{renderDashboard();}catch(e){}
+      }catch(e){}
+    }).catch(function(){try{saveProgress();}catch(e){}});
   }else{
     if(btn)btn.textContent='👤 Login / Register';
     if(logout)logout.style.display='none';
@@ -5961,10 +5985,9 @@ window.dqCsvTemplate=function(){
 window.dqCsvPreview=function(inp){
  const f=inp.files[0];if(!f)return;const r=new FileReader();
  r.onload=function(){
-  const lines=String(r.result).split(/\r?\n/).filter(x=>x.trim());
+  const lines=window.szParseCsv(String(r.result));
   const rows=[],errs=[];
-  lines.slice(1).forEach((ln,i)=>{
-   const p=ln.split(',').map(x=>x.trim());
+  lines.slice(1).forEach((p,i)=>{
    if(p.length<8||!p[0]||![1,2,3,4].includes(+p[5])){errs.push('Line '+(i+2)+' galat hai');return;}
    rows.push({q:p[0],o:[p[1],p[2],p[3],p[4]],ans:+p[5]-1,expl:p[6],sub:p[7]||'mixed'});});
   DQ.csvPreview=rows;
@@ -7375,9 +7398,8 @@ var mr={
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='maths-reasoning-questions-template.csv';a.click();},
  csvImport:function(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();
   r.onload=function(){
-   var lines=String(r.result).split(/\r?\n/).slice(1).filter(function(x){return x.trim();}),added=0,skip=0;
-   lines.forEach(function(line){
-    var p=line.split(',').map(function(x){return x.trim().replace(/^"|"$/g,'');});
+   var lines=window.szParseCsv(String(r.result)).slice(1),added=0,skip=0;
+   lines.forEach(function(p){
     if(p.length<9||!p[0]||A.questions.some(function(x){return x.q===p[0];})){skip++;return;}
     var c=chById(p[7]);
     A.questions.push({q:p[0],opts:[p[1],p[2],p[3],p[4]],ans:Math.max(0,Math.min(3,(+p[5]||1)-1)),
