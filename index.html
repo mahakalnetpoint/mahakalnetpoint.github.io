@@ -96,7 +96,7 @@ footer .tri{color:#ffd21f}footer a{margin:0 8px}
 .fback{background:#e9f9ee;color:#14532d;border:2px solid #bbf7d0;transform:rotateY(180deg)}
 .jobrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid #dbeafe;border-radius:12px;padding:12px;margin:8px 0;flex-wrap:wrap}
 .tag{display:inline-block;background:#e8f2ff;color:#0b3d91;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin:2px}
-.notebox{background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:12px;line-height:1.6}
+.notebox{background:linear-gradient(135deg,#fff,#fff1e0);border:1.5px solid #fb923c;border-radius:12px;padding:12px;line-height:1.6}
 .formula{background:#0b3d91;color:#fff;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:800;text-align:center;margin:10px 0}
 canvas.sheet{max-width:100%;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff}
 @media(max-width:720px){.apppanel{padding:14px}.apppanel h2{font-size:22px}.abtn{width:100%}}
@@ -228,6 +228,40 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 #panel-ai textarea.ainput{min-height:96px;resize:vertical}
 @media(max-width:640px){#panel-ai .ai15-msg.user{margin-left:0}#panel-ai .ai15-msg.ai{margin-right:0}}
 </style>
+
+<style id="sz-final-ui">
+/* chhote button + chhota language select */
+.switch{gap:10px;padding:10px 12px 4px;align-items:center}
+.pill{flex:0 1 230px;max-width:230px;min-width:160px;font-size:16px;padding:9px 14px}
+.szLangSelect{width:auto;min-width:104px;max-width:128px;padding:7px 10px;font-size:14px;font-weight:800;color:#0b3d91;background:#fff;border:2px solid #0b3d91;border-radius:999px;cursor:pointer}
+@media(max-width:560px){.pill{flex:1 1 130px;min-width:0;font-size:14.5px;padding:8px 6px}.szLangSelect{min-width:92px;font-size:13px;padding:6px 8px}}
+/* highlight: orange + white */
+.notebox,.sz-note,.special,.sz-no-tool{background:linear-gradient(135deg,#ffffff,#fff1e0)!important;border-color:#fb923c!important}
+.pyq-badge.yellow{background:#ffedd5!important;color:#9a3412!important}
+#schoolApp .schi-yellow{background:linear-gradient(135deg,#ffffff,#fff1e0)!important}
+#panel-video .vq-q{border-color:#fb923c!important;background:linear-gradient(135deg,#ffffff,#fff7ed)!important}
+mark{background:#ffd9a8;color:inherit;padding:1px 4px;border-radius:4px}
+/* desktop: chaudi UI, side khaali nahi */
+@media(min-width:1024px){
+ body{padding-bottom:0}
+ .bottomnav{display:none!important}
+ header{padding:14px 36px}
+ .switch{max-width:1560px;margin:0 auto;width:min(96vw,1560px)}
+ .wrap{max-width:1560px;width:min(96vw,1560px);padding:22px}
+ body:has(#panel-school.on) .wrap,body:has(#panel-profile.on) .wrap{max-width:1560px!important;width:min(96vw,1560px)!important;padding:18px 22px 30px!important}
+ .grid{grid-template-columns:repeat(6,1fr);gap:18px}
+ .books{grid-template-columns:repeat(4,1fr)}
+ .row{grid-template-columns:1fr 1.4fr}
+ .apppanel,.sz-sec{padding:30px}
+ .grid2{grid-template-columns:repeat(4,1fr)}
+ .statgrid{grid-template-columns:repeat(6,1fr)}
+ .sz-form{grid-template-columns:repeat(3,1fr)}
+ #panel-video .vq-wrap{max-width:1400px}
+ .hero{min-height:420px}
+ footer{padding:30px 48px}
+}
+@media(min-width:1600px){.grid{grid-template-columns:repeat(8,1fr)}}
+</style>
 </head><body>
 <header><div class="logo"><span class="tri">🔱</span><span><b>MNP</b><small>Mahakal Net Point</small></span></div>
 <div class="divider"></div><div class="brand"><b>MNP Student Zone</b><span>पढ़ाई अब सबके लिए मुफ्त!</span></div>
@@ -236,7 +270,7 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 <div class="switch">
 <a class="pill green" href="./">🎓 Student Zone ✓</a>
 <a class="pill red" href="main.html">🌐 Main Website</a>
-<span style="display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle"><button class="szLangBtn" data-lang="hi" onclick="setNoteLang('hi')" style="border:2px solid #0b3d91;border-radius:999px;padding:8px 16px;font-size:16px;cursor:pointer;background:#fff">हिंदी</button><button class="szLangBtn" data-lang="en" onclick="setNoteLang('en')" style="border:2px solid #0b3d91;border-radius:999px;padding:8px 16px;font-size:16px;cursor:pointer;background:#fff">English</button></span>
+<select id="szLangSelect" class="szLangSelect" aria-label="Language" onchange="setNoteLang(this.value)"><option value="hi">हिंदी</option><option value="en">English</option></select>
 </div>
 
 <div class="wrap">
@@ -2141,7 +2175,7 @@ function schChapterHtml(ch){
   +'<h4>✍️ '+szL('हल किया उदाहरण','Solved Example')+'</h4><p style="font-size:17px">'+esc(schNote(t,3))+'</p>'
   +'<h4>⭐ '+szL('महत्वपूर्ण प्रश्न','Important Question')+'</h4><p style="font-size:17px">'+esc(schNote(t,4))+'</p>';
  }else{
-  h+='<div class="notebox" style="background:#e8f5e9;border:2px solid #43a047">📭 <span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700">इस chapter के notes अभी तैयार नहीं हैं — जल्द जोड़े जाएँगे।</span> तब तक नीचे official किताब से पढ़ो और subject practice दो। झूठे notes नहीं दिखाए गए हैं।</div>';
+  h+='<div class="notebox" style="background:#fff7ed;border:2px solid #f97316">📭 <span style="background:#ffd9a8;padding:2px 6px;border-radius:6px;font-weight:700">इस chapter के notes अभी तैयार नहीं हैं — जल्द जोड़े जाएँगे।</span> तब तक नीचे official किताब से पढ़ो और subject practice दो। झूठे notes नहीं दिखाए गए हैं।</div>';
  }
  h+='<p><button class="abtn light" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📚 Official NCERT किताब यहीं खोलो</button> '
  +'<button class="abtn yellow" onclick="toggleBookmark(\''+schSubject+':'+ch.replace(/'/g,'')+'\');renderSchool()">'+(bm?'🔖 Bookmark Hatao':'🔖 Bookmark Karo')+'</button> '
@@ -2166,7 +2200,7 @@ function schLibraryHtml(){
  +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 10 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html\')">📄 Class 10 Sample Paper खोलो ↗</button> '
  +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 12 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html\')">📄 Class 12 Sample Paper खोलो ↗</button></div>'
  +adminBooks.map(b=>'<div class="acard"><b>📕 '+esc(b.title)+'</b><p>'+esc(b.desc||'')+'</p><a class="abtn green" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(b.url)+'">Kholo ↗</a></div>').join('')
- +'</div><p><span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700">किताबें copy करके यहाँ नहीं रखी गई हैं</span> — official link से सीधा सरकारी website से मिलेंगी, इसलिए हमेशा ताज़ा edition मिलेगा।</p>';
+ +'</div><p><span style="background:#ffd9a8;padding:2px 6px;border-radius:6px;font-weight:700">किताबें copy करके यहाँ नहीं रखी गई हैं</span> — official link से सीधा सरकारी website से मिलेंगी, इसलिए हमेशा ताज़ा edition मिलेगा।</p>';
  return h;
 }
 function schPracticeHtml(){
@@ -2194,7 +2228,7 @@ function schVideoHtml(){
 function schPapersHtml(){
  const adminP=schAdminData().papers||[];
  return '<h3>📄 Previous Year Papers</h3>'
- +'<div class="notebox" style="background:#e8f5e9;border:2px solid #43a047;font-size:17px">⭐ नीचे <span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700"><b>practice paper</b> हैं जो पुराने exam pattern पर बनाए गए हैं — इन्हें official paper नहीं कहा गया है।</span> Official sample paper के लिए CBSE/HBSE के link दिए हैं।</div>'
+ +'<div class="notebox" style="background:#fff7ed;border:2px solid #f97316;font-size:17px">⭐ नीचे <span style="background:#ffd9a8;padding:2px 6px;border-radius:6px;font-weight:700"><b>practice paper</b> हैं जो पुराने exam pattern पर बनाए गए हैं — इन्हें official paper नहीं कहा गया है।</span> Official sample paper के लिए CBSE/HBSE के link दिए हैं।</div>'
  +'<div class="grid2">'
  +'<div class="acard"><b>📝 Class '+schClass+' '+schSubject+' Practice Paper</b><p>20 sawal • 30 minute • Board pattern</p><button class="abtn green" onclick="schStartQuiz(\'Class '+schClass+' '+schSubject+' Practice Paper\',schSubjectBank().slice(0,20),30)">▶ Paper Shuru Karo</button></div>'
  +'<div class="acard"><b>🎓 CBSE Official Sample Paper</b><p>Class 10 / 12 — official website से</p><a class="abtn green" style="text-decoration:none;display:inline-block;padding:13px 20px;margin:4px;font-size:17px;border-radius:12px" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html">📄 Class 10 Sample Paper ↗</a> <a class="abtn green" style="text-decoration:none;display:inline-block;padding:13px 20px;margin:4px;font-size:17px;border-radius:12px" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html">📄 Class 12 Sample Paper ↗</a></div>'
@@ -2836,7 +2870,7 @@ function ceCurrent(){
 }
 function cePyq(){
  let h=ceHead('📄 Previous Year Papers — Practice','नीचे पुराने pattern पर बने practice paper हैं।');
- h+='<div class="notebox" style="background:#e8f5e9;border:2px solid #43a047;font-size:17px">⭐ <span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700">ये practice paper हैं, इन्हें official paper नहीं कहा गया है।</span> Official paper के लिए HSSC/Police की official site देखो।</div>';
+ h+='<div class="notebox" style="background:#fff7ed;border:2px solid #f97316;font-size:17px">⭐ <span style="background:#ffd9a8;padding:2px 6px;border-radius:6px;font-weight:700">ये practice paper हैं, इन्हें official paper नहीं कहा गया है।</span> Official paper के लिए HSSC/Police की official site देखो।</div>';
  h+='<div class="grid2">'+CE_EXAMS.map((e,i)=>'<div class="acard"><b>'+e.icon+' '+e.n+' Practice Paper</b><p>50 sawal • 50 minute • purane pattern par • jawab test ke baad solution ke saath</p><button class="abtn green" onclick="ce.exam='+i+';ceStartMock(\'full\')">▶ Paper Do</button> <a class="abtn light" style="text-decoration:none" href="'+e.link+'" target="_blank" rel="noopener">Official Site ↗</a></div>').join('')+'</div>';
  const adm=ceAdminData().papers;
  if(adm.length)h+='<h3>Admin ke jode hue paper</h3>'+adm.map(p=>'<div class="jobrow"><div><b>'+esc(p.title)+'</b><p>'+esc(p.year||'')+'</p></div><a class="abtn" style="text-decoration:none" href="'+esc(p.url)+'" target="_blank" rel="noopener">Kholo ↗</a></div>').join('');
@@ -9956,7 +9990,7 @@ body:has(#panel-profile.on)>header,body:has(#panel-profile.on)>.switch{display:n
 .szprof-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .szprof-badge{display:flex;gap:13px;align-items:center;background:linear-gradient(145deg,#fff,#eef6ff);border:1.5px solid #dbeafe;border-radius:17px;padding:15px;min-height:96px}
 .szprof-badge.locked{opacity:.58;filter:grayscale(.35)}.szprof-badgeicon{font-size:43px;flex:0 0 54px;text-align:center}.szprof-badge b{font-size:18px;display:block}.szprof-badge span{font-size:14.5px;line-height:1.4;display:block;margin-top:3px;color:#475569;font-weight:700}
-.szprof-empty{grid-column:1/-1;background:#fffbeb;border:1.5px solid #fde68a;border-radius:15px;padding:16px;font-size:16px;line-height:1.55}
+.szprof-empty{grid-column:1/-1;background:linear-gradient(135deg,#fff,#fff1e0);border:1.5px solid #fb923c;border-radius:15px;padding:16px;font-size:16px;line-height:1.55}
 .szprof-two{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.szprof-two .szprof-card{margin:0}
 .szprof-activity{position:relative;margin-left:8px}.szprof-act{display:grid;grid-template-columns:18px 34px minmax(0,1fr);gap:9px;position:relative;padding:0 0 18px}
 .szprof-act:before{content:"";position:absolute;left:8px;top:20px;bottom:-2px;width:2px;background:#bfdbfe}.szprof-act:last-child:before{display:none}
@@ -10356,5 +10390,65 @@ window.szNotesButtons=function(ch){
  +'<a class="schi-small" style="font-size:16px;padding:12px 18px;text-decoration:none" target="_blank" rel="noopener" href="'+p+'">🖨️ Print</a>'
  +'</div>';
 };
+</script>
+
+<script id="sz-lang-engine">
+(function(){
+var PAIRS=[["पढ़ाई अब सबके लिए मुफ्त!", "Learning is now free for everyone!"], ["आपकी पढ़ाई, आपकी तैयारी,", "Your studies, your preparation,"], ["आपकी सफलता!", "Your success!"], ["और Smart Learning – एक ही प्लेटफॉर्म पर।", "and Smart Learning – all on one platform."], ["हर विद्यार्थी के लिए मुफ्त और बेहतर शिक्षा।", "Free and better education for every student."], ["अपनी पढ़ाई को बनाएं और भी आसान!", "Make your studies even easier!"], ["🚀 शुरुआत करें", "🚀 Get Started"], ["📖 पढ़ाई करें", "📖 Study"], ["📝 अपनी तैयारी जाँचें", "📝 Check Your Preparation"], ["पहले account, progress और रोज़ का target तय करो।", "First set your account, progress and daily target."], ["Chapter और विषय आसान भाषा में सीखो।", "Learn chapters and subjects in easy language."], ["Test और quiz देकर score व कमज़ोरी जानो।", "Take tests and quizzes to know your score and weak areas."], ["🔍 Tool खोजो", "🔍 Search Tool"], ["जैसे: Maths, Mock Test, Resume, किताब", "e.g. Maths, Mock Test, Resume, Book"], ["tool मिले।", "tools found."], ["कुल ", "Total "], [" tools — category चुनो या नाम खोजो।", " tools — choose a category or search by name."], ["कोई tool नहीं मिला। दूसरा नाम लिखकर देखो।", "No tool found. Try another name."], ["सवाल पूछो", "Ask a Question"], ["नए Form", "New Forms"], ["देखें", "View"], ["सवाल", "Questions"], ["आज के 10 सवाल, अपनी तैयारी जांचें!", "Check your preparation with today's 10 questions!"], ["💼 नौकरी और Document के Option — सब यहीं Student Zone में", "💼 Jobs and Document Options — all here in Student Zone"], ["💼 Latest Jobs — नए Form, Admit Card, Result", "💼 Latest Jobs — New Forms, Admit Cards, Results"], ["📚 Free Digital Library — सारी किताबें FREE", "📚 Free Digital Library — All Books FREE"], ["गणित की जादुई ट्रिक्स", "Magic Maths Tricks"], ["हिंदी मास्टर बुक", "Hindi Master Book"], ["विज्ञान मास्टर बुक", "Science Master Book"], ["रीजनिंग मास्टर बुक", "Reasoning Master Book"], ["पूरी Maths", "Complete Maths"], ["पूरी हिंदी", "Complete Hindi"], ["झटपट Revision", "Quick Revision"], ["Science के मुख्य Chapter", "Main Science Chapters"], ["सब", "All"], ["अपनी योग्यता चुनो — सिर्फ़ उसी के form दिखेंगे", "Choose your qualification — only matching forms will show"], ["Form खोजो… जैसे Haryana, Railway, Police", "Search forms… e.g. Haryana, Railway, Police"], ["🎬 Video GK Quiz — बोलता हुआ Quiz", "🎬 Video GK Quiz — Spoken Quiz"], ["आवाज़ सवाल पूछेगी, screen पर options आएँगे, timer चलेगा और सही जवाब वजह के साथ बताया जाएगा। हर सही जवाब = ", "The voice will ask questions, options will appear on screen, the timer will run and the correct answer will be explained. Every correct answer = "], [", जल्दी जवाब पर bonus!", ", with a bonus for quick answers!"], ["📚 Subject चुनो", "📚 Choose Subject"], ["🗺️ राज्य GK (चाहो तो)", "🗺️ State GK (optional)"], ["बिना राज्य — Subject के सवाल", "No state — subject questions"], ["सभी राज्य Mix", "All States Mix"], ["❓ कितने सवाल?", "❓ How many questions?"], ["⏱️ Timer — प्रति सवाल", "⏱️ Timer — per question"], ["सेकंड", "seconds"], ["आवाज़ ON — सवाल और जवाब बोलकर सुनाए जाएँगे", "Voice ON — questions and answers will be spoken"], ["▶️ Quiz शुरू करो", "▶️ Start Quiz"], ["अगला सवाल ▶", "Next Question ▶"], ["✖ बंद करो", "✖ Close"], ["🛠️ Education Document Tools — यहीं बनाओ", "🛠️ Education Document Tools — Make Them Here"], ["Resume, Passport Photo, ID Card Print और JPG to PDF — सब Student Zone के अंदर ही चलेगा, कहीं और जाने की ज़रूरत नहीं।", "Resume, Passport Photo, ID Card Print and JPG to PDF — everything works inside Student Zone, no need to go anywhere else."], ["नाम *", "Name *"], ["पिता का नाम", "Father's Name"], ["पता", "Address"], ["जन्म तिथि", "Date of Birth"], ["शिक्षा (हर line में एक)", "Education (one per line)"], ["अनुभव / Skills", "Experience / Skills"], ["जैसे: Ankit", "e.g. Ankit"], ["गाँव/शहर, जिला, राज्य", "Village/City, District, State"], ["जैसे: 31/10/2004", "e.g. 31/10/2004"], ["3 साल", "3 years"], ["📄 Resume बनाओ", "📄 Make Resume"], ["🖨️ Print / PDF Save करो", "🖨️ Print / Save PDF"], ["अपनी Photo चुनो *", "Choose Your Photo *"], ["कितनी Copy?", "How many copies?"], ["नाम (photo के नीचे, चाहो तो)", "Name (below photo, optional)"], ["तारीख़ (चाहो तो)", "Date (optional)"], ["जैसे: 18/12/2026", "e.g. 18/12/2026"], ["🪪 Photo Sheet बनाओ", "🪪 Make Photo Sheet"], ["⬇ JPG Download करो", "⬇ Download JPG"], ["4×6 inch sheet बनेगी — दुकान पर print करवाने के लिए यही JPG भेजो। Photo साफ़ और सामने की ओर हो तो सबसे अच्छा result आएगा।", "A 4×6 inch sheet will be made — send this JPG to the shop for printing. A clear, front-facing photo gives the best result."], ["ID Card — आगे की Photo (Front) *", "ID Card — Front Photo *"], ["ID Card — पीछे की Photo (Back)", "ID Card — Back Photo"], ["🆔 A4 Sheet बनाओ", "🆔 Make A4 Sheet"], ["A4 page पर Front और Back दोनों असली ID card size में लगेंगे — print करके काट लो।", "Front and Back will be placed in real ID card size on an A4 page — print and cut them out."], ["Photo / Document चुनो (एक से ज़्यादा भी) *", "Choose Photo / Document (multiple allowed) *"], ["🖼️ PDF बनाओ और Download करो", "🖼️ Make and Download PDF"], ["हर photo PDF का एक page बनेगी — form में document upload करने के काम आएगी।", "Each photo will become one PDF page — useful for uploading documents in forms."], ["हरियाणा GK", "Haryana GK"], ["भारत GK", "India GK"], ["इतिहास", "History"], ["भूगोल", "Geography"], ["सामान्य विज्ञान", "General Science"], ["गणित", "Mathematics"], ["खेल", "Sports"], ["हरियाणा", "Haryana"], ["पंजाब", "Punjab"], ["राजस्थान", "Rajasthan"], ["उत्तर प्रदेश", "Uttar Pradesh"], ["मध्य प्रदेश", "Madhya Pradesh"], ["बिहार", "Bihar"], ["दिल्ली", "Delhi"], ["हिमाचल प्रदेश", "Himachal Pradesh"], ["उत्तराखंड", "Uttarakhand"], ["गुजरात", "Gujarat"], ["महाराष्ट्र", "Maharashtra"], ["← Back", "← Back"], ["वापस", "Back"], ["खोलो", "Open"], ["बंद करो", "Close"], ["शुरू करो", "Start"], ["जारी रखो", "Continue"], ["अगला", "Next"], ["पिछला", "Previous"], ["जमा करो", "Submit"], ["फिर कोशिश करो", "Try Again"], ["फिर से शुरू करो", "Restart"], ["दोबारा कोशिश करो", "Try Again"], ["जवाब देखो", "See Answer"], ["सही जवाब", "Correct Answer"], ["गलत जवाब", "Wrong Answer"], ["आपका Score", "Your Score"], ["कुल सवाल", "Total Questions"], ["सही", "Correct"], ["गलत", "Wrong"], ["छोड़े गए", "Skipped"], ["समय", "Time"], ["चुनो", "Choose"], ["खोजो", "Search"], ["नाम लिखो", "Enter name"], ["यहाँ लिखो", "Write here"], ["अभी उपलब्ध नहीं है", "Not available yet"], ["अभी नहीं है", "Not available"], ["उपलब्ध है", "Available"], ["जल्द आ रहा है", "Coming Soon"], ["कोई data नहीं है", "No data"], ["कोई record नहीं है", "No records"], ["पहले login करो", "Please login first"], ["Login करो", "Login"], ["Register करो", "Register"], ["महाकाल नेट पॉइंट", "Mahakal Net Point"], ["समय: Subah 8 baje – Raat 9 baje", "Time: 8 AM – 9 PM"], ["सारे tools और padhai bilkul FREE hai.", "All tools and studies are completely FREE."], ["परिभाषा", "Definition"], ["आसान समझाया", "Easy Explanation"], ["आसान समझ", "Easy Explanation"], ["सूत्र / मुख्य नियम", "Formula / Main Rule"], ["सूत्र", "Formula"], ["हल किया उदाहरण", "Solved Example"], ["उदाहरण", "Example"], ["महत्वपूर्ण प्रश्न", "Important Question"], ["महत्वपूर्ण", "Important"], ["एक लाइन में", "In One Line"], ["समझो", "Understand"], ["अध्याय", "Chapter"], ["विषय", "Subject"], ["कक्षा", "Class"], ["बोर्ड", "Board"], ["माध्यम", "Medium"], ["नोट्स", "Notes"], ["अभ्यास", "Practice"], ["परीक्षा", "Exam"], ["परिणाम", "Result"], ["प्रगति", "Progress"], ["आज का", "Today's"], ["रोज़", "Daily"], ["हिंदी में समझाया", "Explained in Hindi"], ["हिंदी अर्थ", "Hindi Meaning"], ["उच्चारण", "Pronunciation"], ["शब्द", "Word"], ["वाक्य", "Sentence"], ["व्याकरण", "Grammar"], ["किताब", "Book"], ["किताबें", "Books"], ["पढ़ो", "Read"], ["Download करो", "Download"], ["Print करो", "Print"], ["यहीं खोलो", "Open Here"], ["पूरी जानकारी", "Full Details"], ["विवरण देखें", "View Details"], ["आयु सीमा", "Age Limit"], ["आवेदन", "Application"], ["अंतिम तिथि", "Last Date"], ["ख़बरें", "News"], ["ख़बर", "News"], ["पुरानी ख़बरें", "Old News"], ["आज की ख़बरें", "Today's News"], ["असली Source", "Original Source"], ["स्रोत", "Source"], ["तारीख़", "Date"], ["मेरी", "My"], ["मेरा", "My"], ["तुम्हारी", "Your"], ["तुम्हारा", "Your"], ["आपकी", "Your"], ["आपका", "Your"], ["के लिए", "for"], ["के साथ", "with"], ["यहाँ", "here"], ["वहाँ", "there"], ["अभी", "now"], ["आज", "today"], ["कल", "tomorrow"], ["सभी", "all"], ["हर", "every"], ["नया", "new"], ["नई", "new"], ["पुराना", "old"], ["Student Zone", "स्टूडेंट ज़ोन"], ["Main Website", "मुख्य वेबसाइट"], ["Login / Register", "लॉगिन / रजिस्टर"], ["School Learning", "स्कूल पढ़ाई"], ["Competitive Exams", "प्रतियोगी परीक्षाएँ"], ["Free Digital Library", "मुफ़्त डिजिटल लाइब्रेरी"], ["Mock Test Series", "मॉक टेस्ट सीरीज़"], ["Daily Quiz Challenge", "रोज़ का क्विज़ चैलेंज"], ["Video Quiz", "वीडियो क्विज़"], ["Interactive", "इंटरैक्टिव"], ["Doubt Solving", "शंका समाधान"], ["Maths Learning Zone", "गणित सीखने का ज़ोन"], ["Reasoning Practice", "रीजनिंग अभ्यास"], ["Previous Year Papers", "पिछले साल के पेपर"], ["Current Affairs", "करंट अफेयर्स"], ["Vocabulary & English Practice", "शब्दावली और अंग्रेज़ी अभ्यास"], ["Smart Student Tools", "स्मार्ट छात्र टूल"], ["My Learning Progress", "मेरी पढ़ाई की प्रगति"], ["AI Study Assistant", "AI पढ़ाई सहायक"], ["Student Login", "छात्र लॉगिन"], ["Flashcards", "फ़्लैशकार्ड"], ["Wrong Question Notebook", "गलत सवाल नोटबुक"], ["Study Planner", "पढ़ाई योजना"], ["Study Notes", "पढ़ाई नोट्स"], ["Smart Notes Maker", "स्मार्ट नोट्स मेकर"], ["Latest Jobs", "नई नौकरियाँ"], ["Admit Card", "एडमिट कार्ड"], ["Answer Key", "उत्तर कुंजी"], ["New Forms", "नए फ़ॉर्म"], ["Resume Maker", "रिज़्यूमे मेकर"], ["Passport Photo", "पासपोर्ट फ़ोटो"], ["ID Card Print", "ID कार्ड प्रिंट"], ["Start Learning", "पढ़ाई शुरू करो"], ["Explore Features", "फ़ीचर देखें"], ["Dream Big", "बड़े सपने देखो"], ["Study Hard", "मेहनत से पढ़ो"], ["Free Books", "मुफ़्त किताबें"], ["Notes", "नोट्स"], ["Mock Tests", "मॉक टेस्ट"], ["Today's Special", "आज का विशेष"], ["Latest Updates", "नई जानकारी"], ["View All", "सभी देखें"], ["Start Quiz", "क्विज़ शुरू करो"], ["Student Dashboard", "छात्र डैशबोर्ड"], ["Test History", "टेस्ट इतिहास"], ["Bookmarked Notes", "बुकमार्क किए नोट्स"], ["Leaderboard", "लीडरबोर्ड"], ["Calculator", "कैलकुलेटर"], ["Percentage Calculator", "प्रतिशत कैलकुलेटर"], ["Average Calculator", "औसत कैलकुलेटर"], ["Study Timer", "पढ़ाई टाइमर"], ["Exam Countdown", "परीक्षा उलटी गिनती"], ["Home", "होम"], ["Dashboard", "डैशबोर्ड"], ["Library", "लाइब्रेरी"], ["Tests", "टेस्ट"], ["Profile", "प्रोफ़ाइल"], ["Your Learning Progress", "आपकी पढ़ाई की प्रगति"], ["Total Chapters", "कुल अध्याय"], ["Completed", "पूरे हुए"], ["In Progress", "जारी है"], ["Not Started", "शुरू नहीं हुआ"], ["Overall Progress", "कुल प्रगति"], ["View Details", "विवरण देखें"], ["Chapter Notes", "अध्याय नोट्स"], ["Practice Sets", "अभ्यास सेट"], ["Video Learning", "वीडियो पढ़ाई"], ["Previous Papers", "पिछले पेपर"], ["Chapter List", "अध्याय सूची"], ["Search", "खोजो"], ["Open", "खोलो"], ["Overview", "झलक"], ["Practice", "अभ्यास"], ["Test", "टेस्ट"], ["Revision", "दोहराई"], ["Available Soon", "जल्द उपलब्ध होगा"], ["Continue Learning", "पढ़ाई जारी रखें"], ["Your Badges", "आपके बैज"], ["Recent Activity", "हाल की गतिविधि"], ["Quick Actions", "झटपट विकल्प"], ["My Notes", "मेरे नोट्स"], ["Bookmarks", "बुकमार्क"], ["My Report", "मेरी रिपोर्ट"], ["Help & FAQ", "मदद और सवाल"], ["Account Settings", "खाता सेटिंग"], ["Logout", "लॉगआउट"], ["Level", "स्तर"], ["Total", "कुल"], ["Remaining", "बचे हुए"], ["Open Tool", "टूल खोलो"], ["Internet Chahiye", "इंटरनेट चाहिए"], ["Available", "उपलब्ध"], ["Beta", "बीटा"], ["Featured", "विशेष"], ["Download", "डाउनलोड"], ["Print", "प्रिंट"], ["Back", "वापस"], ["Next", "अगला"], ["Previous", "पिछला"], ["Submit", "जमा करो"], ["Start", "शुरू करो"], ["Correct", "सही"], ["Wrong", "गलत"], ["Skipped", "छोड़े गए"], ["Score", "स्कोर"], ["Accuracy", "सटीकता"], ["Questions", "सवाल"], ["Question", "सवाल"], ["Answer", "जवाब"], ["Explanation", "समझाया गया"], ["Search here", "यहाँ खोजो"], ["Choose", "चुनो"], ["Select", "चुनो"], ["Subject", "विषय"], ["Class", "कक्षा"], ["Board", "बोर्ड"], ["Medium", "माध्यम"], ["Chapter", "अध्याय"], ["Exam", "परीक्षा"], ["Result", "परिणाम"], ["Daily Quiz", "रोज़ का क्विज़"], ["Mock Test", "मॉक टेस्ट"], ["Video", "वीडियो"], ["Tools", "टूल"], ["Settings", "सेटिंग"], ["Notifications", "सूचनाएँ"], ["Language", "भाषा"], ["Name", "नाम"], ["Mobile", "मोबाइल"], ["Email", "ईमेल"], ["Password", "पासवर्ड"], ["Save", "सेव करो"], ["Delete", "हटाओ"], ["Edit", "बदलो"], ["Add", "जोड़ो"], ["Remove", "हटाओ"], ["Clear", "साफ़ करो"], ["Retry", "फिर कोशिश करो"], ["Try Again", "फिर कोशिश करो"], ["Loading", "लोड हो रहा है"], ["Please wait", "कृपया रुकें"], ["No data", "कोई data नहीं"], ["Empty", "खाली"], ["Free", "मुफ़्त"], ["FREE", "मुफ़्त"], ["New", "नया"], ["NEW", "नया"], ["Last Date", "अंतिम तिथि"], ["General Knowledge", "सामान्य ज्ञान"], ["Mathematics", "गणित"], ["Science", "विज्ञान"], ["English", "अंग्रेज़ी"], ["Hindi", "हिंदी"], ["Computer", "कंप्यूटर"], ["History", "इतिहास"], ["Geography", "भूगोल"], ["Reasoning", "रीजनिंग"], ["Physics", "भौतिकी"], ["Chemistry", "रसायन"], ["Biology", "जीव विज्ञान"], ["Sanskrit", "संस्कृत"], ["Social Science", "सामाजिक विज्ञान"], ["Economics", "अर्थशास्त्र"], ["Accountancy", "लेखाशास्त्र"], ["Business Studies", "व्यवसाय अध्ययन"], ["Political Science", "राजनीति विज्ञान"], ["Form", "फ़ॉर्म"], ["Forms", "फ़ॉर्म"], ["Points", "पॉइंट"], ["Point", "पॉइंट"], ["Bonus", "बोनस"], ["Timer", "टाइमर"], ["Streak", "स्ट्रीक"], ["Target", "लक्ष्य"], ["Account", "खाता"], ["Progress", "प्रगति"], ["Chapter List", "अध्याय सूची"], ["Search Chapter", "अध्याय खोजो"]], ROMAN=[["Account Banao", "खाता बनाओ", "Create Account"], ["Yaad Karo", "याद करो", "Memorise"], ["Roz Ka Target", "रोज़ का लक्ष्य", "Daily Target"], ["Padho", "पढ़ो", "Read"], ["Kholo", "खोलो", "Open"], ["Dekho", "देखो", "View"], ["Banao", "बनाओ", "Make"], ["Login karne par tumhari progress tumhare account se jud jayegi. Bina login bhi sab free hai, progress is phone/browser me save hogi.", "लॉगिन करने पर आपकी प्रगति आपके खाते से जुड़ जाएगी। बिना लॉगिन भी सब मुफ़्त है, प्रगति इस फ़ोन/ब्राउज़र में सेव होगी।", "When you login, your progress will be linked to your account. Everything is free without login too; progress will be saved in this phone/browser."], ["Naam (Register ke liye)", "नाम (रजिस्टर के लिए)", "Name (for Register)"], ["Mobile Number (Register ke liye, chaaho to)", "मोबाइल नंबर (रजिस्टर के लिए, चाहो तो)", "Mobile Number (for Register, optional)"], ["Password (kam se kam 6 akshar)", "पासवर्ड (कम से कम 6 अक्षर)", "Password (at least 6 characters)"], ["Tumhara naam", "आपका नाम", "Your name"], ["10 ankon ka mobile number", "10 अंकों का मोबाइल नंबर", "10-digit mobile number"], ["Naya Account Banao", "नया खाता बनाओ", "Create New Account"], ["Login Karo", "लॉगिन करो", "Login"], ["Password Bhool Gaye?", "पासवर्ड भूल गए?", "Forgot Password?"], ["Aaj ka target likho, jaise: Maths Percentage 20 sawal", "आज का लक्ष्य लिखो, जैसे: गणित प्रतिशत 20 सवाल", "Write today's target, e.g. Maths Percentage 20 questions"], ["Target Jodo", "लक्ष्य जोड़ो", "Add Target"], ["sirf tumhara asal score", "सिर्फ़ आपका असल स्कोर", "only your real score"], ["Roz 10 sawal. Jawab do, streak banao.", "रोज़ 10 सवाल। जवाब दो, स्ट्रीक बनाओ।", "10 questions daily. Answer and build your streak."], ["Jaise: 125*8+40", "जैसे: 125*8+40", "e.g. 125*8+40"], ["Jawab", "जवाब", "Answer"], ["Kitne number mile?", "कितने नंबर मिले?", "How many marks did you get?"], ["Kul number kitne the?", "कुल नंबर कितने थे?", "What were the total marks?"], ["Percentage Nikalo", "प्रतिशत निकालो", "Calculate Percentage"], ["Number comma se likho: 10,20,30", "नंबर कॉमा से लिखो: 10,20,30", "Write numbers with commas: 10,20,30"], ["Average Nikalo", "औसत निकालो", "Calculate Average"], ["Number comma se likho: 12,18", "नंबर कॉमा से लिखो: 12,18", "Write numbers with commas: 12,18"], ["LCM/HCF Nikalo", "LCM/HCF निकालो", "Calculate LCM/HCF"], ["25 Minute Padhai", "25 मिनट पढ़ाई", "25 Minute Study"], ["5 Minute Break", "5 मिनट आराम", "5 Minute Break"], ["Band Karo", "बंद करो", "Stop"], ["Kitne Din Bache?", "कितने दिन बचे?", "How many days are left?"], ["Card par tap karo, jawab palat kar dikhega.", "कार्ड पर टैप करो, जवाब पलट कर दिखेगा।", "Tap the card and the answer will flip and show."], ["Samay: Subah 8 baje", "समय: सुबह 8 बजे", "Time: 8 AM"], ["Raat 9 baje", "रात 9 बजे", "9 PM"], ["Saare tools aur padhai bilkul FREE hai", "सारे टूल और पढ़ाई बिल्कुल मुफ़्त है", "All tools and studies are completely FREE"], ["Official notification dekho", "आधिकारिक नोटिफिकेशन देखो", "See the official notification"], ["Yahin Kholo / Padho", "यहीं खोलो / पढ़ो", "Open / Read Here"], ["khaali page nahi aayega", "खाली पेज नहीं आएगा", "no blank page will appear"], ["Upar wala button dabao", "ऊपर वाला बटन दबाओ", "Press the button above"], ["book ya official website seedha khulegi", "किताब या आधिकारिक वेबसाइट सीधा खुलेगी", "the book or official website will open directly"], ["sawal", "सवाल", "questions"], ["Sawal", "सवाल", "Question"], ["jawab", "जवाब", "answer"], ["Jawab do", "जवाब दो", "Give answer"], ["chuno", "चुनो", "choose"], ["Chuno", "चुनो", "Choose"], ["likho", "लिखो", "write"], ["dekho", "देखो", "see"], ["karo", "करो", "do"], ["hai", "है", "is"], ["nahi", "नहीं", "not"], ["aur", "और", "and"], ["ke liye", "के लिए", "for"], ["me", "में", "in"], ["par", "पर", "on"], ["se", "से", "from"], ["ka", "का", "of"], ["ki", "की", "of"], ["ke", "के", "of"]];
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function rep(t,from,to){
+ if(!from||t.indexOf(from)<0)return t;
+ if(/^[A-Za-z]/.test(from)||/[A-Za-z]$/.test(from)){
+   return t.replace(new RegExp('(?<![A-Za-z])'+escRe(from)+'(?![A-Za-z])','g'),to);
+ }
+ return t.split(from).join(to);
+}
+var hiEn=[],enHi=[];PAIRS.forEach(function(p){if(/[ऀ-ॿ]/.test(p[0]))hiEn.push(p);else enHi.push(p);});
+var toEn=hiEn.concat(enHi.map(function(p){return [p[1],p[0]];})).sort(function(a,b){return b[0].length-a[0].length;});
+var toHi=enHi.concat(hiEn.map(function(p){return [p[1],p[0]];})).sort(function(a,b){return b[0].length-a[0].length;});
+var romanSorted=ROMAN.slice().sort(function(a,b){return b[0].length-a[0].length;});
+function tr(t,lang){
+ if(!t||!t.trim())return t;
+ var i;
+ if(lang==='en'){
+   for(i=0;i<romanSorted.length;i++)t=rep(t,romanSorted[i][0],romanSorted[i][2]);
+   for(i=0;i<toEn.length;i++)t=rep(t,toEn[i][0],toEn[i][1]);
+ }else{
+   for(i=0;i<romanSorted.length;i++)t=rep(t,romanSorted[i][0],romanSorted[i][1]);
+   for(i=0;i<toHi.length;i++)t=rep(t,toHi[i][0],toHi[i][1]);
+ }
+ return t;
+}
+var applying=false;
+function apply(){
+ var lang='hi';try{lang=localStorage.getItem('sz_noteLang')||'hi';}catch(e){}
+ if(lang!=='en')lang='hi';
+ document.documentElement.lang=lang;
+ var sel=document.getElementById('szLangSelect');if(sel&&sel.value!==lang)sel.value=lang;
+ applying=true;
+ try{
+  document.title=tr(document.title,lang);
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    var p=n.parentNode;if(!p)return NodeFilter.FILTER_REJECT;
+    var tag=p.nodeName;if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='OPTION')return NodeFilter.FILTER_REJECT;
+    if(p.closest&&p.closest('[contenteditable="true"]'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;}});
+  var nodes=[],n;while(n=walker.nextNode())nodes.push(n);
+  nodes.forEach(function(node){var v=tr(node.nodeValue,lang);if(v!==node.nodeValue)node.nodeValue=v;});
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(el){
+    ['placeholder','title','aria-label'].forEach(function(a){var v=el.getAttribute(a);if(v){var nv=tr(v,lang);if(nv!==v)el.setAttribute(a,nv);}});
+  });
+ }catch(e){}
+ applying=false;
+}
+window.szApplyLang=apply;
+var timer=null;
+function schedule(){if(applying)return;clearTimeout(timer);timer=setTimeout(apply,80);}
+try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
+var orig=window.setNoteLang;
+window.setNoteLang=function(l){if(orig)orig(l);else{try{localStorage.setItem('sz_noteLang',l);}catch(e){}}setTimeout(apply,30);setTimeout(apply,400);};
+document.addEventListener('DOMContentLoaded',function(){apply();setTimeout(apply,600);setTimeout(apply,1600);});
+apply();setTimeout(apply,600);
+})();
 </script>
 </body></html>
