@@ -10467,4 +10467,738 @@ document.addEventListener('DOMContentLoaded',function(){apply();setTimeout(apply
 apply();setTimeout(apply,600);
 })();
 </script>
+<!-- School Practice Set photo UI 2026-12-19 -->
+<style id="sz-practice-photo-css">
+#schoolApp .schi-wrap:has(.szp-root){max-width:1180px}
+#schoolApp .schi-wrap:has(.szp-root)>.schi-top{display:none}
+.szp-root{--navy:#0a2e5c;--blue:#0b63ce;--ink:#10233f;--mut:#5b6b82;--line:#d7e4f5;box-sizing:border-box;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#eaf3ff,#f7fbff 320px,#eef6ff);border-radius:22px;overflow:hidden;border:1.5px solid #cfe2fa;box-shadow:0 10px 30px rgba(10,46,92,.12);margin:0 0 16px}
+.szp-root *{box-sizing:border-box}
+.szp-header{display:flex;align-items:center;gap:14px;padding:16px 22px;background:linear-gradient(100deg,#07294f,#0a3d7c 60%,#0d55a8);color:#fff}
+.szp-cap{font-size:42px;line-height:1;flex:none}
+.szp-brand{flex:1;min-width:0}
+.szp-brand b{display:block;font-size:30px;line-height:1.1;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.szp-brand span{display:block;font-size:15px;color:#bcd7f7;margin-top:2px}
+.szp-student{flex:none;display:flex;align-items:center;gap:8px;max-width:220px;padding:10px 16px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.szp-student span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.szp-crumb{display:flex;align-items:center;gap:9px;padding:13px 22px 4px;font-size:16px;color:var(--ink);flex-wrap:wrap}
+.szp-crumb button{border:0;background:none;padding:2px;font:inherit;color:var(--ink);cursor:pointer}
+.szp-crumb button:hover{color:var(--blue);text-decoration:underline}
+.szp-crumb .sep{color:#8aa0ba}
+.szp-body{padding:12px 22px 20px}
+.szp-banner{display:flex;align-items:center;gap:18px;background:linear-gradient(100deg,#fff8e6,#fffdf4);border:1.5px solid #f3e3b3;border-radius:18px;padding:18px 20px;box-shadow:0 4px 14px rgba(120,90,0,.07);flex-wrap:wrap}
+.szp-books{flex:none;width:76px;height:76px;border-radius:16px;background:#ffe082;display:flex;align-items:center;justify-content:center;font-size:44px}
+.szp-btitle{flex:1;min-width:210px}
+.szp-btitle h3{margin:0;font-size:34px;line-height:1.12;color:var(--ink)}
+.szp-btitle p{margin:5px 0 0;font-size:18px;color:#26364f}
+.szp-pills{display:flex;gap:12px;flex-wrap:wrap}
+.szp-pill{display:flex;align-items:center;gap:8px;background:#eef3fb;border:1.5px solid #e0e9f6;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:700;color:var(--ink)}
+button.szp-pill{cursor:pointer;font-family:inherit}
+button.szp-pill:hover{border-color:var(--blue)}
+.szp-pill .ic{color:var(--blue);font-size:19px}
+.szp-pill .star{color:#f5a623}
+.szp-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:18px;align-items:start}
+.szp-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 5px 18px rgba(10,46,92,.07);overflow:hidden}
+.szp-qbar{display:flex;align-items:center;gap:16px;background:linear-gradient(100deg,#0a2e5c,#0d3f78);color:#fff;padding:16px 18px;flex-wrap:wrap}
+.szp-qno{flex:none;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:7px 13px;font-size:17px;font-weight:800}
+.szp-qtext{flex:1;min-width:200px;font-size:21px;font-weight:700;line-height:1.4}
+.szp-markbtn{flex:none;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:0;border-radius:12px;padding:11px 16px;font-size:15.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.szp-markbtn.on{background:#ff9800;color:#fff}
+.szp-opts{padding:16px 18px 6px;display:grid;gap:12px}
+.szp-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid #d9e2ef;border-radius:14px;padding:14px 16px;font-size:18px;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.4}
+.szp-opt:hover{border-color:var(--blue)}
+.szp-radio{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #9db2cc;display:flex;align-items:center;justify-content:center;background:#fff}
+.szp-radio i{width:12px;height:12px;border-radius:50%;background:transparent}
+.szp-opt.sel .szp-radio{border-color:var(--blue)}
+.szp-opt.sel .szp-radio i{background:var(--blue)}
+.szp-letter{flex:none;width:36px;height:36px;border-radius:50%;background:#e3eefc;color:#0a3d7c;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.szp-otext{flex:1;min-width:0;overflow-wrap:anywhere}
+.szp-omark{flex:none;width:30px;height:30px;border-radius:50%;display:none;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px}
+.szp-opt.right{background:#e9f9ee;border-color:#22b34d}
+.szp-opt.right .szp-omark{display:flex;background:#22b34d}
+.szp-opt.wrong{background:#fdecec;border-color:#e53935}
+.szp-opt.wrong .szp-omark{display:flex;background:#e53935}
+.szp-opt.dim{opacity:.72}
+.szp-tip{margin:12px 18px 18px;display:flex;gap:13px;background:#eef5ff;border:1.5px solid #cfe2fa;border-radius:14px;padding:15px 16px;font-size:17px;line-height:1.55}
+.szp-tip .info{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.szp-tip b.tiptitle{color:var(--blue)}
+.szp-tip .shield{margin-left:auto;flex:none;font-size:40px;line-height:1}
+.szp-tip.good{background:#eefaf1;border-color:#b9e7c6}
+.szp-tip.bad{background:#fff4f4;border-color:#f3c2c2}
+.szp-side{display:grid;gap:18px}
+.szp-time{padding:18px;text-align:center}
+.szp-time h4{margin:0;font-size:21px;color:var(--ink)}
+.szp-time .big{font-size:52px;font-weight:900;color:var(--navy);line-height:1.15;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.szp-tbar{height:13px;border-radius:999px;background:#e3ebf5;overflow:hidden}
+.szp-tbar i{display:block;height:100%;background:#22b34d;border-radius:999px;transition:width 1s linear}
+.szp-tbar.low i{background:#e53935}
+.szp-palette{padding:18px}
+.szp-palette h4{margin:0 0 13px;font-size:20px;color:var(--ink)}
+.szp-pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;max-height:330px;overflow:auto;padding-right:2px}
+.szp-pbtn{height:46px;border-radius:11px;border:1.5px solid #cfdcee;background:#fff;font-size:16.5px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;position:relative}
+.szp-pbtn.visited{background:#eef3fb}
+.szp-pbtn.answered{background:#7aa7e8;border-color:#7aa7e8;color:#fff}
+.szp-pbtn.marked{background:#ff9800;border-color:#ff9800;color:#fff}
+.szp-pbtn.cur{background:#22b34d;border-color:#22b34d;color:#fff;box-shadow:0 0 0 3px #b9e7c6}
+.szp-legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-top:15px;font-size:15px}
+.szp-legend span{display:flex;align-items:center;gap:8px}
+.szp-dot{flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid #cfdcee;background:#fff}
+.szp-actions{display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.szp-btn{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #b9cbe4;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.szp-btn:hover{border-color:var(--blue)}
+.szp-btn:disabled{opacity:.45;cursor:default}
+.szp-btn.on{background:#fff3e0;border-color:#ff9800}
+.szp-next{margin-left:auto;background:linear-gradient(100deg,#0b63ce,#0d7ae8);border-color:#0b63ce;color:#fff;padding:15px 30px;box-shadow:0 6px 16px rgba(11,99,206,.3)}
+.szp-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(100deg,#07294f,#0a3d7c);color:#fff;padding:15px 22px;font-size:16px}
+.szp-footer .grow{flex:1}
+.szp-footer .dim{color:#bcd7f7}
+.szp-setup{margin-top:18px;padding:20px}
+.szp-setup h4{margin:0 0 6px;font-size:22px}
+.szp-setup p{margin:0 0 16px;font-size:16.5px;color:var(--mut);line-height:1.55}
+.szp-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.szp-field label{display:block;font-size:16px;font-weight:800;margin-bottom:8px;color:var(--navy)}
+.szp-field select{width:100%;padding:14px 12px;font-size:17px;font-weight:700;border:1.5px solid #b9cbe4;border-radius:13px;background:#fff;color:var(--ink);font-family:inherit}
+.szp-note{margin-top:16px;background:#fff7ed;border:1.5px solid #f97316;border-radius:13px;padding:13px 15px;font-size:16px;line-height:1.55}
+.szp-note.ok{background:#eefaf1;border-color:#7ed491}
+.szp-start{margin-top:18px;width:100%;justify-content:center;background:linear-gradient(100deg,#159947,#22b34d);border-color:#159947;color:#fff;font-size:19px;padding:16px}
+@media(max-width:900px){
+ .szp-main{grid-template-columns:minmax(0,1fr)}
+ .szp-side{grid-template-columns:minmax(0,1fr)}
+ .szp-fields{grid-template-columns:minmax(0,1fr)}
+ .szp-brand b{font-size:23px}.szp-cap{font-size:34px}
+ .szp-header{padding:14px 16px}.szp-body{padding:10px 14px 16px}.szp-crumb{padding:11px 16px 2px}
+ .szp-btitle h3{font-size:27px}.szp-btitle p{font-size:16px}
+ .szp-books{width:60px;height:60px;font-size:36px}
+ .szp-pill{font-size:15px;padding:10px 12px}
+ .szp-qtext{font-size:18.5px;min-width:150px}
+ .szp-opt{font-size:16.5px;padding:13px}
+ .szp-tip{font-size:16px;margin:10px 12px 14px}
+ .szp-opts{padding:13px 12px 4px}
+ .szp-btn{padding:13px 16px;font-size:16px;flex:1 1 42%;justify-content:center}
+ .szp-next{margin-left:0;flex:1 1 100%}
+ .szp-student{padding:8px 12px;font-size:14.5px;max-width:150px}
+ .szp-time .big{font-size:44px}
+ .szp-footer{font-size:14.5px;padding:13px 16px}
+}
+</style>
+<script id="sz-practice-photo-ui">
+(function(){
+'use strict';
+if(window.__szpPractice)return;window.__szpPractice=true;
+var origStartQuiz=window.schStartQuiz,origStartChapter=window.schStartChapterQuiz,
+    origRenderQuiz=window.schRenderQuiz,origAnswer=window.schAnswer,
+    origPracticeHtml=window.schPracticeHtml,origTryAgain=window.schTryAgain;
+function lang(){try{return window.szNoteLang()==='en'?'en':'hi';}catch(e){return 'hi';}}
+function L(hi,en){return lang()==='en'?en:hi;}
+function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shuf2(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(ms){if(ms<0)ms=0;var s=Math.ceil(ms/1000);var m=Math.floor(s/60);return (m<10?'0':'')+m+':'+('0'+(s%60)).slice(-2);}
+var cfg={count:15,minutes:20,level:'Medium'};
+try{var saved=JSON.parse(localStorage.getItem('sz_practice_cfg')||'{}');
+ if([15,30,50,100].indexOf(+saved.count)>=0)cfg.count=+saved.count;
+ if([5,10,15,20,30,45,60,90,120].indexOf(+saved.minutes)>=0)cfg.minutes=+saved.minutes;
+ if(['Easy','Medium','High'].indexOf(saved.level)>=0)cfg.level=saved.level;}catch(e){}
+function saveCfg(){try{localStorage.setItem('sz_practice_cfg',JSON.stringify(cfg));}catch(e){}}
+var pending=null,lastPractice=null;
+function chapterName(ch){
+ if(!ch)return '';
+ if(schClass===10&&schSubject==='Maths'&&ch==='Pair of Linear Equations')return 'Linear Equations in Two Variables';
+ return ch;
+}
+function dedupe(qs){
+ var seen={},out=[];
+ (qs||[]).forEach(function(q){
+  if(!q||!q.q||!q.opts||q.opts.length<2)return;
+  var k=String(q.q).trim().toLowerCase();
+  if(seen[k])return;seen[k]=1;out.push(q);
+ });
+ return out;
+}
+function diffScore(q){
+ var text=String(q.q||'')+' '+(q.opts||[]).join(' ');
+ var nums=text.match(/\d+(?:\.\d+)?/g)||[];
+ var maxNum=0;nums.forEach(function(n){maxNum=Math.max(maxNum,parseFloat(n)||0);});
+ var ops=(text.match(/[+\-×x\/÷=√²³%]/g)||[]).length;
+ var neg=/\b(nahi|not|except|galat|wrong)\b/i.test(text)?18:0;
+ return text.length+Math.min(60,Math.log10(maxNum+1)*22)+ops*7+neg+String(q.expl||'').length/4;
+}
+function pickByLevel(pool,count,level){
+ var sorted=pool.slice().sort(function(a,b){return diffScore(a)-diffScore(b);});
+ var n=sorted.length,want=Math.min(count,n),third=Math.ceil(n/3),cand;
+ if(level==='Easy')cand=sorted.slice(0,Math.max(third,want));
+ else if(level==='High')cand=sorted.slice(Math.min(n-third,n-want));
+ else{
+  var start=Math.max(0,Math.floor((n-want)/2));
+  var cStart=Math.min(start,Math.max(0,Math.floor(n/3)-Math.ceil(Math.max(0,want-third)/2)));
+  cand=sorted.slice(cStart,Math.min(n,cStart+Math.max(third,want)));
+  if(cand.length<want)cand=sorted.slice(Math.max(0,n-want));
+ }
+ return shuf2(cand).slice(0,want);
+}
+function studentName(){
+ try{
+  var u=window.szUser;
+  if(u&&(u.displayName||u.email))return String(u.displayName||u.email).split('@')[0];
+  if(typeof progress!=='undefined'&&progress.name)return progress.name;
+ }catch(e){}
+ return 'Student';
+}
+function headerHtml(){
+ return '<div class="szp-header"><div class="szp-cap">🎓</div>'
+ +'<div class="szp-brand"><b>MNP Student Zone</b><span>Learn • Practice • Grow</span></div>'
+ +'<button type="button" class="szp-student" onclick="szpProfile()">👤 <span>'+esc2(studentName())+'</span> ▾</button></div>'
+ +'<div class="szp-crumb"><button type="button" aria-label="Home" onclick="szpHome()">⌂</button><span class="sep">›</span>'
+ +'<button type="button" onclick="szpDashboard()">'+L('डैशबोर्ड','Dashboard')+'</button><span class="sep">›</span>'
+ +'<span>'+L('अभ्यास सेट','Practice Set')+'</span></div>';
+}
+function footerHtml(){
+ return '<div class="szp-footer"><span>🏆 <b>MNP Student Zone</b></span><span class="dim">|</span>'
+ +'<span class="dim grow">Learn Today... Lead Tomorrow...</span>'
+ +'<span>❤️ Powered by MNP Mahakal Net Point</span></div>';
+}
+function subTitle(p){
+ if(p&&p.chapter)return chapterName(p.chapter)+' • Class '+p.cls+' • '+p.subject;
+ if(p)return p.subject+' '+L('अभ्यास','Practice')+' • Class '+p.cls+' • '+p.subject;
+ return 'Class '+schClass+' • '+schSubject;
+}
+function bannerHtml(p,actualCount,minutes,level,leftMs,clickable){
+ var clock=leftMs!=null?' • <span id="szpClock">'+fmt(leftMs)+'</span>':'';
+ var tag=clickable?'button':'span';
+ var attrs=clickable?' type="button" onclick="szpChangeSettings()" title="'+L('सवाल, समय और स्तर बदलो','Change questions, time and level')+'"':'';
+ return '<div class="szp-banner"><div class="szp-books">📚</div>'
+ +'<div class="szp-btitle"><h3>'+L('अभ्यास सेट','Practice Set')+'</h3><p>'+esc2(subTitle(p))+'</p></div>'
+ +'<div class="szp-pills">'
+ +'<'+tag+' class="szp-pill"'+attrs+'><span class="ic">❓</span><span id="szpPillCount">'+actualCount+' '+L('सवाल','Questions')+'</span></'+tag+'>'
+ +'<'+tag+' class="szp-pill"'+attrs+'><span class="ic">🕐</span><span>'+minutes+' Min'+clock+'</span></'+tag+'>'
+ +'<'+tag+' class="szp-pill"'+attrs+'><span class="star">⭐</span><span>'+esc2(levelLabel(level))+'</span></'+tag+'>'
+ +'</div></div>';
+}
+function levelLabel(level){
+ if(lang()==='en')return level;
+ return level==='Easy'?'आसान (Easy)':(level==='High'?'कठिन (High)':'मध्यम (Medium)');
+}
+window.szpProfile=function(){if(window.showPanel)showPanel('profile');};
+window.szpHome=function(){pending=null;if(window.schGo)schGo('home');};
+window.szpDashboard=function(){pending=null;if(window.schGo)schGo('dashboard');};
+/* ----- Important Tip: explanation ko chuni hui bhasha me ----- */
+var KEEP={cpu:1,otp:1,ctrl:1,pdf:1,excel:1,internet:1,browser:1,monitor:1,keyboard:1,mouse:1,email:1,dna:1,rbi:1,sebi:1,gdp:1,ph:1,co2:1,h2o:1,nacl:1,newton:1,joule:1,watt:1,volt:1,ampere:1,ohm:1,hydrogen:1,oxygen:1,nitrogen:1,mitochondria:1,wi:1,fi:1,ms:1,word:1,powerpoint:1,google:1,youtube:1,whatsapp:1,facebook:1,instagram:1,sin:1,cos:1,tan:1,ap:1,gp:1,lcm:1,hcf:1,pi:1,kg:1,km:1,cm:1,mm:1,ml:1,atm:1,usb:1,ram:1,rom:1,led:1,lcd:1,sms:1,sim:1,upi:1,pan:1,aadhaar:1,cbse:1,hbse:1,ncert:1,hssc:1,cet:1,ssc:1,rrb:1,avogadro:1,pythagoras:1,ohm:1,diopter:1,coulomb:1,haemoglobin:1,insulin:1,pancreas:1,ribosome:1,nucleus:1,golgi:1,plasma:1,platelet:1};
+var HI_DEV={hai:'है',hain:'हैं',tha:'था',thi:'थी',the:'थे',hoga:'होगा',hogi:'होगी',ho:'हो',hota:'होता',hoti:'होती',hote:'होते',hua:'हुआ',hui:'हुई',hue:'हुए',ka:'का',ki:'की',ke:'के',ko:'को',me:'में',mein:'में',par:'पर',se:'से',aur:'और',ya:'या',bhi:'भी',hi:'ही',nahi:'नहीं',na:'न',mat:'मत',kabhi:'कभी',kisi:'किसी',koi:'कोई',kis:'किस',kise:'किसे',kisko:'किसको',kya:'क्या',kyun:'क्यों',kyunki:'क्योंकि',kaise:'कैसे',kahan:'कहाँ',kab:'कब',kitna:'कितना',kitni:'कितनी',kitne:'कितने',ye:'ये',yeh:'यह',vah:'वह',wo:'वो',is:'इस',us:'उस',isi:'इसी',usi:'उसी',apna:'अपना',apni:'अपनी',apne:'अपने',sab:'सब',sabse:'सबसे',har:'हर',ek:'एक',do:'दो',teen:'तीन',chaar:'चार',paanch:'पाँच',pehla:'पहला',pehle:'पहले',dusra:'दूसरा',dusre:'दूसरे',teesra:'तीसरा',aakhiri:'आख़िरी',bada:'बड़ा',badi:'बड़ी',bade:'बड़े',chhota:'छोटा',chhoti:'छोटी',zyada:'ज़्यादा',kam:'कम',bahut:'बहुत',sirf:'सिर्फ़',lagbhag:'लगभग',matlab:'मतलब',arth:'अर्थ',naam:'नाम',kaam:'काम',batane:'बताने',batata:'बताता',batati:'बताती',batate:'बताते',batao:'बताओ',kehte:'कहते',kehlata:'कहलाता',kehlati:'कहलाती',kaha:'कहा',jata:'जाता',jati:'जाती',jate:'जाते',gaya:'गया',gayi:'गई',aaya:'आया',aati:'आती',aata:'आता',karta:'करता',karti:'करती',karte:'करते',karna:'करना',karne:'करने',karo:'करो',kiya:'किया',diya:'दिया',liya:'लिया',rakho:'रखो',rakhta:'रखता',banta:'बनता',banti:'बनती',bante:'बनते',bana:'बना',banaya:'बनाया',banana:'बनाना',milta:'मिलता',milti:'मिलती',milte:'मिलते',milna:'मिलना',chahiye:'चाहिए',sakta:'सकता',sakti:'सकती',sakte:'सकते',raha:'रहा',rahi:'रही',rahe:'रहे',wala:'वाला',wali:'वाली',wale:'वाले',liye:'लिए',baad:'बाद',peeche:'पीछे',aage:'आगे',upar:'ऊपर',neeche:'नीचे',andar:'अंदर',bahar:'बाहर',beech:'बीच',saath:'साथ',bina:'बिना',dwara:'द्वारा',anusar:'अनुसार',isliye:'इसलिए',lekin:'लेकिन',agar:'अगर',to:'तो',phir:'फिर',ab:'अब',aaj:'आज',kal:'कल',roz:'रोज़',samay:'समय',saal:'साल',din:'दिन',raat:'रात',subah:'सुबह',shaam:'शाम',sankhya:'संख्या',ank:'अंक',yog:'योग',ginti:'गिनती',kul:'कुल',hissa:'हिस्सा',hisse:'हिस्से',bhaag:'भाग',guna:'गुणा',jod:'जोड़',ghatao:'घटाओ',ghatna:'घटना',badhta:'बढ़ता',badhti:'बढ़ती',badhna:'बढ़ना',keemat:'कीमत',paisa:'पैसा',rupaye:'रुपये',laabh:'लाभ',haani:'हानि',bikri:'बिक्री',khareed:'खरीद',sampatti:'संपत्ति',malik:'मालिक',vyapaar:'व्यापार',udhar:'उधार',nakad:'नकद',hisab:'हिसाब',sutra:'सूत्र',niyam:'नियम',ikai:'इकाई',naapa:'नापा',naapne:'नापने',chal:'चाल',doori:'दूरी',bal:'बल',urja:'ऊर्जा',shakti:'शक्ति',prakash:'प्रकाश',paani:'पानी',hawa:'हवा',dhoop:'धूप',namak:'नमक',loha:'लोहा',lohe:'लोहे',jang:'जंग',rasayanik:'रासायनिक',bhautik:'भौतिक',parivartan:'परिवर्तन',padarth:'पदार्थ',tatva:'तत्व',parmanu:'परमाणु',amliya:'अम्लीय',kshaariya:'क्षारीय',udaaseen:'उदासीन',koshika:'कोशिका',shareer:'शरीर',hriday:'हृदय',khoon:'खून',paudhe:'पौधे',paudha:'पौधा',khana:'खाना',sanshleshan:'संश्लेषण',shwasan:'श्वसन',haddiyan:'हड्डियाँ',vayask:'वयस्क',ang:'अंग',twacha:'त्वचा',yakrit:'यकृत',gurda:'गुर्दा',fefda:'फेफड़ा',agnyashay:'अग्न्याशय',vanshanugati:'वंशानुगति',janak:'जनक',gunsootra:'गुणसूत्र',manav:'मानव',prithvi:'पृथ्वी',suraj:'सूरज',chaand:'चाँद',nadi:'नदी',rajya:'राज्य',rajdhani:'राजधानी',jila:'ज़िला',jile:'ज़िले',bharat:'भारत',haryana:'हरियाणा',samvidhan:'संविधान',rashtrapati:'राष्ट्रपति',sabha:'सभा',karyakaal:'कार्यकाल',chunav:'चुनाव',aayog:'आयोग',kanoon:'कानून',nyay:'न्याय',nyaypalika:'न्यायपालिका',sarkar:'सरकार',mantri:'मंत्री',vitt:'वित्त',kendriya:'केंद्रीय',mudra:'मुद्रा',jaari:'जारी',maang:'माँग',keematein:'कीमतें',girna:'गिरना',rozgaar:'रोज़गार',utpadan:'उत्पादन',berozgaari:'बेरोज़गारी',sangya:'संज्ञा',sarvanaam:'सर्वनाम',visheshan:'विशेषण',kriya:'क्रिया',shabd:'शब्द',vaakya:'वाक्य',kaal:'काल',vartamaan:'वर्तमान',bhoot:'भूत',bhavishya:'भविष्य',upsarg:'उपसर्ग',pratyay:'प्रत्यय',sandhi:'संधि',samaas:'समास',paryayvachi:'पर्यायवाची',vilom:'विलोम',ulta:'उल्टा',sahi:'सही',galat:'गलत',vartani:'वर्तनी',bhed:'भेद',jaati:'जाति',vyakti:'व्यक्ति',bhav:'भाव',samuh:'समूह',vachak:'वाचक',khushi:'खुशी',meetha:'मीठा',tez:'तेज़',daudta:'दौड़ता',pustak:'पुस्तक',granth:'ग्रंथ',ramayan:'रामायण',rachayita:'रचयिता',likhi:'लिखी',likha:'लिखा',padhta:'पढ़ता',padhai:'पढ़ाई',vidyalaya:'विद्यालय',school:'स्कूल',ghar:'घर',aangan:'आँगन',apni:'अपनी',galti:'गलती',kamzori:'कमज़ोरी',daalna:'डालना',naach:'नाच',jaane:'जाने',tedha:'टेढ़ा',chandra:'चंद्र',doodhwala:'दूधवाला',doodh:'दूध',prashn:'प्रश्न',sawal:'सवाल',jawab:'जवाब',chuno:'चुनो',poora:'पूरा',poori:'पूरी',suraksha:'सुरक्षा',majboot:'मज़बूत',password:'पासवर्ड',file:'फ़ाइल',data:'डेटा',device:'डिवाइस',input:'इनपुट',output:'आउटपुट',process:'प्रोसेस',result:'रिज़ल्ट',dimaag:'दिमाग़',taar:'तार',pen:'पेन',drive:'ड्राइव',rakhne:'रखने',rakha:'रखा',save:'सेव',copy:'कॉपी',shortcut:'शॉर्टकट',formula:'फ़ॉर्मूला',shuru:'शुरू',byte:'बाइट',bhejne:'भेजने',zaroori:'ज़रूरी',kholne:'खोलने',reader:'रीडर',janm:'जन्म',tithi:'तिथि',akshar:'अक्षर',chinh:'चिह्न',mila:'मिला',hua2:'हुआ',lamba:'लंबा',wi2:'वाई',sahara:'सहारा',marusthal:'मरुस्थल',mahasagar:'महासागर',prashant:'प्रशांत',choti:'चोटी',unchi:'ऊँची',vayumandal:'वायुमंडल',gas2:'गैस',kshetrafal:'क्षेत्रफल',bhookamp:'भूकंप',paimana:'पैमाना',pramukh:'प्रमुख',yamuna:'यमुना',ganga:'गंगा',sindhu:'सिंधु',ghati:'घाटी',sabhyata:'सभ्यता',sthal:'स्थल',prasiddh:'प्रसिद्ध',vansh:'वंश',samrat:'सम्राट',vidroh:'विद्रोह',swatantrata:'स्वतंत्रता',aazaad:'आज़ाद',samrajya:'साम्राज्य',sansthapak:'संस्थापक',buddh:'बुद्ध',andolan:'आंदोलन',prabandhan:'प्रबंधन',pita:'पिता',marketing:'मार्केटिंग',mukhya:'मुख्य',uddeshya:'उद्देश्य',grahak:'ग्राहक',santushti:'संतुष्टि',bazaar:'बाज़ार',niyaamak:'नियामक',planning:'प्लानिंग',upbhokta:'उपभोक्ता',adhiniyam:'अधिनियम',brand:'ब्रांड',pehchan:'पहचान',dukaan:'दुकान',samaan:'सामान',jokhim:'जोखिम',hamesha:'हमेशा',kuch:'कुछ',maulik:'मौलिक',adhikar:'अधिकार',sadasya:'सदस्य',sadasyon:'सदस्यों',vyakhya:'व्याख्या',karana:'कराना',sanghiya:'संघीय',vyavastha:'व्यवस्था',shakti2:'शक्ति',banti:'बनती',kendra:'केंद्र',gaon:'गाँव',vote:'वोट',dene:'देने',nyuntam:'न्यूनतम',umar:'उम्र',tvaran:'त्वरण',gurutva:'गुरुत्व',maan:'मान',dhwani:'ध्वनि',lens:'लेंस',vidyut:'विद्युत',aavesh:'आवेश',samtal:'समतल',darpan:'दर्पण',focal:'फ़ोकल',length:'लंबाई',anant:'अनंत',shunya:'शून्य',halki:'हल्की',halka:'हल्का',ubalne:'उबलने',taap:'ताप',dabav:'दबाव',vitamin:'विटामिन',shareer2:'शरीर',dost:'दोस्त',bank2:'बैंक',shop:'दुकान',wale:'वाले',safal:'सफल'};
+var HI_EN={hai:'is',hain:'are',tha:'was',thi:'was',the:'were',hoga:'will be',hogi:'will be',ho:'be',hota:'happens',hoti:'happens',hote:'happen',hua:'happened',hui:'happened',ka:'of',ki:'of',ke:'of',ko:'to',me:'in',mein:'in',par:'on',se:'from',aur:'and',ya:'or',bhi:'also',hi:'only',nahi:'not',na:'not',mat:'do not',kabhi:'ever',kisi:'anyone',koi:'any',kis:'which',kise:'whom',kisko:'to whom',kya:'what',kyunki:'because',kaise:'how',kahan:'where',kab:'when',kitna:'how much',kitni:'how much',kitne:'how many',ye:'this',yeh:'this',vah:'that',wo:'that',is:'this',us:'that',apna:'own',apni:'own',apne:'own',sab:'all',sabse:'most',har:'every',ek:'one',do:'two',teen:'three',chaar:'four',paanch:'five',pehla:'first',pehle:'first',dusra:'second',dusre:'other',teesra:'third',aakhiri:'last',bada:'big',badi:'big',bade:'big',chhota:'small',chhoti:'small',zyada:'more',kam:'less',bahut:'very',sirf:'only',lagbhag:'about',matlab:'means',arth:'meaning',naam:'name',kaam:'work',batane:'telling',batata:'tells',batati:'tells',batao:'tell',kehte:'call',kehlata:'is called',kehlati:'is called',jata:'goes',jati:'goes',gaya:'went',aaya:'came',aati:'comes',aata:'comes',karta:'does',karti:'does',karte:'do',karna:'to do',karne:'doing',karo:'do',kiya:'did',diya:'gave',rakho:'keep',banta:'forms',banti:'forms',bana:'formed',banaya:'made',banana:'making',milta:'is obtained',milti:'is obtained',chahiye:'should',sakta:'can',sakti:'can',sakte:'can',raha:'is',rahi:'is',wala:'one',wali:'one',wale:'one',liye:'for',baad:'after',peeche:'behind',aage:'ahead',upar:'above',neeche:'below',andar:'inside',bahar:'outside',beech:'between',saath:'with',bina:'without',dwara:'by',anusar:'according to',isliye:'therefore',lekin:'but',agar:'if',to:'then',phir:'then',ab:'now',aaj:'today',roz:'daily',samay:'time',saal:'year',din:'day',raat:'night',subah:'morning',sankhya:'number',ank:'digit',yog:'sum',ginti:'count',kul:'total',hissa:'part',hisse:'parts',bhaag:'division',guna:'multiplication',jod:'addition',ghatao:'subtract',ghatna:'decrease',badhta:'increases',badhna:'increase',keemat:'price',paisa:'money',laabh:'profit',haani:'loss',bikri:'sale',khareed:'purchase',sampatti:'property',malik:'owner',vyapaar:'business',udhar:'credit',nakad:'cash',hisab:'account',sutra:'formula',niyam:'rule',ikai:'unit',naapa:'measured',chal:'speed',doori:'distance',bal:'force',urja:'energy',shakti:'power',prakash:'light',paani:'water',hawa:'air',dhoop:'sunlight',namak:'salt',lohe:'iron',jang:'rust',rasayanik:'chemical',bhautik:'physical',parivartan:'change',padarth:'substance',tatva:'element',parmanu:'atom',amliya:'acidic',kshaariya:'basic',udaaseen:'neutral',koshika:'cell',shareer:'body',hriday:'heart',khoon:'blood',paudhe:'plants',khana:'food',sanshleshan:'photosynthesis',haddiyan:'bones',vayask:'adult',ang:'organ',twacha:'skin',yakrit:'liver',gurda:'kidney',agnyashay:'pancreas',vanshanugati:'heredity',janak:'father',gunsootra:'chromosomes',manav:'human',prithvi:'Earth',suraj:'Sun',chaand:'Moon',nadi:'river',rajya:'state',rajdhani:'capital',jila:'district',jile:'districts',bharat:'India',samvidhan:'Constitution',rashtrapati:'President',sabha:'assembly',karyakaal:'term',chunav:'election',aayog:'commission',kanoon:'law',nyay:'justice',nyaypalika:'judiciary',sarkar:'government',mantri:'minister',vitt:'finance',kendriya:'central',mudra:'currency',jaari:'issues',maang:'demand',keematein:'prices',girna:'fall',rozgaar:'employment',utpadan:'production',berozgaari:'unemployment',sangya:'noun',sarvanaam:'pronoun',visheshan:'adjective',kriya:'verb',shabd:'word',vaakya:'sentence',kaal:'tense',vartamaan:'present',bhoot:'past',bhavishya:'future',upsarg:'prefix',pratyay:'suffix',sandhi:'sandhi',samaas:'compound',paryayvachi:'synonym',vilom:'antonym',ulta:'opposite',sahi:'correct',galat:'wrong',vartani:'spelling',bhed:'type',jaati:'common',vyakti:'person',bhav:'abstract',samuh:'collective',vachak:'noun',khushi:'happiness',meetha:'sweet',tez:'fast',daudta:'runs',pustak:'book',granth:'book',rachayita:'author',likhi:'wrote',padhta:'reads',vidyalaya:'school',ghar:'home',aangan:'courtyard',galti:'mistake',kamzori:'weakness',daalna:'putting',chandra:'Moon',doodh:'milk',prashn:'question',sawal:'question',jawab:'answer',chuno:'choose',poora:'complete',poori:'complete',suraksha:'safety',majboot:'strong',dimaag:'brain',taar:'wire',rakhne:'keeping',rakha:'kept',bhejne:'sending',zaroori:'necessary',kholne:'opening',janm:'birth',tithi:'date',akshar:'letter',chinh:'symbol',mila:'mixed',lamba:'long',marusthal:'desert',mahasagar:'ocean',prashant:'Pacific',choti:'peak',unchi:'highest',vayumandal:'atmosphere',kshetrafal:'area',bhookamp:'earthquake',paimana:'scale',pramukh:'main',sabhyata:'civilisation',sthal:'site',prasiddh:'famous',vansh:'dynasty',samrat:'emperor',vidroh:'revolt',aazaad:'independent',samrajya:'empire',sansthapak:'founder',andolan:'movement',prabandhan:'management',pita:'father',mukhya:'main',uddeshya:'purpose',grahak:'customer',santushti:'satisfaction',bazaar:'market',niyaamak:'regulator',upbhokta:'consumer',adhiniyam:'act',pehchan:'identity',dukaan:'shop',samaan:'goods',jokhim:'risk',hamesha:'always',kuch:'some',maulik:'fundamental',adhikar:'rights',sadasya:'member',sadasyon:'members',vyakhya:'interpretation',karana:'conducting',sanghiya:'federal',vyavastha:'system',banti:'is divided',kendra:'centre',gaon:'village',dene:'giving',nyuntam:'minimum',umar:'age',tvaran:'acceleration',gurutva:'gravity',maan:'value',dhwani:'sound',vidyut:'electric',aavesh:'charge',samtal:'plane',darpan:'mirror',anant:'infinite',shunya:'zero',halki:'lightest',halka:'light',ubalne:'boiling',taap:'temperature',dabav:'pressure',dost:'friend',wale2:'one'};
+function translitWord(w){
+ var cons={kh:'ख',gh:'घ',ch:'च',jh:'झ',th:'थ',dh:'ध',ph:'फ',bh:'भ',sh:'श',k:'क',g:'ग',j:'ज',t:'ट',d:'ड',n:'न',p:'प',b:'ब',m:'म',y:'य',r:'र',l:'ल',v:'व',w:'व',s:'स',h:'ह',f:'फ़',z:'ज़',q:'क़',x:'क्स',c:'क'};
+ var vow={aa:'ा',ee:'ी',oo:'ू',ai:'ै',au:'ौ',a:'',i:'ि',u:'ु',e:'े',o:'ो'};
+ var vowStart={aa:'आ',ee:'ई',oo:'ऊ',ai:'ऐ',au:'औ',a:'अ',i:'इ',u:'उ',e:'ए',o:'ओ'};
+ var out='',i=0,lastCons=false;
+ while(i<w.length){
+  var two=w.substr(i,2);
+  if(cons[two]){out+=cons[two];i+=2;lastCons=true;continue;}
+  if(vow[two]!=null&&two.length===2&&(two==='aa'||two==='ee'||two==='oo'||two==='ai'||two==='au')){
+   out+=lastCons?vow[two]:vowStart[two];i+=2;lastCons=false;continue;}
+  var ch=w[i];
+  if(cons[ch]){out+=cons[ch];i++;lastCons=true;continue;}
+  if(vow[ch]!=null){out+=lastCons?vow[ch]:vowStart[ch];i++;lastCons=false;continue;}
+  out+=ch;i++;lastCons=false;
+ }
+ return out;
+}
+function explInLang(expl){
+ var text=String(expl||'').trim();
+ if(!text)return '';
+ var hasDev=/[ऀ-ॿ]/.test(text);
+ if(lang()==='hi'){
+  if(hasDev)return text;
+  return text.replace(/[A-Za-z]+/g,function(w){
+   var low=w.toLowerCase();
+   if(KEEP[low])return w;
+   if(HI_DEV[low])return HI_DEV[low];
+   if(/^[A-Z]/.test(w)&&w.length>2)return w;
+   return translitWord(low);
+  });
+ }
+ if(hasDev)return '';
+ return text.replace(/[A-Za-z]+/g,function(w){
+  var low=w.toLowerCase();
+  if(HI_EN[low])return HI_EN[low];
+  return w;
+ });
+}
+function firstSentence(s){
+ s=String(s||'').trim();
+ var m=s.match(/^[^।.!?]+[।.!?]?/);
+ return m?m[0].trim():s;
+}
+function tipText(q){
+ var chapter=(schQuiz&&schQuiz.chapter)||schChapter||'';
+ var topic=null;
+ try{topic=schTopicFor(chapter)||schTopicFor((schQuiz&&schQuiz.subject)||schSubject);}catch(e){}
+ var topicLine='';
+ if(topic&&window.schNote)topicLine=firstSentence(window.schNote(topic,1));
+ var expl=explInLang(q.expl);
+ var correct=q.opts&&q.opts[q.ans]!=null?String(q.opts[q.ans]):'';
+ var parts=[];
+ if(expl)parts.push(expl.replace(/\s+/g,' '));
+ if(topicLine&&(!expl||expl.indexOf(topicLine.slice(0,24))<0))parts.push(topicLine);
+ if(!parts.length&&correct)parts.push(L('सही उत्तर है: ','The correct answer is: ')+correct+'.');
+ var out=parts.join(' ');
+ if(out.length>300)out=out.slice(0,297).trim()+'…';
+ return out;
+}
+/* ----- setup screen: sawal / timer / level select ----- */
+function makePending(title,pool,meta){
+ meta=meta||{};
+ return {title:title,pool:dedupe(pool),meta:meta,
+  chapter:meta.chapter||null,cls:meta.cls||schClass,board:meta.board||schBoard,
+  medium:meta.medium||schMedium,subject:meta.subject||schSubject};
+}
+function setupNoteHtml(p){
+ var avail=p.pool.length,want=Math.min(cfg.count,avail);
+ if(avail===0)return '<div class="szp-note">📭 '+L('इस chapter के सवाल अभी तैयार नहीं हैं। झूठे सवाल नहीं दिखाए जाएँगे।','Questions for this chapter are not ready yet. No fake questions will be shown.')+'</div>';
+ if(cfg.count>avail)return '<div class="szp-note">ℹ️ '+L('आपने '+cfg.count+' सवाल चुने हैं, लेकिन यहाँ कुल '+avail+' असल सवाल हैं। इसलिए '+avail+' सवाल ही आएँगे — सवाल दोहराए नहीं जाएँगे।','You selected '+cfg.count+' questions, but only '+avail+' real questions are available here. So '+avail+' questions will come — questions will not be repeated.')+'</div>';
+ return '<div class="szp-note ok">✅ '+L('कुल '+avail+' असल सवाल तैयार हैं। आपके चुने '+want+' सवाल, '+cfg.minutes+' मिनट और '+levelLabel(cfg.level)+' स्तर के हिसाब से आएँगे।','Total '+avail+' real questions are ready. Your selected '+want+' questions will come in '+cfg.minutes+' minutes at '+cfg.level+' level.')+'</div>';
+}
+function setupHtml(p){
+ var counts=[15,30,50,100],times=[5,10,15,20,30,45,60,90,120],levels=['Easy','Medium','High'];
+ function opts(list,val,labelFn){
+  return list.map(function(x){return '<option value="'+x+'"'+(x===val?' selected':'')+'>'+labelFn(x)+'</option>';}).join('');
+ }
+ return '<div class="szp-root">'+headerHtml()+'<div class="szp-body">'
+ +bannerHtml(p,Math.min(cfg.count,p.pool.length),cfg.minutes,cfg.level,null,false)
+ +'<div class="szp-card szp-setup"><h4>⚙️ '+L('Practice Set चुनो','Choose Your Practice Set')+'</h4>'
+ +'<p>'+L('कितने सवाल, कितना समय और कौन सा स्तर चाहिए — तीनों चुनकर शुरू करो। जवाब चुनते ही सही/गलत और Important Tip में topic की समझ मिलेगी।','Choose how many questions, how much time and which level you want, then start. As soon as you select an answer, you will see right/wrong and the topic explained in the Important Tip.')+'</p>'
+ +'<div class="szp-fields">'
+ +'<div class="szp-field"><label>❓ '+L('कितने सवाल?','How many questions?')+'</label><select id="szpCount" onchange="szpCfg(\'count\',this.value)">'
+ +opts(counts,cfg.count,function(x){return x+' '+L('सवाल','Questions');})+'</select></div>'
+ +'<div class="szp-field"><label>🕐 '+L('Timer — कितना समय?','Timer — how much time?')+'</label><select id="szpMinutes" onchange="szpCfg(\'minutes\',this.value)">'
+ +opts(times,cfg.minutes,function(x){return x+' '+L('मिनट','Minutes');})+'</select></div>'
+ +'<div class="szp-field"><label>⭐ '+L('स्तर (Level)','Level')+'</label><select id="szpLevel" onchange="szpCfg(\'level\',this.value)">'
+ +opts(levels,cfg.level,function(x){return levelLabel(x);})+'</select></div>'
+ +'</div><div id="szpSetupNote">'+setupNoteHtml(p)+'</div>'
+ +(p.pool.length?'<button type="button" class="szp-btn szp-start" onclick="szpStart()">▶ '+L('Practice शुरू करो','Start Practice')+'</button>'
+   :'<button type="button" class="szp-btn szp-start" disabled>▶ '+L('Practice शुरू करो','Start Practice')+'</button>')
+ +'<div class="szp-actions"><button type="button" class="szp-btn" onclick="szpBackSetup()">← '+L('Chapter सूची','Chapter List')+'</button></div>'
+ +'</div></div>'+footerHtml()+'</div>';
+}
+window.szpCfg=function(kind,val){
+ if(kind==='count')cfg.count=+val;
+ else if(kind==='minutes')cfg.minutes=+val;
+ else if(kind==='level')cfg.level=val;
+ saveCfg();
+ if(pending){
+  var note=document.getElementById('szpSetupNote');
+  if(note)note.innerHTML=setupNoteHtml(pending);
+  var pill=document.getElementById('szpPillCount');
+  if(pill)pill.textContent=Math.min(cfg.count,pending.pool.length)+' '+L('सवाल','Questions');
+ }
+};
+window.szpBackSetup=function(){pending=null;schChapter=null;schView='practice';renderSchool();};
+function startWith(p,selected){
+ var meta={mode:'practice',chapter:p.chapter,cls:p.cls,board:p.board,medium:p.medium,subject:p.subject};
+ lastPractice={pending:p,selected:selected.slice(),cfg:{count:cfg.count,minutes:cfg.minutes,level:cfg.level}};
+ origStartQuiz(p.title,selected.slice(),cfg.minutes,meta);
+ if(schQuiz){
+  schQuiz.level=cfg.level;schQuiz.requestedCount=cfg.count;
+  schQuiz.availableCount=p.pool.length;schQuiz.szpPool=p.pool.slice();
+  schQuiz.marked={};schQuiz.visited={};schQuiz.wrongRecorded={};
+  schQuiz.szpPending=p;
+ }
+ pending=null;
+ if(window.schRenderQuiz)schRenderQuiz();
+}
+window.szpStart=function(){
+ if(!pending||!pending.pool.length)return;
+ var selected=pickByLevel(pending.pool,cfg.count,cfg.level);
+ startWith(pending,selected);
+};
+window.szpChangeSettings=function(){
+ if(!schQuiz||schQuiz.done)return;
+ var ok=window.confirm(L('सवाल, समय या स्तर बदलने पर Practice Set फिर से शुरू होगा। बदलना है?','Changing questions, time or level will restart the Practice Set. Continue?'));
+ if(!ok)return;
+ clearInterval(schQuizInt);
+ pending=schQuiz.szpPending||makePending(schQuiz.title,schQuiz.szpPool||schQuiz.qs,{chapter:schQuiz.chapter,cls:schQuiz.cls,subject:schQuiz.subject});
+ schView='practice';renderSchool();
+};
+/* ----- quiz screen: photo jaisi UI ----- */
+function quizHtml(){
+ var q=schQuiz,cur=q.qs[q.idx],sel=q.answers[q.idx],checked=!!q.checked[q.idx];
+ q.marked=q.marked||{};q.visited=q.visited||{};q.visited[q.idx]=true;
+ var marked=!!q.marked[q.idx];
+ var left=q.minutes?Math.max(0,q.endsAt-Date.now()):0;
+ var totalMs=(q.minutes||cfg.minutes)*60000;
+ var pct=q.minutes?Math.max(0,Math.min(100,left/totalMs*100)):100;
+ var p=q.szpPending||{chapter:q.chapter,cls:q.cls,subject:q.subject,title:q.title};
+ var h='<div class="szp-root">'+headerHtml()+'<div class="szp-body">'
+ +bannerHtml(p,q.qs.length,q.minutes||cfg.minutes,q.level||cfg.level,q.minutes?left:null,true)
+ +'<div class="szp-main"><div class="szp-card">'
+ +'<div class="szp-qbar"><span class="szp-qno">Q.'+(q.idx+1)+' / '+q.qs.length+'</span>'
+ +'<span class="szp-qtext">'+esc2(cur.q)+'</span>'
+ +'<button type="button" class="szp-markbtn'+(marked?' on':'')+'" onclick="szpMark()">🔖 '+(marked?L('Review के लिए चिह्नित','Marked for Review'):L('Review के लिए चिह्नित करो','Mark for Review'))+'</button></div>'
+ +'<div class="szp-opts">'
+ +cur.opts.map(function(o,i){
+   var cls='szp-opt';
+   if(checked){
+    if(i===cur.ans)cls+=' right';
+    else if(sel===i)cls+=' wrong';
+    else cls+=' dim';
+   }else if(sel===i)cls+=' sel';
+   var mark=checked?(i===cur.ans?'✓':(sel===i?'✕':'')):'';
+   return '<button type="button" class="'+cls+'" onclick="schAnswer('+i+')">'
+   +'<span class="szp-radio"><i></i></span><span class="szp-letter">'+'ABCD'[i]+'</span>'
+   +'<span class="szp-otext">'+esc2(o)+'</span><span class="szp-omark">'+mark+'</span></button>';
+  }).join('')
+ +'</div>';
+ if(checked){
+  var good=sel===cur.ans;
+  h+='<div class="szp-tip '+(good?'good':'bad')+'"><span class="info">i</span><div>'
+  +'<b>'+(good?'✅ '+L('सही जवाब!','Correct answer!'):'❌ '+L('गलत जवाब। सही जवाब है: ','Wrong answer. The correct answer is: ')+'ABCD'[cur.ans]+' ('+esc2(cur.opts[cur.ans])+')')+'</b><br>'
+  +'<b class="tiptitle">Important Tip:</b> '+esc2(tipText(cur))
+  +'</div><span class="shield">🛡️</span></div>';
+ }else{
+  h+='<div class="szp-tip"><span class="info">i</span><div><b class="tiptitle">Important Tip:</b> '
+  +L('पहले अपना जवाब चुनो — फिर यहाँ इस topic की आसान समझ मिलेगी।','First choose your answer — then you will get an easy explanation of this topic here.')
+  +'</div><span class="shield">🛡️</span></div>';
+ }
+ h+='</div>'
+ +'<div class="szp-side">'
+ +'<div class="szp-card szp-time"><h4>🕐 '+L('बचा हुआ समय','Time Left')+'</h4>'
+ +'<div class="big" id="szpBigClock">'+(q.minutes?fmt(left):'--:--')+'</div>'
+ +'<div class="szp-tbar'+(q.minutes&&left<60000?' low':'')+'" id="szpTbar"><i id="szpTfill" style="width:'+pct+'%"></i></div></div>'
+ +'<div class="szp-card szp-palette"><h4>▦ '+L('सवाल सूची','Question Palette')+'</h4><div class="szp-pgrid">'
+ +q.qs.map(function(x,i){
+   var cls='szp-pbtn';
+   if(i===q.idx)cls+=' cur';
+   else if(q.marked[i])cls+=' marked';
+   else if(q.answers[i]!=null)cls+=' answered';
+   else if(q.visited[i])cls+=' visited';
+   return '<button type="button" class="'+cls+'" onclick="szpGoto('+i+')">'+(i+1)+'</button>';
+  }).join('')
+ +'</div><div class="szp-legend">'
+ +'<span><i class="szp-dot" style="background:#22b34d;border-color:#22b34d"></i>'+L('अभी वाला सवाल','Current')+'</span>'
+ +'<span><i class="szp-dot" style="background:#7aa7e8;border-color:#7aa7e8"></i>'+L('जवाब दिया','Answered')+'</span>'
+ +'<span><i class="szp-dot"></i>'+L('अभी नहीं देखा','Not Visited')+'</span>'
+ +'<span><i class="szp-dot" style="background:#ff9800;border-color:#ff9800"></i>'+L('Review चिह्नित','Marked')+'</span>'
+ +'</div></div></div></div>'
+ +'<div class="szp-actions">'
+ +'<button type="button" class="szp-btn" onclick="szpMove(-1)"'+(q.idx===0?' disabled':'')+'>← '+L('पिछला','Previous')+'</button>'
+ +'<button type="button" class="szp-btn'+(marked?' on':'')+'" onclick="szpMark()">🔖 '+L('Review के लिए चिह्नित करो','Mark for Review')+'</button>'
+ +'<button type="button" class="szp-btn" onclick="szpClear()"'+(sel==null?' disabled':'')+'>↻ '+L('जवाब साफ़ करो','Clear Answer')+'</button>'
+ +(q.idx<q.qs.length-1
+   ?'<button type="button" class="szp-btn szp-next" onclick="szpMove(1)">'+L('अगला सवाल','Next Question')+' →</button>'
+   :'<button type="button" class="szp-btn szp-next" onclick="schSubmitQuiz()">'+L('जमा करो','Submit')+' ✓</button>')
+ +'</div></div>'+footerHtml()+'</div>';
+ return h;
+}
+function startClock(){
+ clearInterval(schQuizInt);
+ if(!schQuiz||!schQuiz.minutes||schQuiz.done)return;
+ schQuizInt=setInterval(function(){
+  if(!schQuiz||schQuiz.done){clearInterval(schQuizInt);return;}
+  var left=schQuiz.endsAt-Date.now();
+  var c1=document.getElementById('szpClock'),c2=document.getElementById('szpBigClock'),
+      fill=document.getElementById('szpTfill'),bar=document.getElementById('szpTbar');
+  if(!c2){clearInterval(schQuizInt);return;}
+  if(c1)c1.textContent=fmt(left);
+  c2.textContent=fmt(left);
+  if(fill)fill.style.width=Math.max(0,Math.min(100,left/(schQuiz.minutes*60000)*100))+'%';
+  if(bar&&left<60000)bar.classList.add('low');
+  if(left<=0){clearInterval(schQuizInt);if(window.schSubmitQuiz)schSubmitQuiz();}
+ },500);
+}
+window.szpGoto=function(i){
+ if(!schQuiz||schQuiz.done)return;
+ schQuiz.idx=Math.min(schQuiz.qs.length-1,Math.max(0,i));
+ schRenderQuiz();
+};
+window.szpMove=function(d){if(schQuiz)window.szpGoto(schQuiz.idx+d);};
+window.szpMark=function(){
+ if(!schQuiz||schQuiz.done)return;
+ schQuiz.marked=schQuiz.marked||{};
+ schQuiz.marked[schQuiz.idx]=!schQuiz.marked[schQuiz.idx];
+ schRenderQuiz();
+};
+window.szpClear=function(){
+ if(!schQuiz||schQuiz.done)return;
+ delete schQuiz.answers[schQuiz.idx];
+ delete schQuiz.checked[schQuiz.idx];
+ schRenderQuiz();
+};
+/* ----- purane engine se jodna (result/progress waisa hi) ----- */
+window.schRenderQuiz=function(){
+ var box=document.getElementById('schQuizBox');
+ if(!box||!schQuiz)return;
+ if(schQuiz.done||schQuiz.mode==='test'){origRenderQuiz();return;}
+ clearInterval(schQuizInt);
+ box.innerHTML=quizHtml();
+ startClock();
+};
+window.schAnswer=function(i){
+ if(!schQuiz||schQuiz.done)return;
+ if(schQuiz.mode==='test'){origAnswer(i);return;}
+ schQuiz.answers[schQuiz.idx]=i;
+ schQuiz.checked[schQuiz.idx]=true;
+ schQuiz.wrongRecorded=schQuiz.wrongRecorded||{};
+ var q=schQuiz.qs[schQuiz.idx];
+ if(i!==q.ans&&!schQuiz.wrongRecorded[schQuiz.idx]){
+  schQuiz.wrongRecorded[schQuiz.idx]=true;
+  try{
+   progress.wrong.unshift({q:q.q,opts:q.opts,right:q.ans,expl:q.expl,date:new Date().toLocaleDateString('hi-IN')});
+   progress.wrong=progress.wrong.slice(0,100);saveProgress();
+  }catch(e){}
+ }
+ schRenderQuiz();
+};
+window.schStartChapterQuiz=function(timed){
+ if(timed){origStartChapter(true);return;}
+ if(!schChapter){origStartChapter(false);return;}
+ var r;
+ try{r=schChapterQs(schChapter);}catch(e){r={qs:[]};}
+ if(!r.qs.length){alert(L('इस chapter के सवाल अभी तैयार नहीं हैं।','Questions for this chapter are not ready yet.'));return;}
+ pending=makePending('Class '+schClass+' '+schSubject+' — '+schChapter+' Practice',r.qs,
+  {mode:'practice',chapter:schChapter});
+ schView='practice';renderSchool();
+ var el=document.getElementById('panel-school');
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.schStartQuiz=function(title,qs,minutes,meta){
+ meta=meta||{};
+ var mode=meta.mode||((minutes&&/Test|Paper/i.test(title))?'test':'practice');
+ if(mode==='test'){origStartQuiz(title,qs,minutes,meta);return;}
+ if(!qs||!qs.length){alert(L('सवाल अभी तैयार नहीं हैं।','Questions are not ready yet.'));return;}
+ pending=makePending(title,qs,meta);
+ schView='practice';renderSchool();
+ var el=document.getElementById('panel-school');
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.schPracticeHtml=function(){
+ if(pending)return setupHtml(pending);
+ if(schChapter){
+  var r;
+  try{r=schChapterQs(schChapter);}catch(e){r={qs:[]};}
+  pending=makePending('Class '+schClass+' '+schSubject+' — '+schChapter+' Practice',r.qs,
+   {mode:'practice',chapter:schChapter});
+  return setupHtml(pending);
+ }
+ return origPracticeHtml();
+};
+window.schTryAgain=function(){
+ if(schQuiz&&schQuiz.mode!=='test'&&lastPractice){
+  cfg={count:lastPractice.cfg.count,minutes:lastPractice.cfg.minutes,level:lastPractice.cfg.level};
+  startWith(lastPractice.pending,lastPractice.selected);
+  return;
+ }
+ if(origTryAgain)origTryAgain();
+};
+var origGo=window.schGo;
+if(origGo){window.schGo=function(view){if(view!=='quiz')pending=null;origGo(view);};}
+})();
+</script>
+<!-- School inner tools photo theme, soft medium colours 2026-12-19 -->
+<style id="sz-school-inner-theme-css">
+#schoolApp.sz-inner{--th-blue:#6f9fd8;--th-blue-d:#4a7ab5;--th-green:#5cb98a;--th-green-d:#3f9a6e;--th-orange:#f2a65a;--th-red:#e07a7a;--th-purple:#9a8ad4;--th-ink:#2b3f5c;--th-mut:#6b7f9c;--th-line:#dce9f7;color:var(--th-ink)}
+#schoolApp.sz-inner .schp-top,#schoolApp.sz-inner .schp-banner,#schoolApp.sz-inner .schi-top{display:none!important}
+#schoolApp.sz-inner .schi-wrap{max-width:1080px;color:var(--th-ink)}
+.szth-head{max-width:1080px;margin:0 auto 14px;background:linear-gradient(180deg,#ffffff,#f4f9ff);border:1.5px solid var(--th-line);border-radius:20px;box-shadow:0 6px 20px rgba(90,130,180,.10);padding:14px 18px 12px}
+.szth-head.wide{max-width:none}
+.szth-top{display:flex;align-items:center;gap:12px}
+.szth-book{flex:none;width:52px;height:52px;border-radius:15px;background:#e8f1fc;display:flex;align-items:center;justify-content:center;font-size:30px}
+.szth-brand{flex:1;min-width:0}
+.szth-brand b{display:block;font-size:24px;line-height:1.12;color:#33527d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.szth-brand span{display:block;font-size:14.5px;color:var(--th-mut);margin-top:2px}
+.szth-lang{flex:none;border:1.5px solid var(--th-line);background:#fff;color:#33527d;border-radius:999px;padding:8px 11px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.szth-bell{flex:none;border:0;background:transparent;font-size:24px;cursor:pointer;padding:6px}
+.szth-student{flex:none;display:flex;align-items:center;gap:7px;max-width:190px;border:1.5px solid var(--th-line);background:#fff;color:#33527d;border-radius:999px;padding:9px 14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.szth-student span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.szth-crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:15px;color:var(--th-mut)}
+.szth-crumb button{border:0;background:none;padding:2px;font:inherit;color:var(--th-mut);cursor:pointer}
+.szth-crumb button:hover{color:var(--th-blue-d);text-decoration:underline}
+.szth-title{display:flex;align-items:center;gap:15px;margin-top:13px;flex-wrap:wrap}
+.szth-ticon{flex:none;width:58px;height:58px;border-radius:16px;background:#eaf3fd;display:flex;align-items:center;justify-content:center;font-size:32px}
+.szth-title h2{margin:0;font-size:29px;line-height:1.15;color:#2b3f5c}
+.szth-title p{margin:4px 0 0;font-size:16px;color:var(--th-mut);line-height:1.45}
+.szth-tpill{margin-left:auto;background:#eef5fd;border:1.5px solid var(--th-line);color:#33527d;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:800}
+/* generic inner cards/buttons — soft medium rang */
+#schoolApp.sz-inner .schp-subcard{background:linear-gradient(180deg,#ffffff,#fbfdff);border-color:var(--th-line);box-shadow:0 6px 20px rgba(90,130,180,.09);border-radius:20px;padding:20px}
+#schoolApp.sz-inner .schp-subcard>h3:first-child{display:none}
+#schoolApp.sz-inner .schp-back{background:linear-gradient(100deg,#e58f8f,#dd7676);box-shadow:0 4px 12px rgba(221,118,118,.25)}
+#schoolApp.sz-inner h3,#schoolApp.sz-inner h4{color:#33527d}
+#schoolApp.sz-inner .acard{background:#fff;border-color:var(--th-line);border-radius:16px;box-shadow:0 3px 12px rgba(90,130,180,.07);padding:16px}
+#schoolApp.sz-inner .grid2{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+#schoolApp.sz-inner .abtn{background:linear-gradient(100deg,#7aa7e0,#5b8fd6);border-radius:12px;box-shadow:0 4px 12px rgba(91,143,214,.22)}
+#schoolApp.sz-inner .abtn.green{background:linear-gradient(100deg,#63b98d,#45a173);box-shadow:0 4px 12px rgba(69,161,115,.22)}
+#schoolApp.sz-inner .abtn.yellow{background:#f7d774;color:#5b4a1f;box-shadow:none}
+#schoolApp.sz-inner .abtn.red{background:linear-gradient(100deg,#e58f8f,#dd7676)}
+#schoolApp.sz-inner .abtn.light{background:#eef5fd;color:#33527d;box-shadow:none;border:1.5px solid var(--th-line)}
+#schoolApp.sz-inner .chip{border-color:var(--th-line);background:#f4f9ff;color:#33527d}
+#schoolApp.sz-inner .chip.on{background:#7aa7e0;border-color:#7aa7e0;color:#fff}
+#schoolApp.sz-inner .ainput,#schoolApp.sz-inner .aselect,#schoolApp.sz-inner .atext{border-color:var(--th-line);border-radius:12px;background:#fbfdff}
+#schoolApp.sz-inner .ainput:focus,#schoolApp.sz-inner .aselect:focus,#schoolApp.sz-inner .atext:focus{outline:2px solid #bcd4f2;border-color:#9dbfe6}
+#schoolApp.sz-inner .alabel{color:#33527d}
+#schoolApp.sz-inner .notebox{background:linear-gradient(135deg,#ffffff,#fff6ec)!important;border-color:#f0c9a3!important;border-radius:14px}
+#schoolApp.sz-inner span[style*="ffd9a8"]{background:#ffe3c2!important}
+#schoolApp.sz-inner .progressbar{background:#e6eef8}
+#schoolApp.sz-inner .progressbar i{background:linear-gradient(90deg,#63b98d,#45a173)}
+#schoolApp.sz-inner .stat{border:1.5px solid var(--th-line);border-radius:16px;background:#eef5fd}
+#schoolApp.sz-inner .stat:nth-child(2){background:#eaf7ef}
+#schoolApp.sz-inner .stat:nth-child(3){background:#fff6e8}
+#schoolApp.sz-inner .stat:nth-child(4){background:#f1eefb}
+#schoolApp.sz-inner .stat:nth-child(5){background:#fdeef2}
+#schoolApp.sz-inner .stat:nth-child(6){background:#eaf7f7}
+#schoolApp.sz-inner .stat b{color:#33527d}
+#schoolApp.sz-inner .ffront{background:#eef5fd;color:#33527d;border-color:var(--th-line)}
+#schoolApp.sz-inner .fback{background:#eaf7ef;color:#2f6b4c;border-color:#c4e6d2}
+#schoolApp.sz-inner .formula{background:linear-gradient(100deg,#7aa7e0,#5b8fd6)}
+#schoolApp.sz-inner .tag{background:#eef5fd;color:#33527d}
+/* schi inner pages */
+#schoolApp.sz-inner .schi-card{border-color:var(--th-line);box-shadow:0 6px 20px rgba(90,130,180,.09);border-radius:20px}
+#schoolApp.sz-inner .schi-class{color:#2b3f5c}
+#schoolApp.sz-inner .schi-banner{background:linear-gradient(100deg,#7aa7e0,#5b8fd6 60%,#7fb0e2);box-shadow:0 7px 20px rgba(91,143,214,.22)}
+#schoolApp.sz-inner .schi-available{background:#63b98d}
+#schoolApp.sz-inner .schi-available.soon{background:#f7d774;color:#5b4a1f}
+#schoolApp.sz-inner .schi-tab{background:#eef5fd;color:#33527d}
+#schoolApp.sz-inner .schi-tab.on{background:#7aa7e0;box-shadow:0 4px 12px rgba(122,167,224,.28)}
+#schoolApp.sz-inner .schi-yellow{background:linear-gradient(135deg,#ffffff,#fff6ec);border:1.5px solid #f0c9a3}
+#schoolApp.sz-inner .schi-primary{background:linear-gradient(100deg,#7aa7e0,#5b8fd6);box-shadow:0 6px 16px rgba(91,143,214,.24)}
+#schoolApp.sz-inner .schi-small{border-color:var(--th-line);background:#f4f9ff;color:#33527d}
+#schoolApp.sz-inner .schi-small.green{background:#eaf7ef;border-color:#c4e6d2;color:#2f6b4c}
+#schoolApp.sz-inner .schi-headicon{background:#eaf3fd;color:#5b8fd6}
+#schoolApp.sz-inner .schi-head h3{color:#2b3f5c}
+#schoolApp.sz-inner .schi-head p{color:var(--th-mut)}
+#schoolApp.sz-inner .schi-pills{background:#f0f6fd}
+#schoolApp.sz-inner .schi-pill{color:#33527d;border-right-color:var(--th-line)}
+#schoolApp.sz-inner .schi-prev{background:#eef5fd;color:#33527d}
+#schoolApp.sz-inner .schi-next{background:#7aa7e0;box-shadow:0 5px 14px rgba(122,167,224,.26)}
+#schoolApp.sz-inner .schi-question b,#schoolApp.sz-inner .schi-question p{color:#2b3f5c}
+#schoolApp.sz-inner .schi-opt{border-color:var(--th-line);color:#2b3f5c}
+#schoolApp.sz-inner .schi-opt.sel{border-color:#9dbfe6;background:#f0f6fd;color:#33527d;box-shadow:0 0 0 1px #9dbfe6 inset}
+#schoolApp.sz-inner .schi-opt.sel .mark{background:#7aa7e0}
+#schoolApp.sz-inner .schi-opt.right{border-color:#8fd0ab;background:#effaf2;color:#2f6b4c;box-shadow:0 0 0 1px #8fd0ab inset}
+#schoolApp.sz-inner .schi-opt.right .mark{background:#5cb98a}
+#schoolApp.sz-inner .schi-opt.wrong{border-color:#eeb3b3;background:#fdf1f1;color:#8f4a4a;box-shadow:0 0 0 1px #eeb3b3 inset}
+#schoolApp.sz-inner .schi-opt.wrong .mark{background:#e07a7a}
+#schoolApp.sz-inner .schi-palette button{border-color:var(--th-line);color:#33527d}
+#schoolApp.sz-inner .schi-palette button.done{background:#dcebfb}
+#schoolApp.sz-inner .schi-palette button.cur{background:#7aa7e0;border-color:#7aa7e0}
+#schoolApp.sz-inner .schi-num{background:#7aa7e0}
+#schoolApp.sz-inner .schi-row:nth-of-type(4n+2) .schi-num{background:#63b98d}
+#schoolApp.sz-inner .schi-row:nth-of-type(4n+3) .schi-num{background:#f2a65a}
+#schoolApp.sz-inner .schi-row:nth-of-type(4n) .schi-num{background:#9a8ad4}
+#schoolApp.sz-inner .schi-row{border-bottom-color:#e7eff8}
+#schoolApp.sz-inner .schi-rowbtn{background:linear-gradient(100deg,#63b98d,#45a173)}
+#schoolApp.sz-inner .schi-rowbtn.blue{background:linear-gradient(100deg,#7aa7e0,#5b8fd6)}
+#schoolApp.sz-inner .schi-soon .big{color:#d96a6a}
+#schoolApp.sz-inner .schi-circle{filter:saturate(.68) brightness(1.05)}
+#schoolApp.sz-inner .schi-pass.good{background:#eaf7ef;color:#2f6b4c}
+#schoolApp.sz-inner .schi-pass.bad{background:#fff6e8;color:#8a6420}
+/* practice set soft rang */
+#schoolApp.sz-inner .szp-root{border-color:var(--th-line);box-shadow:0 8px 24px rgba(90,130,180,.12)}
+#schoolApp.sz-inner .szp-header{background:linear-gradient(100deg,#5b84b8,#7aa7d4)}
+#schoolApp.sz-inner .szp-footer{background:linear-gradient(100deg,#5b84b8,#7aa7d4)}
+#schoolApp.sz-inner .szp-brand span{color:#e3eefb}
+#schoolApp.sz-inner .szp-qbar{background:linear-gradient(100deg,#648cbd,#7aa7d4)}
+#schoolApp.sz-inner .szp-next{background:linear-gradient(100deg,#7aa7e0,#5b8fd6);border-color:#5b8fd6;box-shadow:0 6px 16px rgba(91,143,214,.24)}
+#schoolApp.sz-inner .szp-start{background:linear-gradient(100deg,#63b98d,#45a173);border-color:#45a173}
+#schoolApp.sz-inner .szp-pbtn.cur{background:#5cb98a;border-color:#5cb98a;box-shadow:0 0 0 3px #cdeeda}
+#schoolApp.sz-inner .szp-pbtn.answered{background:#93b8e4;border-color:#93b8e4}
+#schoolApp.sz-inner .szp-pbtn.marked{background:#f2a65a;border-color:#f2a65a}
+#schoolApp.sz-inner .szp-markbtn.on{background:#f2a65a}
+#schoolApp.sz-inner .szp-btn.on{background:#fff6e8;border-color:#f2c49b}
+#schoolApp.sz-inner .szp-tbar i{background:#5cb98a}
+#schoolApp.sz-inner .szp-tbar.low i{background:#e07a7a}
+#schoolApp.sz-inner .szp-opt.right{border-color:#8fd0ab;background:#effaf2}
+#schoolApp.sz-inner .szp-opt.right .szp-omark{background:#5cb98a}
+#schoolApp.sz-inner .szp-opt.wrong{border-color:#eeb3b3;background:#fdf1f1}
+#schoolApp.sz-inner .szp-opt.wrong .szp-omark{background:#e07a7a}
+#schoolApp.sz-inner .szp-tip .info{background:#7aa7e0}
+#schoolApp.sz-inner .szp-tip b.tiptitle{color:#4a7ab5}
+#schoolApp.sz-inner .szp-books{background:#ffe9a8}
+@media(max-width:640px){
+ .szth-head{padding:12px 14px 10px;border-radius:17px}
+ .szth-book{width:44px;height:44px;font-size:25px;border-radius:13px}
+ .szth-brand b{font-size:19px}.szth-brand span{font-size:12.5px}
+ .szth-student{max-width:118px;padding:8px 10px;font-size:13.5px}
+ .szth-lang{padding:7px 8px;font-size:13px}
+ .szth-bell{font-size:20px;padding:4px}
+ .szth-title h2{font-size:23px}.szth-title p{font-size:14.5px}
+ .szth-ticon{width:48px;height:48px;font-size:27px}
+ .szth-tpill{margin-left:0}
+ #schoolApp.sz-inner .schp-subcard{padding:15px;border-radius:17px}
+}
+</style>
+<script id="sz-school-inner-theme-js">
+(function(){
+'use strict';
+if(window.__szInnerTheme)return;window.__szInnerTheme=true;
+var origRender=window.renderSchool;
+if(!origRender)return;
+function lang(){try{return window.szNoteLang()==='en'?'en':'hi';}catch(e){return 'hi';}}
+function L(hi,en){return lang()==='en'?en:hi;}
+function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var TOOLS={
+ library:['📚','Digital Books Library','डिजिटल किताब लाइब्रेरी','Explore, Read and Learn — All Your Study Resources in One Place','सारी study किताबें एक जगह पढ़ो और download करो',1],
+ papers:['📄','Previous Year Papers','पिछले साल के पेपर','Practice papers and official sample papers, clearly labelled','Practice paper और official sample paper — दोनों साफ़ label के साथ',1],
+ dashboard:['📈','Performance Dashboard','परफ़ॉर्मेंस डैशबोर्ड','Your real progress — tests, score and accuracy','तुम्हारी असली progress — test, score और accuracy',1],
+ planner:['🗓️','Study Planner','स्टडी प्लानर','Small steps lead to big success!','छोटे कदम, बड़ी सफलता!',1],
+ doubt:['❓','Doubt Solver','शंका समाधान','Ask your doubt in easy language','अपना doubt आसान भाषा में पूछो',1],
+ revision:['🔁','Smart Revision','स्मार्ट दोहराई','Formula and main points before the exam','Exam से पहले formula और मुख्य बिंदु दोहराओ',1],
+ flashcards:['🃏','Flashcards','फ़्लैशकार्ड','Tap the card and the answer will flip and show','Card पर tap करो, जवाब पलट कर दिखेगा',1],
+ bookmarks:['🔖','My Bookmarks','मेरे बुकमार्क','Your saved chapters and questions','तुम्हारे save किए chapter और सवाल',1],
+ admin:['🛠️','Admin Panel','एडमिन पैनल','Only for admin login','सिर्फ़ admin login के लिए',1],
+ notes:['📝','Chapter Notes','अध्याय नोट्स','','',0],
+ practice:['🎯','Practice Sets','अभ्यास सेट','','',0],
+ testseries:['🏆','Online Test Series','ऑनलाइन टेस्ट सीरीज़','','',0],
+ testintro:['🏆','Chapter Test','अध्याय टेस्ट','','',0],
+ video:['▶️','Video Learning','वीडियो पढ़ाई','','',0],
+ chapter:['📖','Chapter','अध्याय','','',0],
+ quiz:['🎯','Practice Set','अभ्यास सेट','','',0]
+};
+function studentName(){
+ try{
+  var u=window.szUser;
+  if(u&&(u.displayName||u.email))return String(u.displayName||u.email).split('@')[0];
+  if(typeof progress!=='undefined'&&progress.name)return progress.name;
+ }catch(e){}
+ return 'Student';
+}
+window.szthBell=function(){
+ if(window.schPhotoBell){window.schPhotoBell();return;}
+ if(window.toastMsg)toastMsg(L('अभी कोई नई सूचना नहीं है।','No new notification yet.'));
+};
+window.szthProfile=function(){if(window.showPanel)showPanel('profile');};
+window.szthHome=function(){if(window.schGo)schGo('home');};
+window.szthDashboard=function(){if(window.schGo)schGo('dashboard');};
+function decorate(){
+ var box=document.getElementById('schoolApp');
+ if(!box||typeof schView==='undefined')return;
+ var inner=schView&&schView!=='home';
+ box.classList.toggle('sz-inner',!!inner);
+ if(!inner)return;
+ if(box.querySelector('.szp-root'))return;
+ if(box.querySelector('.szth-head'))return;
+ var t=TOOLS[schView]||['📖','School Learning','स्कूल पढ़ाई','','',0];
+ var wide=!!box.querySelector('.schp-subcard');
+ var head=document.createElement('div');
+ head.className='szth-head'+(wide?' wide':'');
+ var h='<div class="szth-top"><div class="szth-book">📖</div>'
+ +'<div class="szth-brand"><b>MNP Student Zone</b><span>Learn • Practice • Grow</span></div>'
+ +'<select class="szth-lang" aria-label="Language" onchange="setNoteLang(this.value)">'
+ +'<option value="hi"'+(lang()==='hi'?' selected':'')+'>हिंदी</option>'
+ +'<option value="en"'+(lang()==='en'?' selected':'')+'>English</option></select>'
+ +'<button type="button" class="szth-bell" aria-label="Notifications" onclick="szthBell()">🔔</button>'
+ +'<button type="button" class="szth-student" onclick="szthProfile()">👤 <span>'+esc2(studentName())+'</span> ▾</button></div>'
+ +'<div class="szth-crumb"><button type="button" aria-label="Home" onclick="szthHome()">⌂</button><span>›</span>'
+ +'<button type="button" onclick="szthDashboard()">'+L('डैशबोर्ड','Dashboard')+'</button><span>›</span>'
+ +'<span>'+esc2(L(t[2],t[1]))+'</span></div>';
+ if(t[5]){
+  h+='<div class="szth-title"><div class="szth-ticon">'+t[0]+'</div><div>'
+  +'<h2>'+esc2(L(t[2],t[1]))+'</h2><p>'+esc2(L(t[4],t[3]))+'</p></div>'
+  +'<span class="szth-tpill">Class '+esc2(schClass)+' • '+esc2(schSubject)+'</span></div>';
+ }
+ head.innerHTML=h;
+ box.insertBefore(head,box.firstChild);
+}
+window.renderSchool=function(){
+ origRender();
+ try{decorate();}catch(e){}
+};
+try{decorate();}catch(e){}
+})();
+</script>
 </body></html>
