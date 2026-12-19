@@ -265,7 +265,7 @@ mark{background:#ffd9a8;color:inherit;padding:1px 4px;border-radius:4px}
 </head><body>
 <header><div class="logo"><span class="tri">🔱</span><span><b>MNP</b><small>Mahakal Net Point</small></span></div>
 <div class="divider"></div><div class="brand"><b>MNP Student Zone</b><span>पढ़ाई अब सबके लिए मुफ्त!</span></div>
-<div class="sp"></div><span class="bell">🔔</span><button class="login" onclick="location.hash='login';showPanel('login\')">👤 Login / Register</button></header>
+<div class="sp"></div><span class="bell">🔔</span><button class="login" onclick="location.hash='login';showPanel('login')">👤 Login / Register</button></header>
 
 <div class="switch">
 <a class="pill green" href="./">🎓 Student Zone ✓</a>
@@ -297,11 +297,11 @@ mark{background:#ffd9a8;color:inherit;padding:1px 4px;border-radius:4px}
 <label class="alabel">Mobile Number (Register ke liye, chaaho to)</label><input class="ainput" id="authMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 ankon ka mobile number">
 <label class="alabel">Email</label><input class="ainput" id="authEmail" type="email" placeholder="email@example.com">
 <label class="alabel">Password (kam se kam 6 akshar)</label><input class="ainput" id="authPass" type="password" placeholder="Password">
-<button class="abtn green" onclick="szAuth('register\')">✅ Naya Account Banao</button>
-<button class="abtn" onclick="szAuth('login\')">▶ Login Karo</button>
-<button class="abtn light" onclick="szAuth('forgot\')">Password Bhool Gaye?</button>
+<button class="abtn green" onclick="szAuth('register')">✅ Naya Account Banao</button>
+<button class="abtn" onclick="szAuth('login')">▶ Login Karo</button>
+<button class="abtn light" onclick="szAuth('forgot')">Password Bhool Gaye?</button>
 </div>
-<button class="abtn red" id="logoutBtn" style="display:none" onclick="szAuth('logout\')">Logout</button>
+<button class="abtn red" id="logoutBtn" style="display:none" onclick="szAuth('logout')">Logout</button>
 <p id="authMsg"></p></section>
 
 <section class="apppanel" id="panel-profile"><div id="profileApp"></div></section>
@@ -3425,12 +3425,13 @@ const MATHS_TOPICS=[
  {n:'BODMAS',f:'Bracket → Of → Divide → Multiply → Add → Subtract',trick:'Pehle bracket, phir bhaag-guna, aakhir me jod-ghatao.',ex:'10 + 6 ÷ 2 × 3 = 10 + 9 = 19'}
 ];
 function renderMaths(){
+ if(!$('mathsView'))return;
  var _mc=$('mathsChips');if(_mc)_mc.innerHTML=MATHS_TOPICS.map(m=>'<button class="chip" onclick="openMaths(\''+m.n+'\')">'+m.n+'</button>').join('')
  +'<button class="chip" onclick="startTest(\'Maths Practice Test\',pickQs([\'math\'],15),15,\'mathszone\')">📝 Maths Test Do</button>';
  openMaths('Percentage');
 }
 function openMaths(n){
- const m=MATHS_TOPICS.find(x=>x.n===n);if(!m)return;
+ const m=MATHS_TOPICS.find(x=>x.n===n);if(!m||!$('mathsView'))return;
  $('mathsView').innerHTML='<div class="acard"><h3>🧮 '+m.n+'</h3><div class="formula">'+esc(mathsNote(m,0))+'</div>'
  +'<p><b>⚡ '+szL('आसान Trick','Easy Trick')+':</b> '+esc(mathsNote(m,1))+'</p><p><b>✏️ '+szL('उदाहरण','Example')+':</b> '+esc(mathsNote(m,2))+'</p>'
  +'<button class="abtn green" onclick="startTest(\'Maths Practice\',pickQs([\'math\'],10),10,\'mathspractice\')">📝 Practice Sawal Karo</button></div>';
@@ -3444,12 +3445,13 @@ const REASON_TOPICS=[
  {n:'Calendar',t:'Aam saal me 1 odd day, leap year me 2 odd day. 400 saal me odd day 0 hota hai.',ex:'1 Jan Somvaar ho to aam saal ka 31 Dec bhi Somvaar hoga'}
 ];
 function renderReasoning(){
+ if(!$('reasonChips')||!$('reasonView'))return;
  $('reasonChips').innerHTML=REASON_TOPICS.map(m=>'<button class="chip" onclick="openReason(\''+m.n+'\')">'+m.n+'</button>').join('')
  +'<button class="chip" onclick="startTest(\'Reasoning Test\',pickQs([\'reasoning\'],15),15,\'reasonzone\')">📝 Reasoning Test Do</button>';
  openReason('Number Series');
 }
 function openReason(n){
- const m=REASON_TOPICS.find(x=>x.n===n);if(!m)return;
+ const m=REASON_TOPICS.find(x=>x.n===n);if(!m||!$('reasonView'))return;
  $('reasonView').innerHTML='<div class="acard"><h3>🧠 '+m.n+'</h3><p><b>'+szL('समझो','Understand')+':</b> '+esc(reasonNote(m,0))+'</p><p><b>✏️ '+szL('उदाहरण','Example')+':</b> '+esc(reasonNote(m,1))+'</p>'
  +'<button class="abtn green" onclick="startTest(\'Reasoning Practice\',pickQs([\'reasoning\'],10),10,\'reasonpractice\')">📝 Practice Sawal Karo</button></div>';
 }
@@ -3678,7 +3680,7 @@ function makeResume(){
  +'<button class="abtn" onclick="printHtml(document.getElementById(\'resumeCard\').outerHTML)">🖨️ Print / PDF Save Karo</button>';
 }
 function printHtml(html){
- const w=window.open('','_blank');w.document.write('<html><head><title>Mahakal Net Point</title></head><body style="font-family:sans-serif;padding:30px">'+html+'</body></html>');
+ const w=window.open('','_blank');if(!w){alert('Popup band hai — browser me popup allow karke fir try karo.');return;}w.document.write('<html><head><title>Mahakal Net Point</title></head><body style="font-family:sans-serif;padding:30px">'+html+'</body></html>');
  w.document.close();setTimeout(()=>w.print(),400);
 }
 function loadImg(file,cb){if(!file)return;const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>cb(img);img.src=e.target.result;};r.readAsDataURL(file);}
@@ -3741,7 +3743,7 @@ document.addEventListener('DOMContentLoaded',szInit);
 const MT_EXAMS=['Haryana CET Group C','Haryana CET Group D','Haryana CET Mains','Haryana Police'];
 const MT_SUBS=[['haryanagk','Haryana GK','🌾'],['indiagk','General Knowledge','🇮🇳'],['science','General Science','🔬'],['maths','Mathematics','🧮'],['reasoning','Reasoning','🧠'],['hindi','Hindi','📖'],['english','English','🔤'],['computer','Computer Knowledge','💻'],['current','Current Affairs','📰'],['history','History','🏛️'],['geography','Geography','🗺️'],['polity','Polity','⚖️']];
 const MT_CATS=[['full','🏆','Full Length Mock Tests'],['subject','📚','Subject-wise Tests'],['chapter','📖','Chapter-wise Tests'],['daily','📅','Daily Test Challenge'],['speed','⚡','Speed Tests'],['pyq','📄','Previous Year Paper Tests'],['hgk','🌾','Haryana GK Tests'],['maths','🧮','Maths Tests'],['reasoning','🧠','Reasoning Tests'],['revision','🔁','Revision / Weak Topic Tests']];
-let MT={view:'home',test:null,active:null,result:null,reviewIdx:0,filter:{q:'',exam:'all',cat:'all',sub:'all',diff:'all',status:'all',sort:'latest'},lang:'hi',drawer:false,adminMsg:'',csvPreview:null};
+let MT={view:'home',test:null,active:null,result:null,reviewIdx:0,filter:{q:'',exam:'all',cat:'all',sub:'all',diff:'all',status:'all',sort:'latest'},lang:'hi',drawer:false,adminMsg:'',csvPreview:null};window.MT=MT;
 function mtState(){if(!progress.mockAdv)progress.mockAdv={attempts:[],active:null,bookmarks:[],optIn:false,notifRead:[],lang:'hi'};const s=progress.mockAdv;s.attempts=s.attempts||[];s.bookmarks=s.bookmarks||[];s.notifRead=s.notifRead||[];return s;}
 function mtAdmin(){return store.get('mockAdmin',{tests:[],questions:[],notifs:[]});}
 function mtSaveAdmin(d){store.set('mockAdmin',d);}
@@ -5597,6 +5599,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(MAP[h0])openSection(MAP[h0],false);else goHome(false);
 })();
 </script>
+<script>if(!window.szAuth){window.szAuth=function(){alert('Login system load ho raha hai, internet check karke thodi der me fir try karo.');};}</script>
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -10463,12 +10466,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="sz-chapter-notes-pdf-js">
 /* Chapter Notes PDF (apne notes, handwritten design) — Read dabate hi seedha PDF khulta hai,
    beech wala option page nahi (Prince order 2026-12-19). PDF viewer me upar Download button hai.
-   Class 10 saare subject + Class 11 Science (Physics 14, Chemistry 9, Biology 19, Maths 13) + Class 12 Science/Commerce/Arts (Accountancy 8, Business Studies 11, Economics 11, History 13, Geography 9, Political Science 17, Hindi 6, English 6) taiyaar, Hindi/English medium ke hisaab se. */
+   Class 10 saare subject + Class 11 Science+Commerce+Arts (Physics 14, Chemistry 9, Biology 19, Maths 13, Accountancy 8, Business Studies 10, Economics 14, History 7, Geography 14, Political Science 17, Hindi 6, English 6) + Class 12 Science/Commerce/Arts (Accountancy 8, Business Studies 11, Economics 11, History 13, Geography 9, Political Science 17, Hindi 6, English 6) taiyaar, Hindi/English medium ke hisaab se. */
 window.szNotesPdfPath=function(idx){
  try{
   var MAP10={'Maths':['maths',13],'Computer':['computer',5],'Science':['science',13],'Social Science':['social-science',6],'Hindi':['hindi',8],'English':['english',8],'Sanskrit':['sanskrit',5]};
   var MAP12={'Physics':['physics',14],'Chemistry':['chemistry',11],'Biology':['biology',13],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',11],'Economics':['economics',11],'History':['history',13],'Geography':['geography',9],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]};
-  var MAP11={'Physics':['physics',14],'Chemistry':['chemistry',9],'Biology':['biology',19],'Maths':['maths',13]};
+  var MAP11={'Physics':['physics',14],'Chemistry':['chemistry',9],'Biology':['biology',19],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',10],'Economics':['economics',14],'History':['history',7],'Geography':['geography',14],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]};
   var MAP=(+schClass===12)?MAP12:((+schClass===11)?MAP11:((+schClass===10)?MAP10:null));if(!MAP)return null;
   var m=MAP[schSubject];var subj=m?m[0]:null;
   if(!subj)return null;
