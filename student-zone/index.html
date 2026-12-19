@@ -11852,6 +11852,9 @@ window.ceCheckWrong=function(i,o,btn){
 .pt-brandline{margin-top:14px;color:#44597a;font-size:15px;font-weight:700}
 @media(max-width:1100px){.pt-cards4{grid-template-columns:repeat(2,1fr)}.pt-tabs5{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.pt-cards4{grid-template-columns:1fr}.pt-tabs5{grid-template-columns:1fr 1fr}}
+.pt-cards5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:18px}.pt-train{font-size:52px;line-height:1.15;background:linear-gradient(180deg,#bae6fd,#e0f2fe);border-radius:14px;padding:14px 4px}.pt-card .pt-head{background:#0b2a5b;color:#fff;border-radius:10px;padding:12px 8px;margin-top:10px}.pt-card .pt-head h3{color:#fff;margin:0;font-size:22px}.pt-card .pt-head .tag{color:#cfe4ff;margin:2px 0 0;font-size:14px}
+@media(max-width:1100px){.pt-cards5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.pt-cards5{grid-template-columns:1fr}}
 </style>
 <script id="sz-portal-js">
 (function(){
@@ -11876,16 +11879,26 @@ var HSSC=[
  {id:'police',n:'Haryana Police',tag:'(Constable / SI)',ic:'👮',c:'#db2777',bg:'linear-gradient(160deg,#fce7f3,#fdf2f8)',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','science','current']},
  {id:'other',n:'Other HSSC Exams',tag:'(Patwari, Gram Sachiv etc.)',ic:'🪪',c:'#d97706',bg:'linear-gradient(160deg,#fef3c7,#fffbeb)',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','computer','geography','current']}
 ];
-var P=window.__portal={kind:'army',force:'army',exam:'Agniveer General Duty (GD)',ssc:'cgl',hssc:'groupc',hsscTab:'popular',active:false,sub:'indiagk',chap:0,mock:null};
+var RAIL=[
+ {id:'groupd',n:'Railway Group D',tag:'(RRB Level 1)',ic:'🚂',c:'#dc2626',bg:'linear-gradient(160deg,#fee2e2,#fff7ed)',subs:['maths','reasoning','science','indiagk','current']},
+ {id:'ntpc',n:'RRB NTPC',tag:'(Graduate & Undergraduate)',ic:'🚆',c:'#1565d8',bg:'linear-gradient(160deg,#dbeafe,#eff6ff)',subs:['maths','reasoning','indiagk','current','computer']},
+ {id:'station',n:'Station Master',tag:'(NTPC)',ic:'🏢',c:'#d97706',bg:'linear-gradient(160deg,#fef3c7,#fffbeb)',subs:['maths','reasoning','indiagk','current','english']},
+ {id:'alp',n:'Assistant Loco Pilot',tag:'(ALP)',ic:'🚄',c:'#0f766e',bg:'linear-gradient(160deg,#ccfbf1,#f0fdfa)',subs:['maths','reasoning','science','indiagk','current']},
+ {id:'tech',n:'Railway Technician',tag:'(Grade I / III)',ic:'🛠️',c:'#7c3aed',bg:'linear-gradient(160deg,#ede9fe,#f5f3ff)',subs:['maths','reasoning','science','indiagk','computer']}
+];
+var P=window.__portal={kind:'army',force:'army',exam:'Agniveer General Duty (GD)',ssc:'cgl',hssc:'groupc',hsscTab:'popular',rail:'groupd',active:false,sub:'indiagk',chap:0,mock:null};
 function curForce(){return FORCES.filter(function(f){return f.id===P.force;})[0]||FORCES[0];}
 function curSSC(){return SSC.filter(function(f){return f.id===P.ssc;})[0]||SSC[0];}
 function curHSSC(){return HSSC.filter(function(f){return f.id===P.hssc;})[0]||HSSC[0];}
-function examName(){return P.kind==='army'?curForce().n+' — '+P.exam:(P.kind==='hssc'?'HSSC — '+curHSSC().n:curSSC().n);}
-function subs(){return P.kind==='army'?curForce().subs:(P.kind==='hssc'?curHSSC().subs:curSSC().subs);}
+function curRail(){return RAIL.filter(function(f){return f.id===P.rail;})[0]||RAIL[0];}
+function examName(){return P.kind==='army'?curForce().n+' — '+P.exam:(P.kind==='hssc'?'HSSC — '+curHSSC().n:(P.kind==='railway'?curRail().n:curSSC().n));}
+function subs(){return P.kind==='army'?curForce().subs:(P.kind==='hssc'?curHSSC().subs:(P.kind==='railway'?curRail().subs:curSSC().subs));}
 function render(h){$('examApp').innerHTML=h+'</div></div>';var el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});}
 function bottomTools(){
  var items=P.kind==='hssc'
   ?[['📅',L('ताज़ा अपडेट','Latest Updates'),L('नए नोटिफिकेशन देखो','Check new notifications'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी गाइड','Smart Study Guide'),'portalTips()'],['❓',L('मदद चाहिए?','Need Help?'),L('हमसे संपर्क करो','Contact Us'),'portalHelp()'],['🏆',L('HSSC परीक्षा क्रैक करो','Crack HSSC Exam'),'MNP Student Zone','portalDetail()']]
+  :P.kind==='railway'
+  ?[['📢',L('ताज़ा अपडेट','Latest Updates'),L('आधिकारिक RRB साइट देखो','Check official RRB site'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी टिप्स','Smart Study Tips for Railway Exams'),'portalTips()'],['🏆',L('Railway परीक्षा क्रैक करो','Crack Railway Exam'),'MNP Student Zone','portalDetail()']]
   :P.kind==='army'
   ?[['ℹ️',L('परीक्षा जानकारी','Exam Details'),L('परीक्षा के बारे में जानो','Know more about the exam'),'portalDetail()'],['📚',L('सिलेबस','Syllabus'),L('विषय और अध्याय देखो','See subjects and chapters'),'portalDetail()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('अच्छे नंबर लाओ','Score Higher'),'portalTips()'],['📅',L('ताज़ा अपडेट','Latest Updates'),L('आधिकारिक साइट देखो','Check official site'),'portalOfficial()']]
   :[['📚',L('नोट्स','Notes'),L('अध्याय-वार नोट्स','Chapter-wise Notes'),'portalDetail()'],['❓',L('अभ्यास सवाल','Practice Questions'),L('अपनी तैयारी जाँचो','Test Your Knowledge'),'portalPractice()'],['✅',L('मॉक टेस्ट','Mock Test'),L('ऑनलाइन टेस्ट दो','Take Online Test'),'portalMockSetup()'],['📄',L('पिछले साल के पेपर','Previous Year Papers'),L('पेपर डाउनलोड करो','Download Papers'),'portalPapers()']];
@@ -11908,6 +11921,13 @@ window.portalHome=function(kind){
    return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p><div class="rows">'
     +rows.map(function(r){return '<button class="pt-row" onclick="portalHSSCGo(\''+f.id+'\',\''+r[2]+'\')">'+r[0]+' '+r[1]+'</button>';}).join('')
     +'</div></section>';}).join('')+'</div>';
+ }else if(kind==='railway'){
+  h+='<div class="pt-banner"><div class="dream">Indian<span>Railways</span></div><h2>🚆 Railway Exam</h2><p>Your Success Our Mission</p><p><span class="pill">Dream Big • Prepare Well • Crack Railway Exam</span></p></div>';
+  h+='<div class="pt-cards5">'+RAIL.map(function(f){
+   var rows=[['📖',L('नोट्स','Notes'),'notes'],['📝',L('मॉक टेस्ट','Mock Test'),'mock'],['📄',L('पिछले पेपर','Previous Papers'),'papers']];
+   return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center;padding:14px"><div class="pt-train">'+f.ic+'</div><div class="pt-head"><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p></div><div class="rows">'
+    +rows.map(function(r){return '<button class="pt-row" onclick="portalRailGo(\''+f.id+'\',\''+r[2]+'\')">'+r[0]+' '+r[1]+'</button>';}).join('')
+    +'</div></section>';}).join('')+'</div>';
  }else{
   h+='<div class="pt-banner"><div class="dream">Your Dream<span>Our Support...</span></div><h2>SSC Exams</h2><p>Prepare Smart • Crack SSC Exams</p></div>';
   h+='<div class="pt-cards">'+SSC.map(function(f){return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+'"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p><ul><li>'+L('नोट्स','Notes')+'</li><li>'+L('अभ्यास सवाल','Practice Questions')+'</li><li>'+L('मॉक टेस्ट','Mock Test')+'</li><li>'+L('पिछले साल के पेपर','Previous Year Papers')+'</li></ul><button class="pt-go" onclick="portalSSC(\''+f.id+'\')">Start Preparation →</button></section>';}).join('')+'</div>';
@@ -11928,12 +11948,18 @@ window.portalHSSCGo=function(id,action){
  else if(action==='papers')portalPapers();
  else portalDetail();
 };
+window.portalRailGo=function(id,action){
+ P.rail=id;P.kind='railway';P.active=true;P.sub=curRail().subs[0];
+ if(action==='mock')portalMockSetup();
+ else if(action==='papers')portalPapers();
+ else portalDetail();
+};
 window.portalHelp=function(){
  var h=ceHead('❓ '+L('मदद चाहिए?','Need Help?'),examName());
  h+='<div class="cez-card" style="margin-top:14px"><p style="font-size:17px;line-height:1.9">🏪 <b>Mahakal Net Point, Loharu</b><br>🌐 mahakalnetpoint.github.io<br>📷 Instagram: @2secmaths.official<br>📞 WhatsApp: 8059509480</p><div class="cez-btns"><a class="cez-btn green" href="https://wa.me/918059509480" target="_blank" rel="noopener">💬 WhatsApp</a><button class="cez-btn" onclick="portalHome(\''+P.kind+'\')">⬅ '+L('वापस','Back')+'</button></div></div>';
  render(h);
 };
-window.portalOfficial=function(){window.open(P.kind==='army'?curForce().official:(P.kind==='hssc'?'https://hssc.gov.in':'https://ssc.gov.in'),'_blank');};
+window.portalOfficial=function(){window.open(P.kind==='army'?curForce().official:(P.kind==='hssc'?'https://hssc.gov.in':(P.kind==='railway'?'https://rrb.indianrailways.gov.in':'https://ssc.gov.in')),'_blank');};
 window.portalTips=function(){
  var h=ceHead('💡 '+L('तैयारी टिप्स','Preparation Tips'),examName());
  h+='<div class="cez-card" style="margin-top:14px"><ul style="font-size:17px;line-height:2"><li>✅ '+L('रोज़ एक विषय के नोट्स पढ़ो, फिर उसी के सवाल करो।','Read one subject daily, then solve its questions.')+'</li><li>✅ '+L('हफ़्ते में एक पूरा मॉक टेस्ट समय लगाकर दो।','Take one full timed mock test every week.')+'</li><li>✅ '+L('गलत सवाल नोटबुक में देखकर दोबारा करो।','Revise wrong questions from the notebook.')+'</li><li>✅ '+L('आधिकारिक नोटिफिकेशन से सिलेबस और तारीख़ जाँचो।','Check syllabus and dates from the official notification.')+'</li></ul><div class="cez-btns"><button class="cez-btn blue" onclick="portalDetail()">⬅ '+L('वापस','Back')+'</button></div></div>';
@@ -11945,7 +11971,7 @@ window.portalDetail=function(){
  h+='<div class="pt-banner"><h2>'+esc(examName())+'</h2><p>'+L('विषय चुनो, नोट्स पढ़ो, अभ्यास और मॉक टेस्ट दो','Choose a subject, read notes, practice and take mock tests')+'</p></div>';
  if(P.kind==='army')h+='<div class="pt-tabs">'+curForce().exams.map(function(e){return '<button class="pt-tab'+(P.exam===e?' on':'')+'" onclick="portalExam(\''+e.replace(/'/g,"\\'")+'\')">'+esc(e)+'</button>';}).join('')+'</div>';
  h+='<h3 style="margin:20px 0 8px;font-size:26px">'+L('विषय चुनो','Choose a Subject')+'</h3><div class="pt-subs">'
-  +subs().map(function(sid){var s=ceSub(sid);return '<div class="cez-card"><b style="font-size:20px">'+s.icon+' '+esc(s.n)+'</b><p style="color:#44597a">'+ceChapters(sid).length+' '+L('अध्याय','chapters')+' • '+cePool(sid).length+' '+L('अभ्यास सवाल','practice questions')+'</p><div class="cez-btns"><button class="cez-btn blue" onclick="portalNotes(\''+sid+'\')">📚 '+L('नोट्स','Notes')+'</button><button class="cez-btn green" onclick="portalPractice(\''+sid+'\')">❓ '+L('अभ्यास','Practice')+'</button></div></div>';}).join('')+'</div>';
+  +subs().map(function(sid){var s=ceSub(sid);return '<div class="cez-card"><b style="font-size:20px">'+s.icon+' '+esc(s.n)+'</b><p style="color:#44597a">'+ceChapters(sid).length+' '+L('अध्याय','chapters')+' • '+cePool(sid).length+' '+L('अभ्यास सवाल','practice questions')+'</p><div class="cez-btns"><button class="cez-btn blue" onclick="portalNotes(\''+sid+'\')">📚 '+L('नोट्स','Notes')+'</button>'+(P.kind==='railway'?'':'<button class="cez-btn green" onclick="portalPractice(\''+sid+'\')">❓ '+L('अभ्यास','Practice')+'</button>')+'</div></div>';}).join('')+'</div>';
  h+='<div class="cez-btns"><button class="cez-btn green" onclick="portalMockSetup()">📝 '+L('मॉक टेस्ट','Mock Test')+'</button><button class="cez-btn blue" onclick="portalPapers()">📄 '+L('पिछले साल के पेपर / मॉडल पेपर','Previous Year / Model Papers')+'</button><button class="cez-btn cream" onclick="portalOfficial()">🏛️ '+L('आधिकारिक साइट','Official Site')+' ↗</button><button class="cez-btn" onclick="portalHome(\''+P.kind+'\')">⬅ '+L('वापस','Back')+'</button></div>';
  render(h);
 };
@@ -11969,7 +11995,7 @@ window.portalChapter=function(i){
   +(c[3]?'<div class="cez-fact">⭐ <b>'+L('महत्वपूर्ण तथ्य:','Important Fact:')+'</b> '+esc(c[3])+'</div>':'')
   +(c[4]?'<div class="cez-trick">💡 <b>'+L('ट्रिक / सूत्र:','Trick / Formula:')+'</b> '+esc(c[4])+'</div>':'')
   +'<p class="pt-brandline">📚 MNP Student Zone • mahakalnetpoint.github.io • Instagram @2secmaths.official</p>'
-  +'<div class="cez-btns"><button class="cez-btn blue" onclick="ceDownloadNotes()">⬇ PDF '+L('नोट्स डाउनलोड','Notes Download')+'</button><button class="cez-btn green" onclick="portalPractice(\''+P.sub+'\')">❓ '+L('अभ्यास सवाल','Practice Questions')+'</button><button class="cez-btn" onclick="portalNotes(\''+P.sub+'\')">⬅ '+L('सारे अध्याय','All Chapters')+'</button></div></div>';
+  +'<div class="cez-btns"><button class="cez-btn blue" onclick="ceDownloadNotes()">⬇ PDF '+L('नोट्स डाउनलोड','Notes Download')+'</button>'+(P.kind==='railway'?'':'<button class="cez-btn green" onclick="portalPractice(\''+P.sub+'\')">❓ '+L('अभ्यास सवाल','Practice Questions')+'</button>')+'<button class="cez-btn" onclick="portalNotes(\''+P.sub+'\')">⬅ '+L('सारे अध्याय','All Chapters')+'</button></div></div>';
  render(h);
 };
 window.portalAiNotes=function(){
@@ -12072,6 +12098,7 @@ window.cezCategory=function(id){
  if(id==='army'){portalHome('army');return;}
  if(id==='ssc'){portalHome('ssc');return;}
  if(id==='hssc'){portalHome('hssc');return;}
+ if(id==='railway'){portalHome('railway');return;}
  P.active=false;
  return _oldCat(id);
 };
