@@ -8591,7 +8591,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var INFO={
  login:['start','Account बनाओ या login करो, progress सुरक्षित रहेगी।','internet','login account register password खाता'],
  dashboard:['start','अपनी पढ़ाई, score और कमज़ोर topic देखो।','available','progress dashboard score report प्रगति'],
- planner:['start','रोज़ का पढ़ाई target लिखो और पूरा करो।','available','planner target study plan लक्ष्य'],
+ planner:['student','रोज़ का पढ़ाई target लिखो और पूरा करो।','available','planner target study plan लक्ष्य'],
  school:['learn','Class 6–12 के chapter, notes और practice।','beta','school class chapter ncert स्कूल कक्षा'],
  exam:['learn','CET और Haryana Police की विषयवार तैयारी।','beta','cet police haryana exam परीक्षा'],
  maths:['learn','Formula, trick और step-by-step सवाल।','available','maths mathematics गणित'],
@@ -8620,7 +8620,6 @@ var INFO={
  'doc-jpgpdf':['student','Photo को PDF document में बदलो।','beta','jpg pdf document photo']
 };
 var CATS=[
- ['start','🚀 शुरुआत करें','पहले account, progress और रोज़ का target तय करो।'],
  ['learn','📖 पढ़ाई करें','Chapter और विषय आसान भाषा में सीखो।'],
  ['test','📝 अपनी तैयारी जाँचें','Test और quiz देकर score व कमज़ोरी जानो।'],
  ['material','📚 Study Material','Books, notes और ख़बरें एक जगह।'],
@@ -8664,7 +8663,7 @@ function buildHome(){
  cards.sort(function(a,b){return order.indexOf(keyOf(a))-order.indexOf(keyOf(b));});
  cards.forEach(function(a){
   var key=keyOf(a),info=INFO[key];
-  if(!info||seen[key])return; /* ek hi tool ka dohra link homepage par nahi */
+  if(!info||seen[key]||key==='login'||key==='dashboard')return; /* ek hi tool ka dohra link homepage par nahi */
   seen[key]=1;kept++;
   a.dataset.toolKey=key;
   a.dataset.search=((a.textContent||'')+' '+info[3]).toLowerCase();
@@ -9699,7 +9698,7 @@ function selectionHtml(kind){
   else if(kind==='practice')btn='<button type="button" class="schi-rowbtn" onclick="schSelectChapter('+i+')"'+(c.practice>0?'':' disabled')+'>Start →</button>';
   else btn='<button type="button" class="schi-rowbtn blue" onclick="schSelectChapter('+i+')">Open →</button>';
   var meta=c.practice>0?c.practice+' '+T('सवाल तैयार','questions ready'):T('सवाल अभी नहीं हैं','Questions not ready yet');
-  if(kind==='notes'){var pdfOk2=(+schClass===10&&((schSubject==='Maths'&&i<13)||(schSubject==='Computer'&&i<5)));meta=(c.notes||pdfOk2)?T('Notes उपलब्ध हैं','Notes available'):T('Notes अभी नहीं हैं','Notes not ready yet');}
+  if(kind==='notes'){var pdfOk2=!!(window.szNotesPdfPath&&window.szNotesPdfPath(i));meta=(c.notes||pdfOk2)?T('Notes उपलब्ध हैं','Notes available'):T('Notes अभी नहीं हैं','Notes not ready yet');}
   return '<div class="schi-row"><div class="schi-num">'+(i+1)+'</div><div class="schi-rowmeta"><b>'+esc(displayName(ch))+'</b><span>'+meta+'</span></div>'+btn+'</div>';
  }).join('');
  var extra='';
@@ -10466,13 +10465,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="sz-chapter-notes-pdf-js">
 /* Chapter Notes PDF (apne notes, handwritten design) — Read dabate hi seedha PDF khulta hai,
    beech wala option page nahi (Prince order 2026-12-19). PDF viewer me upar Download button hai.
-   Class 10 Maths (13) + Computer (5) taiyaar, Hindi/English medium ke hisaab se. */
+   Class 10 saare subject taiyaar (Maths 13, Computer 5, Science 13, Social Science 6, Hindi 8, English 8, Sanskrit 5), Hindi/English medium ke hisaab se. */
 window.szNotesPdfPath=function(idx){
  try{
   if(+schClass!==10)return null;
-  var subj=(schSubject==='Maths')?'maths':(schSubject==='Computer'?'computer':null);
+  var MAP={'Maths':['maths',13],'Computer':['computer',5],'Science':['science',13],'Social Science':['social-science',6],'Hindi':['hindi',8],'English':['english',8],'Sanskrit':['sanskrit',5]};var m=MAP[schSubject];var subj=m?m[0]:null;
   if(!subj)return null;
-  var max=(subj==='maths')?13:5;
+  var max=m?m[1]:0;
   var i=(typeof idx==='number')?idx:schChapters().indexOf(schChapter);
   if(i<0||i>=max)return null;
   var lang=(schMedium==='English')?'en':'hi';
