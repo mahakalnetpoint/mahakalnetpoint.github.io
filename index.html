@@ -2694,7 +2694,7 @@ function ceChapter(){
  h+='<div class="acard"><b>📖 Notes ('+(ce.lang==='en'?'English':'Hindi')+')</b><p style="font-size:17px;line-height:1.7">'+esc(notes)+'</p>'
  +'<p><b>⭐ Important Fact:</b> '+esc(c[3]||'')+'</p><div class="formula">'+esc(c[4]||'')+'</div>'
  +admNotes.map(n=>'<p><b>📌 '+esc(n.title)+':</b> '+esc(n.body)+'</p>').join('')
- +'<button class="abtn green" onclick="ceState().done[\''+ce.sub+':'+ce.chap+'\']=1;saveProgress();ceChapter()">✔ Padh Liya, Mark Karo</button>'
+ +'<button class="abtn green" onclick="ceState().done[\''+ce.sub+':'+ce.chap+'\']=1;saveProgress();ceChapter()">🔖 Save</button>'
  +'<button class="abtn" onclick="ceDownloadNotes()">⬇ PDF Notes Download</button>'
  +'<button class="abtn yellow" onclick="ceBookmark(\''+esc(s.n+' - '+c[0]).replace(/'/g,'')+'\')">🔖 Bookmark</button></div>';
  const vids=VIDEOS.concat(ceAdminData().videos.map(v=>[v.title,v.url,'Video']));
@@ -11207,4 +11207,333 @@ window.renderSchool=function(){
 try{decorate();}catch(e){}
 })();
 </script>
+<!-- Competitive Exams photo UI 2026-12-19 -->
+<script>window.CE_DEV={"computer|Computer Parichay":["CPU computer का दिमाग़ है। Keyboard input, monitor output device है।","CPU का पूरा नाम Central Processing Unit है।","Input-Process-Output, यही computer का काम है।"],"computer|Hardware Software":["Hardware छू सकते हैं, software program होता है। Windows एक operating system है।","MS Word में document बनता है, Excel में table और हिसाब।","Word लिखने के लिए, Excel हिसाब के लिए।"],"computer|Internet Suraksha":["OTP और password किसी को मत बताओ। अनजान link पर click मत करो।","बैंक कभी फ़ोन पर OTP नहीं माँगता।","OTP माँगे तो समझो धोखा है।"],"computer|Shortcut Keys":["Ctrl+C copy, Ctrl+V paste, Ctrl+S save, Ctrl+P print के लिए है।","Ctrl+Z गलती वापस लेता है।","C copy, V paste, S save, P print — अक्षर से याद रखो।"],"current|Exam Updates":["Form, admit card और result की 17 Dec 2026 snapshot जानकारी नीचे date और source के साथ दी गई है — यह आज की ताज़ा सूची नहीं है।","हर update के साथ source लिखा है, झूठी ख़बर नहीं है।","Form भरने से पहले official site पर date confirm करो।"],"english|Article Preposition":["An honest man में an लगता है क्योंकि आवाज़ स्वर जैसी है। Book is on the table.","The book is on the table.","आवाज़ देखो, अक्षर नहीं — an honest man।"],"english|Noun Pronoun Verb":["Noun नाम है, pronoun noun की जगह आता है, verb काम बताता है।","He के साथ is, they के साथ are लगता है।","Subject एक है या ज़्यादा, verb उसी हिसाब से चुनो।"],"english|Tense":["Present में रोज़ का काम, past में बीता काम, future में आने वाला काम बताया जाता है।","Yesterday के साथ past tense लगता है।","समय बताने वाला शब्द पहचानो, tense खुद समझ आएगा।"],"english|Vocabulary":["Receive सही वर्तनी है। Good का comparative better होता है।","Can के बाद हमेशा पहली form लगती है: can speak.","रोज़ 10 शब्द अर्थ के साथ याद करो।"],"geography|Bharat ka Bhugol":["भारत के उत्तर में हिमालय, दक्षिण में हिंद महासागर है। कर्क रेखा भारत के बीच से गुज़रती है।","सबसे दक्षिणी बिंदु: इंदिरा पॉइंट।","कर्क रेखा वाले राज्य गिनकर याद करो।"],"geography|Haryana Bhugol":["हरियाणा के पूर्व में यमुना, उत्तर में घग्गर बहती है। मोरनी पहाड़ियाँ पंचकूला में हैं।","करोह चोटी सबसे ऊँची है।","मानचित्र खोलकर जिले और नदी साथ-साथ देखो।"],"geography|Mausam aur Jalvayu":["भारत में दक्षिण-पश्चिम मानसून जून से सितंबर तक बरसात लाता है। सबसे ज़्यादा बरसात मासिनराम में होती है।","मानसून का मतलब है मौसमी हवाओं का रुख़ बदलना।","जून-सितंबर मानसून, ये चार महीने पक्के।"],"geography|Nadiyaan":["गंगा, यमुना, ब्रह्मपुत्र उत्तर की बड़ी नदियाँ हैं। गोदावरी दक्षिण की सबसे लंबी नदी है, उसे दक्षिण गंगा कहते हैं।","गोदावरी को दक्षिण गंगा कहा जाता है।","उत्तर की नदी बर्फ़ से, दक्षिण की नदी बरसात से भरती है।"],"haryanagk|Haryana Bhugol":["यमुना पूर्व सीमा पर बहती है, घग्गर उत्तर में। मोरनी पहाड़ियाँ सबसे ऊँची हैं, करोह चोटी सबसे ऊँची चोटी है। दक्षिण में अरावली की पहाड़ियाँ हैं।","सबसे बड़ा जिला क्षेत्रफल में: सिरसा। सबसे छोटा: पंचकूला (क्षेत्रफल के हिसाब से अक्सर पूछा जाता है)।","मानचित्र पर नदियाँ देखो: यमुना पूर्व, घग्गर उत्तर, साहिबी दक्षिण-पश्चिम।"],"haryanagk|Haryana Itihaas":["कुरुक्षेत्र महाभारत का युद्ध-स्थल है। पानीपत में तीन बड़े युद्ध हुए — 1526, 1556 और 1761। 1857 की क्रांति में राव तुलाराम ने रेवाड़ी से नेतृत्व किया।","पानीपत की पहली लड़ाई: बाबर और इब्राहिम लोदी के बीच।","ट्रिक: पानीपत के साल याद रखो — 26, 56, 61 (1526, 1556, 1761)।"],"haryanagk|Haryana Parichay":["हरियाणा 1 नवंबर 1966 को पंजाब से अलग होकर बना। राजधानी चंडीगढ़ है, जो पंजाब के साथ साझी है। कुल 22 जिले और 6 मंडल हैं।","हरियाणा दिवस: 1 नवंबर। राज्य पशु: काला हिरण, राज्य पक्षी: काला तीतर।","ट्रिक: 1966 + 1 नवंबर = हरियाणा दिवस, परीक्षा में हर साल पूछा जाता है।"],"haryanagk|Khel aur Khiladi":["कुश्ती हरियाणा का राजकीय खेल है। नीरज चोपड़ा (javelin, पानीपत), साक्षी मलिक (कुश्ती), बजरंग पुनिया और विनेश फोगाट हरियाणा के मशहूर खिलाड़ी हैं।","नीरज चोपड़ा ने टोक्यो Olympics में javelin में सोना जीता।","खिलाड़ी-खेल जोड़ी की सूची बनाओ, यही परीक्षा में आती है।"],"haryanagk|Sanskrati aur Mele":["सूरजकुंड मेला फरीदाबाद में लगता है, दुनिया भर के हस्तशिल्प के लिए मशहूर है। गीता जयंती कुरुक्षेत्र में मनाई जाती है। सांग, रागनी और तीज हरियाणा की पहचान हैं।","सूरजकुंड मेला हर साल फरवरी में लगता है।","मेला-जिला जोड़ी याद रखो: सूरजकुंड-फरीदाबाद, गीता जयंती-कुरुक्षेत्र।"],"haryanagk|Yojana aur Shasan":["हरियाणा में पंचायती राज व्यवस्था है — ग्राम पंचायत, पंचायत समिति, जिला परिषद। परिवार पहचान पत्र (Family ID) राज्य की बड़ी पहचान व्यवस्था है।","पंजाब एवं हरियाणा उच्च न्यायालय चंडीगढ़ में है।","तीन स्तर याद रखो: गाँव, Block, जिला।"],"haryanahist|1857 aur Haryana":["राव तुलाराम ने रेवाड़ी से अंग्रेज़ों के खिलाफ़ मोर्चा संभाला। झज्जर और बल्लभगढ़ के नवाबों ने भी हिस्सा लिया।","राव तुलाराम को हरियाणा का वीर कहा जाता है।","रेवाड़ी-राव तुलाराम जोड़ी पक्की याद रखो।"],"haryanahist|Prachin Kaal":["कुरुक्षेत्र में महाभारत का युद्ध हुआ, यहीं गीता का उपदेश दिया गया। राखीगढ़ी (हिसार) सिंधु सभ्यता का बड़ा स्थल है।","राखीगढ़ी हिसार जिले में है।","कुरुक्षेत्र-गीता, राखीगढ़ी-सिंधु सभ्यता।"],"haryanahist|Rajya Gathan":["हरियाणा 1 नवंबर 1966 को पंजाब से अलग राज्य बना। पहले मुख्यमंत्री भगवत दयाल शर्मा थे।","पहले राज्यपाल: धर्म वीरा।","पहला CM, पहला राज्यपाल — दोनों नाम एक साथ याद करो।"],"hgk|Art and Literature":["पंडित लखमी चंद सांग के मशहूर कलाकार थे। सूरदास का संबंध सीही (फरीदाबाद) से माना जाता है।","लखमी चंद को सांग सम्राट कहा जाता है।"],"hgk|Districts":["हरियाणा में 22 जिले हैं। सिरसा क्षेत्रफल में सबसे बड़ा जिला है। गुरुग्राम IT और उद्योग का केंद्र है।","हिसार इस्पात के लिए मशहूर है।"],"hgk|Fairs and Festivals":["सूरजकुंड मेला फरवरी में, गीता जयंती दिसंबर के आस-पास कुरुक्षेत्र में होती है।","तीज बरसात के मौसम में मनाई जाती है।"],"hgk|Government Schemes":["परिवार पहचान पत्र (Family ID) से योजनाओं का लाभ मिलता है। मेरी फ़सल मेरा ब्योरा किसानों के लिए है।","योजना का नाम और लाभार्थी जोड़ी में याद करो।"],"hgk|Haryana Culture":["सांग, रागनी, तीज, सूरजकुंड मेला और गीता जयंती हरियाणा की संस्कृति है।","सूरजकुंड-फरीदाबाद, गीता जयंती-कुरुक्षेत्र।"],"hgk|Haryana Geography":["यमुना पूर्व में, घग्गर उत्तर में। मोरनी पहाड़ियाँ सबसे ऊँची, करोह चोटी सबसे ऊँची चोटी है।","22 जिले, 6 मंडल।"],"hgk|Haryana History":["कुरुक्षेत्र महाभारत से जुड़ा है। पानीपत में 1526, 1556, 1761 में तीन युद्ध हुए। राव तुलाराम 1857 के वीर थे।","1 नवंबर 1966 को हरियाणा बना।"],"hgk|Important Personalities":["चौधरी छोटू राम को दीनबंधु कहा जाता है। कल्पना चावला करनाल से थीं, पहली भारतीय महिला अंतरिक्ष यात्री।","कल्पना चावला-करनाल जोड़ी पक्की है।"],"hgk|Politics and Administration":["विधान सभा चंडीगढ़ में है। पंचायती राज के तीन स्तर हैं। पंजाब-हरियाणा High Court चंडीगढ़ में है।","पहले CM भगवत दयाल शर्मा थे।"],"hgk|Rivers and Lakes":["यमुना, घग्गर, साहिबी, मारकंडा मुख्य नदियाँ हैं। ब्रह्म सरोवर कुरुक्षेत्र में है।","दमदमा झील गुरुग्राम के पास है।"],"hgk|Sports and Players":["कुश्ती राजकीय खेल है। नीरज चोपड़ा, साक्षी मलिक, बजरंग पुनिया, विनेश फोगाट मशहूर खिलाड़ी हैं।","नीरज चोपड़ा पानीपत से हैं।"],"hindi|Muhavare":["आँख का तारा मतलब बहुत प्यारा। नाक में दम करना मतलब परेशान करना।","मुहावरे का अर्थ हमेशा लाक्षणिक होता है।","रोज़ 5 मुहावरे अर्थ के साथ लिखो।"],"hindi|Sandhi Samaas":["विद्या + आलय = विद्यालय दीर्घ संधि है। नीलकमल में कर्मधारय समास है।","संधि में वर्ण जुड़ते हैं, समास में शब्द।","पहले शब्द तोड़ो, फिर नियम लगाओ।"],"hindi|Sangya Sarvanaam":["संज्ञा नाम बताने वाला शब्द है। सर्वनाम संज्ञा की जगह आता है, जैसे वह, मैं, तुम।","गंगा व्यक्तिवाचक संज्ञा है।","नाम दिखे तो संज्ञा, उसकी जगह वाला शब्द सर्वनाम।"],"hindi|Varnamala":["हिंदी में 11 स्वर होते हैं। क से म तक स्पर्श व्यंजन हैं।","अनुस्वार और विसर्ग अयोगवाह हैं।","स्वर 11, यह अंक पक्का याद रखो।"],"history|Aadhunik Bharat":["संविधान सभा के अध्यक्ष डॉ. राजेंद्र प्रसाद थे। सरदार पटेल को लौह पुरुष कहा जाता है।","पहले राष्ट्रपति: डॉ. राजेंद्र प्रसाद। पहले प्रधानमंत्री: जवाहरलाल नेहरू।","'पहला' वाला सवाल हर परीक्षा में आता है, सूची बना लो।"],"history|Madhyakaal":["मुगल साम्राज्य की स्थापना बाबर ने 1526 में पानीपत के युद्ध के बाद की। अकबर ने दीन-ए-इलाही चलाया।","ताज महल शाहजहाँ ने बनवाया।","सम्राट-काम जोड़ी: बाबर-स्थापना, अकबर-दीन-ए-इलाही, शाहजहाँ-ताज महल।"],"history|Prachin Bharat":["सिंधु घाटी सभ्यता की खोज में हड़प्पा और मोहनजोदड़ो मुख्य स्थल हैं। अशोक मौर्य वंश के प्रसिद्ध सम्राट थे।","अशोक के शिलालेख ब्राह्मी लिपि में हैं।","हड़प्पा-रावी नदी, मोहनजोदड़ो-सिंधु नदी।"],"history|Swatantrata Sangram":["1857 की क्रांति पहली बड़ी बगावत थी। गांधीजी ने 1930 में दांडी मार्च किया। भारत 15 अगस्त 1947 को आज़ाद हुआ।","जलियाँवाला बाग हत्याकांड: 13 अप्रैल 1919।","सालों की लाइन बनाओ: 1857, 1919, 1930, 1942, 1947।"],"indiagk|Bharat Parichay":["भारत क्षेत्रफल में दुनिया का 7वाँ बड़ा देश है। राजधानी नई दिल्ली, राष्ट्रीय पशु बाघ, राष्ट्रीय पक्षी मोर है।","राष्ट्रीय गान: जन गण मन। राष्ट्रीय गीत: वंदे मातरम्।","7वाँ बड़ा देश, 28 राज्य — ये अंक परीक्षा के पक्के हैं।"],"indiagk|Nadiyaan aur Pahad":["गंगा भारत की सबसे लंबी नदी है। हिमालय उत्तर में है, एवरेस्ट दुनिया की सबसे ऊँची चोटी है।","सबसे लंबी नदी: गंगा। सबसे बड़ी झील (खारे पानी): चिलिका।","नदी-किनारे के शहर जोड़ी में याद करो।"],"indiagk|Samvidhan ki Baatein":["संविधान 26 नवंबर 1949 को अपनाया गया, 26 जनवरी 1950 को लागू हुआ। डॉ. बी. आर. अंबेडकर मसौदा समिति के अध्यक्ष थे।","संविधान दिवस: 26 नवंबर। गणतंत्र दिवस: 26 जनवरी।","1949 अपनाया, 1950 लागू — दो साल अलग-अलग याद रखो।"],"indiagk|Vigyan aur Antariksh":["ISRO भारत की अंतरिक्ष संस्था है। Chandrayaan-3 ने 2023 में चाँद के दक्षिण ध्रुव के पास सफल landing की।","ISRO का मुख्यालय बेंगलुरु में है।","2023 Chandrayaan-3, यह ताज़ा सवाल पक्का बनता है।"],"maths|Algebra":["x को अकेला करो, उल्टा काम करो।","(a+b)² = a²+2ab+b².","x+5=12 तो x=7."],"maths|Average":["Average = कुल योग / संख्या।","बीच वाली संख्या के आस-पास देखो।","10, 20, 30 का average 20."],"maths|Data Interpretation":["Table/graph से संख्या सही पढ़ना ही DI है। पहले कुल, फिर हिस्सा देखो।","Percentage वाले सवाल DI में सबसे ज़्यादा आते हैं।","पहले unit देखो — हज़ार है या लाख।"],"maths|Geometry":["त्रिभुज के कोणों का योग 180 डिग्री।","Pythagoras: कर्ण² = आधार²+लंब².","3-4-5 त्रिभुज याद रखो।"],"maths|Mensuration":["आयत क्षेत्रफल = लंबाई x चौड़ाई।","वर्ग परिमाप = 4 x भुजा।","भुजा 9 वाले वर्ग का परिमाप 36."],"maths|Number System":["अंकों का योग 3/9 से कटे तो संख्या भी कटती है।","सबसे छोटी 3-अंक संख्या 100 है।","1 से 100 तक का योग = 5050। ट्रिक: 100x101/2।"],"maths|Percentage":["Percentage = हिस्सा/कुल x 100.","50% आधा, 25% चौथाई होता है।","200 का 15% = 20+10 = 30."],"maths|Profit and Loss":["लाभ% = लाभ/क्रय मूल्य x 100.","हमेशा ख़रीद पर percentage निकालो।","400 में ख़रीदा, 500 में बेचा = 25% लाभ।"],"maths|Ratio and Proportion":["a:b = c:d हो तो a x d = b x c.","2:3 में कुल 5 हिस्से।","500 को 2:3 में बाँटो = 200 और 300."],"maths|Simple and Compound Interest":["साधारण ब्याज = मूलधन x दर x समय/100. चक्रवृद्धि में ब्याज पर भी ब्याज लगता है।","2 साल का अंतर CI-SI परीक्षा में आता है।","1000 पर 10% 2 साल SI = 200."],"maths|Simplification":["BODMAS: Bracket, Of, Divide, Multiply, Add, Subtract.","10+6/2x3 = 19.","पहले bracket, फिर भाग-गुणा, आख़िर जोड़-घटाओ।"],"maths|Time Speed Distance":["चाल = दूरी/समय।","km/h से m/s: 5/18 से गुणा।","60 km 2 घंटों में = 30 km/h."],"maths|Time and Work":["1 दिन का काम = 1/कुल दिन।","A 10 दिन, B 15 दिन: साथ में 6 दिन।","1/10+1/15 = 1/6."],"maths|Trigonometry":["sin = लंब/कर्ण, cos = आधार/कर्ण, tan = लंब/आधार।","sin²θ+cos²θ = 1.","tan 45° = 1, sin 30° = 1/2."],"polity|Mool Adhikar":["संविधान के भाग 3 में मूल अधिकार दिए गए हैं। अनुच्छेद 14 से 32 तक ये अधिकार हैं।","अनुच्छेद 21 जीवन का अधिकार देता है।","14-32 मूल अधिकार, यह रेंज याद रखो।"],"polity|Nyaypalika":["सर्वोच्च न्यायालय दिल्ली में है। उच्च न्यायालय राज्य स्तर पर होता है।","पंजाब-हरियाणा High Court चंडीगढ़ में है।","Supreme Court के न्यायाधीशों की नियुक्ति राष्ट्रपति करते हैं।"],"polity|Panchayati Raj":["73वें संविधान संशोधन से पंचायतों को संवैधानिक दर्जा मिला। ग्राम सभा गाँव के सब मतदाताओं की सभा है।","पंचायती राज दिवस: 24 अप्रैल।","73वाँ संशोधन = पंचायत, 74वाँ = नगरपालिका।"],"polity|Sansad aur Rashtrapati":["संसद में लोक सभा, राज्य सभा और राष्ट्रपति होते हैं। लोक सभा का कार्यकाल 5 साल का होता है।","राज्य सभा कभी भंग नहीं होती।","लोक सभा 5 साल, राज्य सभा स्थायी।"],"reasoning|Alphabet Series":["A=1 से Z=26 तक जगह याद रखो। EJOTY ट्रिक: 5, 10, 15, 20, 25.","EJOTY से जगह तुरंत मिलती है।","उल्टा अक्षर: A-Z, B-Y जोड़ी बनती है।"],"reasoning|Analogy":["पहले जोड़े का संबंध पहचानो, वही दूसरे पर लगाओ।","किताब : पन्ना :: पेड़ : पत्ता।","संबंध शब्दों में बोलो, जवाब साफ़ होगा।"],"reasoning|Blood Relations":["परिवार का नक़्शा बनाओ। पापा के भाई चाचा, माँ के भाई मामा।","इकलौता बेटा मतलब बोलने वाला खुद।","नक़्शा बनाते ही सवाल आसान हो जाता है।"],"reasoning|Calendar":["आम साल 1 odd day, लीप साल 2 odd day.","400 साल में odd day 0.","लीप साल 4 से कटता है।"],"reasoning|Classification":["जो बाक़ियों से अलग है वही जवाब है।","संख्या, अक्षर या शब्द — आधार पहचानो।","पहले समानता देखो, अलग खुद दिखेगा।"],"reasoning|Clock":["मिनट की सुई 360 डिग्री घंटे में, घंटे की सुई 30 डिग्री।","दोनों सुइयों के बीच का कोण formula से निकालो।","3 बजे कोण 90 डिग्री होता है।"],"reasoning|Coding-Decoding":["अक्षर कितना आगे-पीछे गया, वही नियम लगाओ।","CAT = 3+1+20 = 24.","हर अक्षर का अंतर अलग से लिखो।"],"reasoning|Direction Test":["उत्तर ऊपर, दक्षिण नीचे, पूर्व दाएँ, पश्चिम बाएँ।","दाएँ मुड़ना घड़ी की दिशा है।","हर मोड़ पर नई दिशा लिखो।"],"reasoning|Non-Verbal Reasoning":["आकृति में घुमाव, उल्टा होना और हिस्सों की गिनती देखो।","हर क़दम में क्या बदला, वही नियम है।","एक-एक बदलाव अलग गिनकर देखो।"],"reasoning|Number Series":["अंतर देखो, फिर अंतर का अंतर।","1, 4, 9, 16 वर्गों की series है।","3, 6, 11, 18 में अंतर 3, 5, 7 — अगला 27."],"reasoning|Ranking":["कुल = ऊपर से rank + नीचे से rank - 1.","ऊपर 5वाँ, नीचे 10वाँ: कुल 14.","एक घटाना मत भूलो।"],"reasoning|Syllogism":["कथन को सच मानो, Venn diagram बनाओ।","सब A, B हैं मतलब A का घेरा B के अंदर।","अपनी जानकारी मत लगाओ, सिर्फ़ कथन देखो।"],"science|Bhautik Vigyan":["बल की इकाई Newton, ऊर्जा की Joule, शक्ति की Watt है। Ohm का नियम V=IR है।","प्रकाश की चाल लगभग 3 लाख km प्रति सेकंड है।","इकाइयों की जोड़ी सूची बनाकर रोज़ दोहराओ।"],"science|Jeev Vigyan":["कोशिका जीवन की सबसे छोटी इकाई है। Mitochondria को ऊर्जा-घर कहते हैं। हृदय के 4 कोष्ठ होते हैं।","पौधे प्रकाश-संश्लेषण से खाना बनाते हैं।","कोशिका के भाग और उनके काम जोड़ी में याद करो।"],"science|Manav Sharir":["मानव शरीर में 206 हड्डियाँ होती हैं। रक्त-समूह खोजने वाले Karl Landsteiner थे।","Vitamin D की कमी से रिकेट्स होता है।","Vitamin-कमी-बीमारी की table परीक्षा की पसंद है।"],"science|Rasayan Vigyan":["पानी का सूत्र H2O, नमक का NaCl है। अम्लीय पदार्थ का pH 7 से कम होता है।","नींबू अम्लीय है, साबुन क्षारीय।","pH 7 से कम अम्लीय, ज़्यादा क्षारीय।"]};</script>
+<style id="sz-cez-css">
+#panel-exam .cez{--ink:#17324f;--mut:#5d728c;--line:#d8e6f5;--blue:#6f9fd8;--blue2:#8fb6e3;--green:#63b985;--cream:#fff8e8;--pink:#fdeef2;box-sizing:border-box;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#eef6ff,#fbfdff 340px,#f2f8ff);border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.cez *{box-sizing:border-box}
+.cez-head{display:flex;align-items:center;gap:14px;padding:16px 22px;background:linear-gradient(100deg,#5b84b8,#7ba7d6 60%,#93bce4);color:#fff}
+.cez-head .bk{font-size:40px;line-height:1}
+.cez-brand{flex:1;min-width:0}.cez-brand b{display:block;font-size:29px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cez-brand span{display:block;font-size:15px;color:#e3eefb;margin-top:2px}
+.cez-bell{background:none;border:0;font-size:24px;cursor:pointer;color:#fff}
+.cez-student{display:flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.cez-crumb{display:flex;gap:9px;align-items:center;padding:12px 22px 2px;font-size:16px;flex-wrap:wrap}
+.cez-crumb button{border:0;background:none;font:inherit;cursor:pointer;color:var(--ink);padding:2px}
+.cez-crumb button:hover{color:#3d6ea8;text-decoration:underline}
+.cez-body{padding:12px 22px 22px}
+.cez-zonebar{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cez-zonetitle{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 18px;min-width:250px}
+.cez-zonetitle .tr{font-size:38px}.cez-zonetitle b{font-size:21px;display:block}
+.cez-zonetitle span{color:var(--mut);font-size:14.5px}
+.cez-tabs{display:flex;gap:10px;flex-wrap:wrap;flex:1;align-items:center}
+.cez-tab{padding:12px 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.cez-tab:hover{border-color:var(--blue)}
+.cez-tab.on{background:linear-gradient(100deg,#6f9fd8,#8fb6e3);color:#fff;border-color:#6f9fd8}
+.cez-banner{margin-top:16px;display:flex;align-items:center;gap:20px;background:linear-gradient(100deg,#e3effc,#f4faff 60%,#e8f3fd);border:1.5px solid var(--line);border-radius:18px;padding:20px 24px;flex-wrap:wrap}
+.cez-banner .tr{font-size:72px;line-height:1}
+.cez-banner h3{margin:0;font-size:32px;line-height:1.15}
+.cez-banner p{margin:6px 0 0;font-size:19px;color:#33506e}
+.cez-banner .sp{flex:1}
+.cez-quote{background:rgba(255,255,255,.75);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16.5px;font-weight:700;color:#33506e}
+.cez-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.cez-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 4px 14px rgba(60,100,150,.06)}
+.cez-card h4{margin:0 0 10px;font-size:23px}
+.cez-notes{font-size:17.5px;line-height:1.75;margin:0}
+.cez-fact{margin-top:14px;background:#eef5ff;border:1.5px solid #cfe2f7;border-radius:12px;padding:12px 16px;font-size:16.5px;line-height:1.6}
+.cez-trick{margin-top:10px;background:#fff8e8;border:1.5px solid #f0dfae;border-radius:12px;padding:12px 16px;font-size:16.5px;line-height:1.6}
+.cez-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.cez-btn{padding:13px 22px;border-radius:13px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:16.5px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block}
+.cez-btn.green{background:linear-gradient(100deg,#63b985,#7cc79c);border-color:#63b985;color:#fff}
+.cez-btn.blue{background:linear-gradient(100deg,#6f9fd8,#8fb6e3);border-color:#6f9fd8;color:#fff}
+.cez-btn.cream{background:#fdf0c2;border-color:#ecd88f}
+.cez-btn.saved{background:#ffe3ec;border-color:#f2b8cc}
+.cez-quick{background:linear-gradient(120deg,#fff8e8,#fffdf6);border:1.5px solid #f0dfae;border-radius:18px;padding:20px 22px}
+.cez-quick h4{margin:0;font-size:24px}.cez-quick .sub{color:var(--mut);margin:4px 0 12px;font-size:15.5px}
+.cez-quick ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:11px;font-size:17px;font-weight:600}
+.cez-quick li button{background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;padding:0;text-align:left}
+.cez-quick li button:hover{color:#3d6ea8;text-decoration:underline}
+.cez-pop{margin-top:18px;background:linear-gradient(100deg,#fdeef2,#fff7f9);border:1.5px solid #f6d7e0;border-radius:18px;padding:18px 20px}
+.cez-pop h4{margin:0 0 14px;font-size:22px}
+.cez-popgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cez-popcard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.cez-popcard .ic{font-size:36px}.cez-popcard b{display:block;font-size:18px;margin-top:6px;line-height:1.3}
+.cez-popcard span{color:var(--mut);font-size:14.5px;display:block;margin:3px 0 12px}
+.cez-popcard .cez-btn{padding:10px 18px;font-size:15px;background:#fdeef2;border-color:#f6d7e0;color:#b04a68}
+.cez-popcard:nth-child(2) .cez-btn{background:#e8f1fc;border-color:#cfe2f7;color:#3d6ea8}
+.cez-bottom{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.cez-practice{background:linear-gradient(100deg,#eef8f1,#fbfffc);border:1.5px solid #cfe8d8;border-radius:18px;padding:18px 20px}
+.cez-practice h4{margin:0;font-size:20px}
+.cez-tips{background:#fffdf4;border:1.5px solid #f0dfae;border-radius:18px;padding:18px 20px}
+.cez-tips h4{margin:0 0 10px;font-size:20px}
+.cez-tips ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:16px}
+.cez-exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.cez-savedrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.cez-savedrow b{flex:1;min-width:180px;font-size:17px}
+.cez .acard,.cez .notebox{border-radius:16px}
+@media(max-width:900px){.cez-grid,.cez-bottom{grid-template-columns:1fr}.cez-popgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cez-banner h3{font-size:25px}.cez-brand b{font-size:22px}}
+@media(max-width:520px){.cez-body{padding:10px 12px 16px}.cez-head{padding:12px 14px}.cez-popgrid{grid-template-columns:1fr}.cez-tab{padding:10px 13px;font-size:14.5px}.cez-banner .tr{font-size:48px}}
+</style>
+<script id="sz-cez-js">
+(function(){
+function L(hi,en){return (window.szNoteLang&&window.szNoteLang()==='en')?en:hi;}
+function dev(){return window.CE_DEV||{};}
+function chapText(sub,chap){
+ var c=ceChapters(sub)[chap];if(!c)return null;
+ var d=dev()[sub+'|'+c[0]];
+ if(L('hi','en')==='en')return{title:c[0],notes:c[2]||c[1],fact:c[3]||'',trick:c[4]||''};
+ if(d)return{title:c[0],notes:d[0],fact:d[1]||'',trick:d[2]||''};
+ return{title:c[0],notes:c[1],fact:c[3]||'',trick:c[4]||''};
+}
+window.cezSaved=function(){return ceState().bookmarks||[];};
+window.cezIsSaved=function(sub,chap){return cezSaved().some(function(b){return b&&typeof b==='object'&&b.sub===sub&&b.chap===chap;});};
+window.cezSaveChapter=function(){
+ var st=ceState();var c=ceChapters(ce.sub)[ce.chap];if(!c)return;
+ var i=st.bookmarks.findIndex(function(b){return b&&typeof b==='object'&&b.sub===ce.sub&&b.chap===ce.chap;});
+ if(i>=0){st.bookmarks.splice(i,1);saveProgress();alert(L('सेव हट गया।','Removed from Saved.'));}
+ else{st.bookmarks.push({t:ceSub(ce.sub).n+' - '+c[0],sub:ce.sub,chap:ce.chap,ts:Date.now()});saveProgress();alert(L('सेव हो गया। बाद में Saved में पढ़ सकते हो।','Saved. You can read it later in Saved.'));}
+ ceRender();
+};
+window.cezRemoveSaved=function(i){var st=ceState();st.bookmarks.splice(i,1);saveProgress();ceRender();};
+window.cezOpenSaved=function(i){var b=cezSaved()[i];if(b&&typeof b==='object'&&b.sub){ce.sub=b.sub;ce.chap=b.chap||0;ceGo('chapter');}else ceGo('subjects');};
+window.ceBookmark=function(t){
+ var st=ceState();
+ var i=st.bookmarks.findIndex(function(b){return b===t||(b&&typeof b==='object'&&b.t===t);});
+ if(i>=0){st.bookmarks.splice(i,1);saveProgress();alert(L('सेव हट गया।','Removed from Saved.'));}
+ else{st.bookmarks.push({t:t,ts:Date.now()});saveProgress();alert(L('सेव हो गया। बाद में Saved में पढ़ सकते हो।','Saved. You can read it later in Saved.'));}
+ if(ce.view==='wrong'||ce.view==='saved')ceRender();
+};
+function tabs(){
+ var items=[['home','🏠 '+L('परीक्षा होम','Exam Home')],['subjects','📚 '+L('विषय','Subjects')],['hgk','🌾 '+L('हरियाणा GK','Haryana GK')],['mock','📝 '+L('मॉक टेस्ट','Mock Test')],['current','🌐 '+L('करंट अफेयर्स','Current Affairs')],['pyq','📄 '+L('PYQ अभ्यास','PYQ Practice')],['wrong','❌ '+L('गलत नोटबुक','Wrong Notebook')],['saved','🔖 '+L('सेव किए','Saved')],['perf','📊 '+L('प्रगति','Performance')],['admin','🛠️ Admin']];
+ var active=ce.view;if(active==='exam'||active==='subject'||active==='chapter')active=(ce.sub==='haryanagk'?'hgk':'subjects');
+ return '<div class="cez-tabs">'+items.map(function(i){return '<button class="cez-tab'+(active===i[0]?' on':'')+'" onclick="ceGo(\''+i[0]+'\')">'+i[1]+'</button>';}).join('')+'</div>';
+}
+window.ceNav=function(){return '';};
+window.ceHead=function(title,sub){
+ return '<div class="cez"><div class="cez-head"><span class="bk">📖</span><div class="cez-brand"><b>MNP Student Zone</b><span>Learn • Practice • Grow</span></div>'
+ +'<button class="cez-bell" aria-label="'+L('सूचनाएँ','Notifications')+'" onclick="ceGo(\'current\')">🔔</button>'
+ +'<button class="cez-student" onclick="if(window.showPanel)showPanel(\'profile\')">👤 <span>'+L('छात्र','Student')+'</span> ▾</button></div>'
+ +'<div class="cez-crumb"><button onclick="if(window.showPanel)showPanel(\'dashboard\')">⌂ '+L('डैशबोर्ड','Dashboard')+'</button><span>›</span><span>'+L('प्रतियोगी परीक्षा ज़ोन','Competitive Exams Zone')+'</span></div>'
+ +'<div class="cez-body"><div class="cez-zonebar"><div class="cez-zonetitle"><span class="tr">🏆</span><div><b>'+L('प्रतियोगी परीक्षा ज़ोन','Competitive Exams Zone')+'</b><span>'+L('अपनी सरकारी परीक्षा की तैयारी करो','Prepare for your dream government exams')+'</span></div></div>'+tabs()+'</div>'
+ +(title?'<h3 style="margin:18px 0 4px;font-size:26px">'+title+'</h3>':'')+(sub?'<p style="color:#5d728c;margin:0 0 8px;font-size:16px">'+sub+'</p>':'');
+};
+function foot(){return '</div></div>';}
+function banner(sub,chap){
+ var s=ceSub(sub);var t=chapText(sub,chap);if(!t)return '';
+ var quote=(sub==='haryanagk')?L('“हरियाणा दिवस – 1 नवंबर 1966”','“Haryana Day – 1 November 1966”'):L('रोज़ अभ्यास, पक्की तैयारी!','Daily practice, solid preparation!');
+ var sub2=(sub==='haryanagk')?L('अपने राज्य को जानो, बेहतर तैयारी करो!','Know Your State, Prepare Better!'):L('नोट्स पढ़ो, अभ्यास करो, टेस्ट दो।','Read notes, practice, take tests.');
+ return '<div class="cez-banner"><span class="tr">🏆</span><div><h3>'+esc(s.n)+' – '+esc(t.title)+'</h3><p>'+sub2+'</p></div><div class="sp"></div>'
+ +'<svg width="110" height="86" viewBox="0 0 110 86" aria-hidden="true"><polygon points="38,4 58,10 74,4 88,20 104,28 96,44 104,58 84,66 76,82 58,74 40,82 30,64 10,56 18,40 6,26 24,16" fill="#8fb6e3" stroke="#6f9fd8" stroke-width="2"/></svg>'
+ +'<div class="cez-quote">'+quote+'</div></div>';
+}
+function notesCard(sub,chap){
+ var t=chapText(sub,chap);if(!t)return '';
+ var saved=cezIsSaved(sub,chap);
+ return '<div class="cez-card"><h4>📄 '+L('नोट्स (हिंदी)','Notes (English)')+'</h4><p class="cez-notes">'+esc(t.notes)+'</p>'
+ +(t.fact?'<div class="cez-fact">⭐ <b>'+L('महत्वपूर्ण तथ्य:','Important Fact:')+'</b> '+esc(t.fact)+'</div>':'')
+ +(t.trick?'<div class="cez-trick">💡 <b>'+L('ट्रिक / सूत्र:','Trick / Formula:')+'</b> '+esc(t.trick)+'</div>':'')
+ +'<div class="cez-btns"><button class="cez-btn blue" onclick="ce.sub=\''+sub+'\';ce.chap='+chap+';ceDownloadNotes()">⬇ '+L('PDF नोट्स डाउनलोड','PDF Notes Download')+'</button>'
+ +'<button class="cez-btn '+(saved?'saved':'cream')+'" onclick="ce.sub=\''+sub+'\';ce.chap='+chap+';cezSaveChapter()">🔖 '+(saved?L('सेव किया है','Saved'):L('सेव करो','Save'))+'</button></div></div>';
+}
+function quick(){
+ return '<div class="cez-quick"><h4>🚀 '+L('झटपट शुरुआत','Quick Access')+'</h4><p class="sub">'+L('अपनी परीक्षा की तैयारी शुरू करो','Start Your Exam Preparation')+'</p><ul>'
+ +'<li><button onclick="ceStartMock(\'daily\')">✅ '+L('रोज़ का अभ्यास','Daily Practice')+'</button></li>'
+ +'<li><button onclick="ceGo(\'mock\')">✅ '+L('मॉक टेस्ट दो','Take Mock Test')+'</button></li>'
+ +'<li><button onclick="ceGo(\'subjects\')">✅ '+L('नोट्स पढ़ो','Read Notes')+'</button></li></ul>'
+ +'<button class="cez-btn green" onclick="ceStartPractice()">'+L('अभी शुरू करो','Start Now')+' →</button></div>';
+}
+function popular(){
+ var cards=[
+  ['🏅',L('हरियाणा CET','Haryana CET'),L('ग्रुप C और D • पिछले पेपर','Group C & D • Previous Papers'),"ceGo('pyq')"],
+  ['🛡️','HSSC',L('भर्ती • आधिकारिक साइट','Recruitment • Official Site'),"window.open('https://hssc.gov.in','_blank')"],
+  ['🚆',L('रेलवे परीक्षा','Railway Exams'),L('(NTPC, ग्रुप D) • पिछले पेपर','(NTPC, Group D) • Previous Papers'),"if(window.showPanel)showPanel('papers')"],
+  ['🎓','SSC',L('(CGL, CHSL, MTS) • प्रश्न पेपर','(CGL, CHSL, MTS) • Question Papers'),"if(window.showPanel)showPanel('papers')"]];
+ return '<div class="cez-pop"><h4>🏆 '+L('लोकप्रिय प्रतियोगी परीक्षा लिंक','Popular Competitive Exam Links')+'</h4><div class="cez-popgrid">'
+ +cards.map(function(c){return '<div class="cez-popcard"><span class="ic">'+c[0]+'</span><b>'+c[1]+'</b><span>'+c[2]+'</span><button class="cez-btn" onclick="'+c[3]+'">'+L('पेपर देखो','View Papers')+' →</button></div>';}).join('')+'</div></div>';
+}
+function bottom(){
+ return '<div class="cez-bottom"><div class="cez-practice"><h4>🎓 '+L('अध्याय अभ्यास – 20 सवाल, तुरंत जवाब जाँच','Chapter Practice – 20 Questions, Instant Answer Check')+'</h4>'
+ +'<div id="cePracticeBox"></div><div class="cez-btns"><button class="cez-btn green" onclick="ceStartPractice()">▶ '+L('अभ्यास शुरू करो','Start Practice')+'</button>'
+ +'<button class="cez-btn blue" onclick="ceStartMock(\'chapter\')">📝 '+L('अध्याय टेस्ट (टाइमर के साथ)','Chapter Test (With Timer)')+'</button></div></div>'
+ +'<div class="cez-tips"><h4>💡 '+L('परीक्षा टिप्स','Exam Tips')+'</h4><ul><li>✅ '+L('समय का सही उपयोग','Time Management')+'</li><li>✅ '+L('महत्वपूर्ण विषयों पर ध्यान','Focus on Important Topics')+'</li><li>✅ '+L('रोज़ अभ्यास','Regular Practice')+'</li></ul></div></div>';
+}
+window.ceHome=function(){
+ ce.view='home';if(!ceChapters(ce.sub)[ce.chap]){ce.sub='haryanagk';ce.chap=0;}
+ var h=ceHead('','');
+ var a=progress.ceAttempt;
+ if(a)h+='<div class="notebox" style="margin-top:14px">⏳ '+L('तुम्हारा अधूरा मॉक टेस्ट है:','Your unfinished mock test:')+' <b>'+esc(a.title)+'</b> ('+Object.keys(a.answers||{}).length+'/'+a.items.length+')<br><button class="cez-btn green" onclick="ceResumeTest()">▶ '+L('वहीं से जारी रखो','Continue Where You Left')+'</button> <button class="cez-btn" onclick="progress.ceAttempt=null;saveProgress();ceHome()">'+L('नया टेस्ट','New Test')+'</button></div>';
+ h+=banner(ce.sub,ce.chap);
+ h+='<div class="cez-grid">'+notesCard(ce.sub,ce.chap)+quick()+'</div>';
+ h+=popular()+bottom();
+ h+='<div class="cez-exams">'+CE_EXAMS.map(function(e,i){return '<div class="cez-card"><b style="font-size:19px">'+e.icon+' '+e.n+'</b><p style="color:#5d728c;line-height:1.6">'+esc(L(e.noteHi||e.note,e.note))+'</p><button class="cez-btn green" onclick="ce.exam='+i+';ceGo(\'exam\')">'+L('डैशबोर्ड खोलो','Open Dashboard')+'</button></div>';}).join('')+'</div>';
+ h+='<p style="color:#5d728c;margin-top:14px">📌 '+L('सिलेबस और पैटर्न बदल सकता है। फ़ॉर्म भरने से पहले आधिकारिक नोटिफिकेशन ज़रूर पढ़ो।','Syllabus and pattern can change. Always read the official notification before filling the form.')+' <a href="https://hssc.gov.in" target="_blank" rel="noopener">HSSC ↗</a> • <a href="https://haryanapolice.gov.in" target="_blank" rel="noopener">'+L('हरियाणा पुलिस','Haryana Police')+' ↗</a></p>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceChapter=function(){
+ var s=ceSub(ce.sub);var c=ceChapters(ce.sub)[ce.chap];if(!c){ceGo('subject');return;}
+ var h=ceHead('','')+banner(ce.sub,ce.chap);
+ h+='<div class="cez-grid">'+notesCard(ce.sub,ce.chap)+quick()+'</div>';
+ var admNotes=ceAdminData().notes.filter(function(n){return n.sub===ce.sub;});
+ if(admNotes.length)h+='<div class="cez-card" style="margin-top:16px">'+admNotes.map(function(n){return '<p><b>📌 '+esc(n.title)+':</b> '+esc(n.body)+'</p>';}).join('')+'</div>';
+ var vids=VIDEOS.concat(ceAdminData().videos.map(function(v){return [v.title,v.url,'Video'];}));
+ h+='<div class="cez-card" style="margin-top:16px"><h4>▶️ '+L('वीडियो से समझो','Learn by Video')+'</h4><div class="cez-btns">'+vids.slice(0,3).map(function(v){return '<a class="cez-btn" href="'+esc(v[1])+'" target="_blank" rel="noopener">'+esc(v[0])+' ↗</a>';}).join('')+'</div></div>';
+ h+=popular()+bottom();
+ h+='<div class="cez-btns"><button class="cez-btn" onclick="ceGo(\'subject\')">⬅ '+L('सारे अध्याय','All Chapters')+'</button></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceSaved=function(){
+ var h=ceHead('🔖 '+L('सेव किए नोट्स','Saved Notes'),L('यहाँ सेव किए अध्याय बाद में पढ़ सकते हो।','Read your saved chapters here later.'));
+ var list=cezSaved();
+ if(!list.length)h+='<div class="notebox">'+L('अभी कुछ सेव नहीं है। किसी अध्याय में “सेव करो” दबाओ, वह यहाँ आ जाएगा।','Nothing saved yet. Press “Save” on any chapter and it will appear here.')+'</div>';
+ h+=list.map(function(b,i){var t=(b&&typeof b==='object')?b.t:b;return '<div class="cez-savedrow"><b>🔖 '+esc(t)+'</b><button class="cez-btn blue" onclick="cezOpenSaved('+i+')">'+L('खोलो','Open')+'</button><button class="cez-btn" onclick="cezRemoveSaved('+i+')">'+L('हटाओ','Remove')+'</button></div>';}).join('');
+ $('examApp').innerHTML=h+foot();
+};
+var origRender=window.ceRender;
+window.ceRender=function(){
+ if(ce.view==='saved'){ceSaved();var el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});return;}
+ origRender();
+};
+var origSetLang=window.setNoteLang;
+window.setNoteLang=function(l){if(origSetLang)origSetLang(l);var p=$('panel-exam');if(p&&p.offsetParent!==null&&$('examApp')&&$('examApp').innerHTML)ceRender();};
+})();
+</script>
+<script id="sz-cez-js2">
+(function(){
+function L(hi,en){return (window.szNoteLang&&window.szNoteLang()==='en')?en:hi;}
+var noteHi=['ग्रुप C पदों के लिए CET। पैटर्न और सिलेबस नवीनतम आधिकारिक नोटिफिकेशन से जाँचो।','ग्रुप D पदों के लिए CET। हरियाणा GK और बुनियादी गणित पर ज़्यादा ध्यान दो।','मेन्स में विषय की गहरी तैयारी चाहिए। पद के अनुसार सिलेबस बदल सकता है।','कांस्टेबल भर्ती: लिखित परीक्षा के साथ शारीरिक मापदंड भी होता है। आधिकारिक नोटिफिकेशन ज़रूर पढ़ो।'];
+CE_EXAMS.forEach(function(e,i){e.noteHi=noteHi[i];});
+function foot(){return '</div></div>';}
+window.ceExamDash=function(){
+ var e=CE_EXAMS[ce.exam];var adm=ceAdminData();
+ var syl=adm.syllabus[e.n]||e.subs.map(function(id){return ceSub(id).n;}).join(', ');
+ var h=ceHead(e.icon+' '+e.n,esc(L(e.noteHi,e.note)));
+ h+='<div class="cez-card" style="margin-top:14px"><h4>📋 '+L('सिलेबस (विषय)','Syllabus (Subjects)')+'</h4><p>'+esc(syl)+'</p><p style="color:#5d728c">'+L('आख़िरी जानकारी आधिकारिक नोटिफिकेशन से जाँचो।','Confirm the latest details from the official notification.')+'</p><a class="cez-btn" href="'+e.link+'" target="_blank" rel="noopener">'+L('आधिकारिक साइट','Official Site')+' ↗</a></div>';
+ h+='<h3 style="margin:18px 0 8px">'+L('विषय चुनो','Choose a Subject')+'</h3><div class="cez-exams">'+e.subs.map(function(id){var s=ceSub(id);return '<div class="cez-card"><b style="font-size:19px">'+s.icon+' '+s.n+'</b><p style="color:#5d728c">'+cePool(id).length+' '+L('अभ्यास सवाल तैयार','practice questions ready')+'</p><button class="cez-btn blue" onclick="ceOpenSubject(\''+id+'\')">'+L('पढ़ो और अभ्यास करो','Read and Practice')+'</button></div>';}).join('')+'</div>';
+ h+='<div class="cez-card" style="margin-top:16px"><h4>📝 '+L('टेस्ट दो','Take a Test')+'</h4><div class="cez-btns"><button class="cez-btn green" onclick="ceStartMock(\'full\')">🏆 '+L('पूरा मॉक टेस्ट','Full Mock Test')+'</button><button class="cez-btn blue" onclick="ceStartMock(\'daily\')">📅 '+L('रोज़ का अभ्यास','Daily Practice')+'</button><button class="cez-btn cream" onclick="ceStartMock(\'speed\')">⚡ '+L('स्पीड टेस्ट','Speed Test')+'</button></div></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceSubjects=function(){
+ var h=ceHead('📚 '+L('सारे विषय','All Subjects'),L('हर विषय में अध्याय नोट्स, महत्वपूर्ण तथ्य, ट्रिक और अभ्यास सवाल हैं।','Every subject has chapter notes, important facts, tricks and practice questions.'));
+ h+='<div class="cez-exams">'+CE_SUBJECTS.map(function(s){return '<div class="cez-card"><b style="font-size:19px">'+s.icon+' '+s.n+'</b><p style="color:#5d728c">'+ceChapters(s.id).length+' '+L('अध्याय','chapters')+' • '+cePool(s.id).length+' '+L('सवाल','questions')+'</p><button class="cez-btn blue" onclick="ceOpenSubject(\''+s.id+'\')">'+L('खोलो','Open')+'</button></div>';}).join('')+'</div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceSubject=function(){
+ var s=ceSub(ce.sub);var chs=ceChapters(ce.sub);
+ var h=ceHead(s.icon+' '+s.n,chs.length+' '+L('अध्याय','chapters')+' • '+cePool(ce.sub).length+' '+L('अभ्यास सवाल तैयार हैं।','practice questions ready.'));
+ h+='<div class="cez-btns"><button class="cez-btn green" onclick="ceStartMock(\'subject\')">📝 '+L('विषय टेस्ट दो','Take Subject Test')+'</button></div>';
+ h+='<div class="cez-exams">'+chs.map(function(c,i){var saved=window.cezIsSaved&&cezIsSaved(ce.sub,i);return '<div class="cez-card"><b style="font-size:18px">'+(i+1)+'. '+esc(c[0])+'</b><p style="color:#5d728c">'+(saved?'🔖 '+L('सेव किया है','Saved'):L('नोट्स + अभ्यास सवाल','Notes + practice questions'))+'</p><button class="cez-btn blue" onclick="ce.chap='+i+';ceGo(\'chapter\')">'+L('अध्याय खोलो','Open Chapter')+'</button></div>';}).join('')+'</div>';
+ if(!chs.length)h+='<div class="notebox">'+L('इस विषय के अध्याय अभी जोड़े जा रहे हैं।','Chapters for this subject are being added.')+'</div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceHgk=function(){
+ var c=CE_HGK[ce.hgk];var d=(window.CE_DEV||{})['hgk|'+c[0]];
+ var notes=L(d?d[0]:c[1],c[1]),fact=L(d?d[1]:c[2],c[2]);
+ var h=ceHead('🌾 '+L('हरियाणा GK मास्टर','Haryana GK Master'),L('11 हिस्सों में पूरा हरियाणा GK — नोट्स, तथ्य और अभ्यास।','Complete Haryana GK in 11 parts — notes, facts and practice.'));
+ h+='<div class="chips" style="margin-top:12px">'+CE_HGK.map(function(x,i){return '<button class="chip'+(i===ce.hgk?' on':'')+'" onclick="ce.hgk='+i+';ceHgk()">'+esc(x[0])+'</button>';}).join('')+'</div>';
+ h+='<div class="cez-card" style="margin-top:14px"><h4>🌾 '+esc(c[0])+'</h4><p class="cez-notes">'+esc(notes)+'</p><div class="cez-fact">⭐ <b>'+L('याद रखो:','Remember:')+'</b> '+esc(fact)+'</div>'
+ +'<div class="cez-btns"><button class="cez-btn green" onclick="ceOpenSubject(\'haryanagk\')">📚 '+L('हरियाणा GK अध्याय पढ़ो','Read Haryana GK Chapters')+'</button>'
+ +'<button class="cez-btn blue" onclick="ce.sub=\'haryanagk\';ceStartMock(\'subject\')">📝 '+L('हरियाणा GK टेस्ट दो','Take Haryana GK Test')+'</button></div></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceMockSetup=function(){
+ var h=ceHead('📝 '+L('मॉक टेस्ट','Mock Test'),L('टेस्ट का प्रकार चुनो। जवाब देते ही प्रगति सेव होती है, बीच में बंद हो जाए तो वहीं से जारी कर सकते हो।','Choose the test type. Progress saves as you answer, so you can continue later.'));
+ var a=progress.ceAttempt;
+ if(a)h+='<div class="notebox" style="margin-top:12px">⏳ '+L('अधूरा टेस्ट:','Unfinished test:')+' <b>'+esc(a.title)+'</b><br><button class="cez-btn green" onclick="ceResumeTest()">▶ '+L('वहीं से जारी रखो','Continue Where You Left')+'</button></div>';
+ h+='<div class="cez-card" style="margin-top:14px"><label class="alabel">'+L('परीक्षा','Exam')+'</label><select class="aselect" id="ceMockExam">'+CE_EXAMS.map(function(e,i){return '<option value="'+i+'"'+(i===ce.exam?' selected':'')+'>'+e.n+'</option>';}).join('')+'</select>'
+ +'<label class="alabel">'+L('विषय (विषय टेस्ट के लिए)','Subject (for subject test)')+'</label><select class="aselect" id="ceMockSub">'+CE_SUBJECTS.map(function(s){return '<option value="'+s.id+'"'+(s.id===ce.sub?' selected':'')+'>'+s.n+'</option>';}).join('')+'</select>'
+ +'<label class="alabel">'+L('नेगेटिव मार्किंग (हर गलत पर कटेगा)','Negative Marking (deducted per wrong answer)')+'</label><select class="aselect" id="ceMockNeg"><option value="0">'+L('कोई नेगेटिव नहीं','No negative marking')+'</option><option value="0.25" selected>0.25 '+L('नंबर','marks')+'</option><option value="0.5">0.5 '+L('नंबर','marks')+'</option><option value="1">1 '+L('नंबर','mark')+'</option></select>'
+ +'<div class="cez-btns"><button class="cez-btn green" onclick="ce.exam=+$(\'ceMockExam\').value;ceStartMock(\'full\')">🏆 '+L('पूरा मॉक','Full Mock')+' (50 '+L('सवाल','questions')+')</button>'
+ +'<button class="cez-btn blue" onclick="ce.sub=$(\'ceMockSub\').value;ceStartMock(\'subject\')">📚 '+L('विषय टेस्ट','Subject Test')+' (25 '+L('सवाल','questions')+')</button>'
+ +'<button class="cez-btn blue" onclick="ceStartMock(\'daily\')">📅 '+L('रोज़ का अभ्यास','Daily Practice')+' (20 '+L('सवाल','questions')+')</button>'
+ +'<button class="cez-btn cream" onclick="ceStartMock(\'speed\')">⚡ '+L('स्पीड टेस्ट','Speed Test')+' (20 '+L('सवाल, 10 मिनट','questions, 10 minutes')+')</button></div></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceCurrent=function(){
+ var cats=['Exam Updates','Haryana','National','International','Sports','Schemes','Awards','Science'];
+ var catHi={'Exam Updates':'परीक्षा अपडेट','Haryana':'हरियाणा','National':'राष्ट्रीय','International':'अंतरराष्ट्रीय','Sports':'खेल','Schemes':'योजनाएँ','Awards':'पुरस्कार','Science':'विज्ञान'};
+ var h=ceHead('📰 '+L('करंट अफेयर्स','Current Affairs'),L('तारीख़ और स्रोत के साथ असली अपडेट। झूठी ख़बर नहीं लगाई जाती।','Real updates with date and source. No fake news.'));
+ h+='<div class="chips" style="margin-top:12px">'+cats.map(function(c){return '<button class="chip'+(ce.caCat===c?' on':'')+'" onclick="ce.caCat=\''+c+'\';ceCurrent()">'+L(catHi[c],c)+'</button>';}).join('')+'</div>';
+ var adm=ceAdminData().current.filter(function(x){return x.cat===ce.caCat;});
+ if(adm.length)h+=adm.map(function(x){return '<div class="jobrow"><div><b>'+esc(x.title)+'</b><p>'+esc(x.date)+' • '+L('स्रोत','Source')+': '+esc(x.source)+'</p><p>'+esc(x.body||'')+'</p></div></div>';}).join('');
+ if(ce.caCat==='Exam Updates'||ce.caCat==='Haryana'){
+  h+='<h3 style="margin:16px 0 8px">💼 '+L('फ़ॉर्म / एडमिट कार्ड / परिणाम — पुराना रिकॉर्ड (17 दिसंबर 2026, स्रोत: SarkariNetwork; आज की ताज़ा सूची नहीं है)','Forms / Admit Cards / Results — Archive (17 Dec 2026 snapshot, Source: SarkariNetwork; not today\'s list)')+'</h3>'
+  +FORMS.slice(0,8).concat(ADMIT.slice(0,4),RESULTS.slice(0,4)).map(function(f){return '<div class="jobrow"><div><b>'+esc(f.t)+'</b><p>'+esc(f.d)+' • '+L('स्रोत','Source')+': SarkariNetwork</p></div><a class="cez-btn blue" href="'+esc(f.u)+'" target="_blank" rel="noopener">'+L('विवरण देखें','View Details')+' ↗</a></div>';}).join('');
+ }else if(!adm.length){
+  h+='<div class="notebox">'+L('इस हिस्से की ताज़ा जानकारी अभी जोड़ी जा रही है। तब तक परीक्षा अपडेट और अभ्यास सवाल देखो।','Fresh updates for this section are being added. Meanwhile, see Exam Updates and practice questions.')+'</div>';
+ }
+ h+='<div class="cez-card" style="margin-top:14px"><h4>❓ '+L('करंट अफेयर्स अभ्यास सवाल','Current Affairs Practice Questions')+'</h4><p>'+cePool('current').length+' '+L('सवाल तैयार हैं।','questions ready.')+'</p><button class="cez-btn green" onclick="ce.sub=\'current\';ceStartMock(\'subject\')">📝 '+L('टेस्ट दो','Take Test')+'</button></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.cePyq=function(){
+ var h=ceHead('📄 '+L('पिछले साल के पेपर — अभ्यास','Previous Year Papers — Practice'),L('नीचे पुराने पैटर्न पर बने अभ्यास पेपर हैं।','Practice papers based on the old pattern are below.'));
+ h+='<div class="notebox" style="background:#fff7ed;border:2px solid #f0b27a;font-size:17px;margin-top:12px">⭐ <span style="background:#ffe3c2;padding:2px 6px;border-radius:6px;font-weight:700">'+L('ये अभ्यास पेपर हैं, इन्हें आधिकारिक पेपर नहीं कहा गया है।','These are practice papers, not official papers.')+'</span> '+L('आधिकारिक पेपर के लिए HSSC/पुलिस की आधिकारिक साइट देखो।','For official papers, see the HSSC/Police official site.')+'</div>';
+ h+='<div class="cez-exams">'+CE_EXAMS.map(function(e,i){return '<div class="cez-card"><b style="font-size:18px">'+e.icon+' '+e.n+' '+L('अभ्यास पेपर','Practice Paper')+'</b><p style="color:#5d728c">50 '+L('सवाल • 50 मिनट • पुराने पैटर्न पर • जवाब टेस्ट के बाद हल के साथ','questions • 50 minutes • old pattern • solutions after the test')+'</p><div class="cez-btns"><button class="cez-btn green" onclick="ce.exam='+i+';ceStartMock(\'full\')">▶ '+L('पेपर दो','Take Paper')+'</button><a class="cez-btn" href="'+e.link+'" target="_blank" rel="noopener">'+L('आधिकारिक साइट','Official Site')+' ↗</a></div></div>';}).join('')+'</div>';
+ var adm=ceAdminData().papers;
+ if(adm.length)h+='<h3 style="margin:16px 0 8px">'+L('Admin के जोड़े हुए पेपर','Papers added by Admin')+'</h3>'+adm.map(function(p){return '<div class="jobrow"><div><b>'+esc(p.title)+'</b><p>'+esc(p.year||'')+'</p></div><a class="cez-btn blue" href="'+esc(p.url)+'" target="_blank" rel="noopener">'+L('खोलो','Open')+' ↗</a></div>';}).join('');
+ h+='<div class="cez-card" style="margin-top:14px"><h4>🎯 '+L('विषय अनुसार PYQ अभ्यास','Topic-wise PYQ Practice')+'</h4><p>'+L('विषय चुनो, उसी के सवाल अभ्यास करो।','Choose a subject and practice its questions.')+'</p><div class="chips">'
+ +CE_SUBJECTS.map(function(s){return '<button class="chip" onclick="ce.sub=\''+s.id+'\';ceStartMock(\'subject\')">'+s.icon+' '+s.n+'</button>';}).join('')+'</div></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceWrong=function(){
+ var subs=['Sab'].concat(Array.from(new Set(progress.wrong.map(function(w){return w.subName||'Purane Sawal';}))));
+ var h=ceHead('❌ '+L('गलत सवाल नोटबुक','Wrong Question Notebook'),L('गलत सवाल यहाँ अपने आप नोट होते हैं। दोबारा कोशिश करो, सीखकर हटाओ।','Wrong questions are noted here automatically. Try again, learn and remove.'));
+ h+='<div class="chips" style="margin-top:12px">'+subs.map(function(s){return '<button class="chip'+(ce.wrongFilter===s?' on':'')+'" onclick="ce.wrongFilter=\''+s.replace(/'/g,'')+'\';ceWrong()">'+(s==='Sab'?L('सब','All'):esc(s))+'</button>';}).join('')+'</div>';
+ var list=progress.wrong.map(function(w,i){return{w:w,i:i};}).filter(function(x){return ce.wrongFilter==='Sab'||(x.w.subName||'Purane Sawal')===ce.wrongFilter;});
+ if(!list.length)h+='<div class="notebox">'+L('यहाँ अभी कोई गलत सवाल नहीं है। टेस्ट दोगे तो गलत सवाल यहाँ अपने आप आ जाएँगे।','No wrong questions here yet. They will appear here automatically after tests.')+'</div>';
+ h+=list.slice(0,30).map(function(x){var w=x.w;return '<div class="cez-card" style="margin-top:12px"><b>'+esc(w.q)+'</b> <span class="tag">'+esc(w.subName||'')+'</span><p style="color:#5d728c">'+esc(w.date||'')+'</p>'
+  +'<div id="ceWrongBox'+x.i+'"></div><div class="cez-btns"><button class="cez-btn green" onclick="ceRetryWrong('+x.i+')">🔁 '+L('दोबारा कोशिश करो','Try Again')+'</button>'
+  +'<button class="cez-btn cream" onclick="ceBookmark(\''+esc(w.q.slice(0,60)).replace(/'/g,'')+'\')">🔖 '+L('सेव करो','Save')+'</button>'
+  +'<button class="cez-btn" onclick="progress.wrong.splice('+x.i+',1);saveProgress();ceWrong()">✔ '+L('सीख लिया, हटाओ','Learned, Remove')+'</button></div></div>';}).join('');
+ $('examApp').innerHTML=h+foot();
+};
+window.cePerf=function(){
+ var st=ceState();var hst=progress.history;
+ var totalQ=hst.reduce(function(a,x){return a+x.total;},0),totalOk=hst.reduce(function(a,x){return a+x.score;},0);
+ var acc=totalQ?Math.round(totalOk/totalQ*100):0;
+ var h=ceHead('📊 '+L('प्रगति डैशबोर्ड','Performance Dashboard'),L('ये तुम्हारी असली प्रगति है, इस ब्राउज़र/खाते में सेव है। झूठे नंबर नहीं हैं।','This is your real progress, saved in this browser/account. No fake numbers.'));
+ h+='<div class="statgrid" style="margin-top:14px"><div class="stat"><b>'+hst.length+'</b>'+L('टेस्ट दिए','Tests Taken')+'</div><div class="stat"><b>'+totalQ+'</b>'+L('सवाल हल किए','Questions Solved')+'</div>'
+ +'<div class="stat"><b>'+acc+'%</b>'+L('सटीकता','Accuracy')+'</div><div class="stat"><b>'+progress.points+'</b>'+L('पॉइंट','Points')+'</div>'
+ +'<div class="stat"><b>'+progress.streak+' '+L('दिन','days')+'</b>'+L('स्ट्रीक','Streak')+'</div><div class="stat"><b>'+Math.round((st.studySec||0)/60)+' min</b>'+L('टेस्ट समय','Test Time')+'</div></div>';
+ var rows=Object.keys(st.stats).map(function(id){var b=st.stats[id];return{id:id,att:b.att,p:b.att?Math.round(b.ok/b.att*100):0};}).filter(function(r){return r.att>0;}).sort(function(a,b){return b.p-a.p;});
+ if(rows.length){
+  h+='<h3 style="margin:16px 0 8px">'+L('विषय के अनुसार','Subject-wise')+'</h3>'+rows.map(function(r){return '<div class="jobrow"><div><b>'+esc(ceSub(r.id).n)+'</b><p>'+r.att+' '+L('सवाल कोशिश किए','questions attempted')+'</p><div class="progressbar"><i style="width:'+r.p+'%"></i></div></div><b>'+r.p+'%</b></div>';}).join('');
+  var strong=rows.filter(function(r){return r.att>=10&&r.p>=70;}),weak=rows.filter(function(r){return r.att>=10&&r.p<50;});
+  h+='<div class="cez-card" style="margin-top:12px"><b>💪 '+L('मज़बूत विषय:','Strong Subjects:')+'</b> '+(strong.length?strong.map(function(r){return ceSub(r.id).n;}).join(', '):L('अभी हर विषय में कम से कम 10 सवाल करो, फिर पता चलेगा।','Attempt at least 10 questions in each subject first.'))+'</div>';
+  h+='<div class="cez-card" style="margin-top:12px"><b>📌 '+L('कमज़ोर विषय (ज़्यादा अभ्यास करो):','Weak Subjects (practice more):')+'</b> '+(weak.length?weak.map(function(r){return ceSub(r.id).n;}).join(', '):L('अभी कोई विषय कमज़ोर नहीं दिख रहा।','No weak subject yet.'))+'</div>';
+ }else h+='<div class="notebox">'+L('अभी टेस्ट नहीं दिया है। पहला मॉक टेस्ट दो, यहाँ असली प्रगति दिखेगी।','No test taken yet. Take your first mock test to see real performance here.')+'</div>';
+ h+='<h3 style="margin:16px 0 8px">📝 '+L('टेस्ट इतिहास','Test History')+'</h3>'+(hst.length?hst.slice(0,15).map(function(x){return '<div class="jobrow"><div><b>'+esc(x.title)+'</b><p>'+esc(x.date)+'</p></div><b>'+x.score+'/'+x.total+' ('+x.acc+'%)</b></div>';}).join(''):'<p>'+L('अभी कोई टेस्ट नहीं दिया।','No test taken yet.')+'</p>');
+ h+='<div class="cez-btns"><button class="cez-btn green" onclick="ceGo(\'mock\')">📝 '+L('मॉक टेस्ट दो','Take Mock Test')+'</button></div>';
+ $('examApp').innerHTML=h+foot();
+};
+window.ceDownloadNotes=function(){
+ var s=ceSub(ce.sub);var c=ceChapters(ce.sub)[ce.chap];if(!c)return;
+ var d=(window.CE_DEV||{})[ce.sub+'|'+c[0]];
+ var en=L('hi','en')==='en';
+ var notes=en?(c[2]||c[1]):(d?d[0]:c[1]),fact=en?(c[3]||''):(d?d[1]:c[3]||''),trick=en?(c[4]||''):(d?d[2]:c[4]||'');
+ printHtml('<h2>'+esc(s.n)+' — '+esc(c[0])+'</h2><p style="font-size:17px;line-height:1.8">'+esc(notes)+'</p><p><b>'+L('महत्वपूर्ण तथ्य:','Important Fact:')+'</b> '+esc(fact)+'</p><p><b>'+L('ट्रिक/सूत्र:','Trick/Formula:')+'</b> '+esc(trick)+'</p><p>MNP Student Zone — Mahakal Net Point, Loharu</p>');
+};
+window.ceRenderPractice=function(){
+ var p=cePractice;var box=$('cePracticeBox');if(!box)return;
+ if(p.idx>=p.items.length){box.innerHTML='<h3>🎉 '+L('अभ्यास खत्म! स्कोर:','Practice Finished! Score:')+' '+p.score+' / '+p.items.length+'</h3><button class="cez-btn green" onclick="ceStartPractice()">🔁 '+L('फिर अभ्यास करो','Practice Again')+'</button>';return;}
+ var q=p.items[p.idx].q;
+ box.innerHTML='<div class="qmeta"><span>'+L('सवाल','Question')+' '+(p.idx+1)+' / '+p.items.length+'</span><span>⭐ '+L('स्कोर','Score')+' '+p.score+'</span></div><h3>'+esc(q[0])+'</h3>'
+ +[1,2,3,4].map(function(o){return '<button class="opt" onclick="ceAnswerPractice('+(o-1)+',this)">'+'ABCD'[o-1]+'. '+esc(q[o])+'</button>';}).join('')
+ +'<p id="cePracticeExpl"></p>';
+};
+window.ceAnswerPractice=function(o,btn){
+ var p=cePractice;if(p.answered)return;p.answered=true;
+ var it=p.items[p.idx],q=it.q,ok=o===q[5];if(ok)p.score++;
+ ceRecordStat(it.sub,ok);if(!ok)ceAddWrong(it,o);
+ document.querySelectorAll('#cePracticeBox .opt').forEach(function(b,i){b.disabled=true;if(i===q[5])b.classList.add('right');else if(i===o)b.classList.add('wrong');});
+ $('cePracticeExpl').innerHTML=(ok?'✔ '+L('सही जवाब!','Correct answer!')+' ':'✘ '+L('गलत। सही जवाब:','Wrong. Correct answer:')+' <b>'+esc(q[q[5]+1])+'</b>. ')+esc(q[6])
+ +'<br><button class="cez-btn blue" onclick="cePractice.idx++;cePractice.answered=false;ceRenderPractice()">'+L('अगला सवाल','Next Question')+' ➡</button>';
+};
+window.ceCheckWrong=function(i,o,btn){
+ var w=progress.wrong[i];var ok=o===w.right;
+ document.querySelectorAll('#ceWrongBox'+i+' .opt').forEach(function(b,bi){b.disabled=true;if(bi===w.right)b.classList.add('right');else if(bi===o)b.classList.add('wrong');});
+ $('ceWrongExpl'+i).innerHTML=(ok?'✔ '+L('इस बार सही!','Correct this time!')+' ':'✘ '+L('फिर गलत। सही जवाब:','Wrong again. Correct answer:')+' <b>'+esc(w.opts[w.right])+'</b>. ')+esc(w.expl);
+};
+})();
+</script>
+
 </body></html>
