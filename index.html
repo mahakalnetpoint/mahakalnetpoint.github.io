@@ -9579,7 +9579,7 @@ function notesHtml(ch){
  if(notePage>=pages.length)notePage=pages.length-1;
  var page=pages[notePage],s=stateX(),k=schKey(ch),c=content(ch);
  var tabs=[['notes','Notes'],['formula','Formula'],['important','Important Points']];
- return '<div class="schi-card">'+head('📘','Chapter Notes',chapterSub(ch))+(window.szNotesButtons?szNotesButtons(ch):'')
+ return '<div class="schi-card">'+head('📘','Chapter Notes',chapterSub(ch))
  +'<div class="schi-tabs" style="padding-top:0">'+tabs.map(function(x){
    return '<button type="button" class="schi-tab'+(noteTab===x[0]?' on':'')+'" onclick="schNoteTab(\''+x[0]+'\')">'+x[1]+'</button>';
   }).join('')+'</div>'
@@ -9596,11 +9596,11 @@ function selectionHtml(kind){
  var chs=schChapters();
  var rows=chs.map(function(ch,i){
   var c=content(ch),btn;
-  if(kind==='notes')btn='<button type="button" class="schi-rowbtn blue" onclick="schSelectChapter('+i+')">Read →</button>';
+  if(kind==='notes'){var pdfOk=(+schClass===10&&((schSubject==='Maths'&&i<13)||(schSubject==='Computer'&&i<5)));btn=pdfOk?'<button type="button" class="schi-rowbtn blue" onclick="szReadNotes('+i+')">Read →</button>':'<button type="button" class="schi-rowbtn blue" onclick="schSelectChapter('+i+')">Read →</button>';}
   else if(kind==='practice')btn='<button type="button" class="schi-rowbtn" onclick="schSelectChapter('+i+')"'+(c.practice>0?'':' disabled')+'>Start →</button>';
   else btn='<button type="button" class="schi-rowbtn blue" onclick="schSelectChapter('+i+')">Open →</button>';
   var meta=c.practice>0?c.practice+' '+T('सवाल तैयार','questions ready'):T('सवाल अभी नहीं हैं','Questions not ready yet');
-  if(kind==='notes')meta=c.notes?T('Notes उपलब्ध हैं','Notes available'):T('Notes अभी नहीं हैं','Notes not ready yet');
+  if(kind==='notes'){var pdfOk2=(+schClass===10&&((schSubject==='Maths'&&i<13)||(schSubject==='Computer'&&i<5)));meta=(c.notes||pdfOk2)?T('Notes उपलब्ध हैं','Notes available'):T('Notes अभी नहीं हैं','Notes not ready yet');}
   return '<div class="schi-row"><div class="schi-num">'+(i+1)+'</div><div class="schi-rowmeta"><b>'+esc(displayName(ch))+'</b><span>'+meta+'</span></div>'+btn+'</div>';
  }).join('');
  var extra='';
@@ -10365,31 +10365,47 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 <script id="sz-chapter-notes-pdf-js">
-/* Chapter Notes PDF (apne notes, handwritten design) — medium ke hisaab se Hindi/English PDF.
-   Class 10 Maths (13) + Computer (5) taiyaar. Baaki chapter aane par yahin number badhao. */
-window.szNotesPdfPath=function(){
+/* Chapter Notes PDF (apne notes, handwritten design) — Read dabate hi seedha PDF khulta hai,
+   beech wala option page nahi (Prince order 2026-12-19). PDF viewer me upar Download button hai.
+   Class 10 Maths (13) + Computer (5) taiyaar, Hindi/English medium ke hisaab se. */
+window.szNotesPdfPath=function(idx){
  try{
   if(+schClass!==10)return null;
   var subj=(schSubject==='Maths')?'maths':(schSubject==='Computer'?'computer':null);
   if(!subj)return null;
   var max=(subj==='maths')?13:5;
-  var chs=schChapters(),i=chs.indexOf(schChapter);
+  var i=(typeof idx==='number')?idx:schChapters().indexOf(schChapter);
   if(i<0||i>=max)return null;
   var lang=(schMedium==='English')?'en':'hi';
   var base=(location.pathname.indexOf('/student-zone/')>=0)?'../books/notes/':'books/notes/';
   return base+'class10-'+subj+'-ch'+(i+1)+'-'+lang+'.pdf';
  }catch(e){return null;}
 };
-window.szNotesButtons=function(ch){
- var p=window.szNotesPdfPath();if(!p)return '';
+window.szReadNotes=function(i){
+ var chs=schChapters();if(i<0||i>=chs.length)return;
+ schChapter=chs[i];
+ var p=window.szNotesPdfPath(i);
+ if(!p){schSelectChapter(i);return;}
  var en=(schMedium==='English');
- var title='Class 10 '+schSubject+' — '+ch+' Notes ('+(en?'English':'Hindi')+')';
- return '<div class="schi-actions" style="margin:0 0 14px">'
- +'<button type="button" class="schi-small green" style="font-size:16px;padding:12px 18px" onclick="szOpenInSite(\''+title.replace(/'/g,'')+'\',\''+p+'\')">📄 '+(en?'Open Notes PDF':'Notes PDF खोलो')+'</button>'
- +'<a class="schi-small" style="font-size:16px;padding:12px 18px;text-decoration:none" href="'+p+'" download>⬇ Download</a>'
- +'<a class="schi-small" style="font-size:16px;padding:12px 18px;text-decoration:none" target="_blank" rel="noopener" href="'+p+'">🖨️ Print</a>'
- +'</div>';
+ szOpenInSite('Class 10 '+schSubject+' — '+schChapter+' Notes ('+(en?'English':'Hindi')+')',p);
 };
+/* Chapter ke andar Notes tab / Start Learning bhi seedha PDF khole */
+(function(){
+ var prevTab=window.schInnerTab;
+ if(typeof prevTab==='function'){
+  window.schInnerTab=function(x){
+   if(x==='notes'){
+    var p=window.szNotesPdfPath();
+    if(p){
+     var en=(schMedium==='English');
+     szOpenInSite('Class 10 '+schSubject+' — '+schChapter+' Notes ('+(en?'English':'Hindi')+')',p);
+     return;
+    }
+   }
+   prevTab(x);
+  };
+ }
+})();
 </script>
 
 <script id="sz-lang-engine">
