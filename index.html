@@ -12618,4 +12618,370 @@ renderSchool();
 })();
 </script>
 
+<style id="sz-notes-css">
+.mnp-note{font-size:17px;line-height:1.85;color:#17365d}
+.mnp-note h4{margin:20px 0 8px;font-size:21px;color:#0b3d91}
+.mnp-note ul{margin:6px 0;padding-left:22px}
+.mnp-note li{margin:7px 0}
+.mnp-focus{background:#fff7ed;border:1.5px solid #fdba74;border-radius:14px;padding:14px 16px;margin:14px 0;font-size:16px;line-height:1.7;color:#7c2d12}
+.mnp-mcq{border:1.5px solid #dbeafe;border-radius:14px;padding:14px 16px;margin:12px 0;background:#f8fbff}
+.mnp-mcq .opts{display:grid;gap:8px;margin-top:10px}
+.mnp-mcq button.opt2{text-align:left;border:1.5px solid #b8d4f5;background:#fff;border-radius:10px;padding:11px 13px;font:inherit;font-size:16px;cursor:pointer;color:#0b2447}
+.mnp-mcq button.opt2.right{background:#dcfce7;border-color:#16a34a}
+.mnp-mcq button.opt2.wrong{background:#fee2e2;border-color:#dc2626}
+.mnp-search{width:100%;box-sizing:border-box;padding:13px 15px;border:1.5px solid #b8d4f5;border-radius:12px;font:inherit;font-size:16px;margin:12px 0}
+</style>
+<script id="sz-notes-js">
+(function(){
+"use strict";
+function L(hi,en){return (window.szNoteLang&&window.szNoteLang()==='en')?en:hi;}
+var TITLES={"maths": ["Number System", "Simplification BODMAS", "Percentage", "Profit and Loss", "Ratio and Proportion", "Average", "Time and Work", "Time Speed Distance", "Simple and Compound Interest", "Algebra", "Geometry and Mensuration", "Trigonometry and Data Interpretation"], "reasoning": ["Analogy", "Classification", "Number Series", "Alphabet Series", "Coding-Decoding", "Blood Relations", "Direction Test", "Ranking and Order", "Calendar", "Clock", "Syllogism", "Non-Verbal Reasoning"], "science": ["Physics Basics Units Motion", "Light and Sound", "Electricity and Magnetism", "Chemistry Matter and Reactions", "Acids Bases Salts", "Periodic Table and Metals", "Cell and Living World", "Human Body", "Plants and Environment", "Everyday Science"], "physics": ["Units Measurement Motion", "Force Newton Laws", "Work Energy Power", "Heat and Temperature", "Light Reflection Refraction", "Sound Waves", "Electricity Current Circuits", "Magnetism and Modern Physics"], "technical": ["Basic Electricity", "Electronics Components", "Mechanical Tools and Safety", "Fitting and Measurement", "Computer Hardware Basics", "Railway Technical Basics", "Defence Technical Basics", "Workshop Practice and Drawing"], "indiagk": ["Bharat Parichay", "Rashtriya Prateek aur Diwas", "Samvidhan ki Mool Baatein", "Bharat ka Bhugol", "Nadiyaan Pahad Jheelein", "Itihaas ki Mukhya Ghatnayein", "Vigyan aur Antariksh", "Khel aur Puraskar", "Bharatiya Arthvyavastha Basics", "Sarkari Yojanaon ka Parichay"], "haryanagk": ["Haryana Parichay aur Gathan", "Haryana Itihaas", "Panipat aur Kurukshetra", "Haryana Bhugol Nadiyaan", "Jile aur Mandal", "Sanskrati Saang Raagni", "Mele aur Tyohar", "Khel aur Khiladi", "Prasiddh Vyakti", "Shasan aur Panchayati Raj", "Yojanaein aur Family ID", "Udyog Krishi aur Parivahan"], "history": ["Sindhu Ghati Sabhyata", "Vedic aur Mahajanpad Kaal", "Maurya Gupta Samrajya", "Madhyakaal Delhi Sultanat Mughal", "Bhakti Sufi aur Samaj Sudhar", "1857 ki Kranti", "Swatantrata Sangram Gandhi Kaal", "Aadhunik Bharat 1947 ke Baad"], "geography": ["Bharat ki Sthiti aur Seemayein", "Himalaya aur Maidan", "Dakshin ka Pathar aur Tat", "Nadi Tantra", "Mausam Mansoon Jalvayu", "Mitti Krishi Faslein", "Khanij Udyog Urja", "Haryana ka Bhugol"], "polity": ["Samvidhan Nirman", "Mool Adhikar", "Rajya ke Neeti Nirdeshak Tatva", "Rashtrapati aur Sansad", "Pradhan Mantri aur Mantri Parishad", "Nyaypalika", "Panchayati Raj aur Nagarpalika", "Chunav aur Samvidhanik Sansthayein"], "hindi": ["Varnamala aur Dhvani", "Sangya Sarvanaam", "Visheshan Kriya Avyay", "Sandhi", "Samaas", "Upsarg Pratyay", "Muhavare Lokoktiyaan", "Paryayvachi Vilom Shabd", "Vakya Shuddhi", "Apathit Gadyansh aur Patra Lekhan"], "english": ["Parts of Speech", "Noun Pronoun", "Verb and Tense", "Subject Verb Agreement", "Article", "Preposition", "Adjective Adverb", "Voice", "Narration", "Sentence Correction", "Vocabulary Synonym Antonym", "Comprehension and Cloze Test"], "computer": ["Computer Parichay aur Parts", "Hardware Software", "Operating System aur Files", "MS Word", "MS Excel", "PowerPoint aur PDF", "Internet Email Browser", "Shortcut Keys", "Cyber Suraksha", "Digital Seva aur Online Form"], "current": ["Current Affairs Kaise Padhein", "Rashtriya Mahatvapurna Vishay", "Haryana Current Vishay", "Khel Samachar Kaise Yaad Rakhein", "Vigyan Technology Updates", "Puraskar aur Samman", "Yojana aur Sarkari Ghoshnaein", "Exam Updates aur Notification"], "banking": ["Bank aur RBI Parichay", "Account Ke Prakar", "Deposit Loan aur Interest", "Cheque Card UPI Digital Banking", "ATM Net Banking Suraksha", "Financial Inclusion Yojanaein", "Banking Shabdawali", "Budget Tax aur Economy Basics"]};
+var SUBMETA={
+ maths:['Mathematics','🧮'],reasoning:['Reasoning','🧠'],science:['General Science','🔬'],physics:['Physics','⚛️'],technical:['Technical','🛠️'],
+ indiagk:['Indian GK','🇮🇳'],haryanagk:['Haryana GK','🌾'],history:['Indian History','🏛️'],geography:['Geography','🗺️'],polity:['Constitution & Polity','⚖️'],
+ hindi:['Hindi','📚'],english:['English','🔤'],computer:['Computer Knowledge','💻'],current:['Current Affairs','📰'],banking:['Banking Awareness','🏦']
+};
+Object.keys(SUBMETA).forEach(function(id){
+ if(typeof CE_SUBJECTS!=='undefined'&&!CE_SUBJECTS.some(function(s){return s.id===id;}))
+  CE_SUBJECTS.push({id:id,n:SUBMETA[id][0],icon:SUBMETA[id][1],ch:[]});
+});
+function subName(id){return SUBMETA[id]?SUBMETA[id][0]:(typeof ceSub==='function'?ceSub(id).n:id);}
+function subIcon(id){return SUBMETA[id]?SUBMETA[id][1]:(typeof ceSub==='function'?ceSub(id).icon:'📚');}
+function chapTitles(id){return TITLES[id]||[];}
+var P=window.__portal||{};
+var ctx=window.__mnpNotesCtx={view:'',examName:'',focus:'',sub:'maths',chap:0,back:'portal',cat:''};
+var loadCbs=null,loadFailed=false;
+function notesUrl(){
+ var p=(window.location&&window.location.pathname)||'';
+ return p.indexOf('/student-zone/')>=0?'../books/portal-notes.js':'books/portal-notes.js';
+}
+function loadNotes(cb){
+ if(window.MNP_PORTAL_NOTES){cb(true);return;}
+ if(loadCbs){loadCbs.push(cb);return;}
+ loadCbs=[cb];loadFailed=false;
+ var s=document.createElement('script');s.src=notesUrl();s.async=true;
+ s.onload=function(){var cbs=loadCbs;loadCbs=null;cbs.forEach(function(f){f(!!window.MNP_PORTAL_NOTES);});};
+ s.onerror=function(){var cbs=loadCbs;loadCbs=null;loadFailed=true;cbs.forEach(function(f){f(false);});};
+ document.head.appendChild(s);
+}
+function esc2(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function render(h){var box=document.getElementById('examApp');if(box)box.innerHTML=h+'</div></div>';var el=document.getElementById('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});}
+function brand(){return '<p class="pt-brandline">📚 MNP Student Zone • mahakalnetpoint.github.io • Instagram @2secmaths.official</p>';}
+/* ---- exam definitions: har exam ki apni subject list + focus ---- */
+var DEF={
+ army:{
+  'Agniveer General Duty (GD)':{subs:['indiagk','science','maths','reasoning','english'],focus:'GD me GK, Science, Maths aur Reasoning ke basic sawal sabse zyada kaam aate hain. Roz ek subject ke notes padho, phir mock do.',points:['GK aur Science ke tathya roz dohrao','Maths me percentage, ratio, average pakka karo','English ke basic shabd aur tense seekho']},
+  'Agniveer Technical':{subs:['physics','maths','science','technical','english','reasoning'],focus:'Technical entry me Physics, Maths aur technical basics par zor do. Formula ke saath unit yaad rakho.',points:['Physics ke formula aur unit jodi me yaad karo','Technical safety aur tools ke naam seekho','Maths calculation speed badhao']},
+  'Agniveer Clerk / Store Keeper Technical':{subs:['maths','english','reasoning','indiagk','computer'],focus:'Clerk ke liye Maths, English aur computer basics majboot karo. Typing aur file kaam ki samajh bhi kaam aati hai.',points:['English grammar aur vocabulary roz padho','Computer shortcut aur file kaam seekho','Reasoning series-coding ka abhyas karo']},
+  'Agniveer Tradesman':{subs:['indiagk','science','maths','reasoning','hindi'],focus:'Tradesman me basic GK, Science aur Maths ke aasan sawal aate hain. Apne trade ke auzaar aur safety bhi samjho.',points:['Basic hisaab aur naap-tol pakka karo','Science ke roz ke tathya padho','Hindi ke muhavare aur shabd seekho']}
+ },
+ navy:{
+  'Agniveer SSR':{subs:['science','physics','maths','english','indiagk'],focus:'SSR me Science aur Maths ka star thoda upar hota hai. Physics ke numerical aur English comprehension par dhyaan do.',points:['Physics numerical roz karo','Maths algebra-trigonometry pakka karo','English passage padhne ki aadat dalo']},
+  'Agniveer MR':{subs:['science','maths','indiagk','english','reasoning'],focus:'MR me basic Science, Maths aur GK ke sawal hote hain. Chhote notes baar-baar dohrana sabse kaam ka hai.',points:['Science ke basic tathya yaad karo','Maths ke aasan chapter pehle khatm karo','GK ki jodi wali list banao']}
+ },
+ airforce:{
+  'Agniveervayu':{subs:['physics','maths','english','reasoning','indiagk'],focus:'Agniveervayu me Physics-Maths ke saath English aur Reasoning bhi mahatvapurna hai. Samay par sawal karne ki aadat dalo.',points:['Physics formula sheet roz dekho','English tense-voice-narration pakka karo','Reasoning me samay bachane ki trick seekho']}
+ },
+ ssc:{
+  cgl:{n:'SSC CGL',subs:['maths','reasoning','english','indiagk','computer'],focus:'CGL me Maths aur English ka star uncha hota hai. Algebra, geometry, trigonometry aur comprehension par khaas dhyaan do.',points:['Maths ke advance chapter pakke karo','English vocabulary roz 10 shabd','Computer ke basic sawal mat chhodo']},
+  chsl:{n:'SSC CHSL',subs:['maths','reasoning','english','indiagk','computer'],focus:'CHSL me speed aur accuracy dono chahiye. Basic Maths aur English grammar se number pakke hote hain.',points:['Percentage-ratio-average tez karo','Grammar ke niyam example se yaad karo','GK ki sthayi jankari dohrao']},
+  mts:{n:'SSC MTS',subs:['maths','reasoning','english','indiagk'],focus:'MTS me basic star ke sawal aate hain. Aasan chapter pehle khatm karke mock me speed banao.',points:['Basic hisaab me galti mat karo','Reasoning series-coding roz karo','English ke aasan shabd seekho']},
+  steno:{n:'SSC Stenographer',subs:['english','reasoning','indiagk','hindi'],focus:'Stenographer me English sabse mahatvapurna hai. Grammar, vocabulary aur comprehension roz padho.',points:['English grammar ke niyam pakke karo','Vocabulary ki list roz dohrao','Reasoning me samay ka dhyaan rakho']},
+  gd:{n:'SSC GD',subs:['maths','reasoning','hindi','english','indiagk','science'],focus:'SSC GD me Hindi/English, GK, Maths aur Reasoning sab basic star par aate hain. Haryana GK ke saath Bharat GK bhi padho.',points:['Hindi vyakaran aur muhavare pakke karo','Maths ke basic chapter tez karo','Science ke roz ke tathya yaad karo']},
+  selection:{n:'SSC Selection Post',subs:['maths','reasoning','english','indiagk','science','computer'],focus:'Selection Post me pad ke hisaab se vishay badal sakta hai. Maths, English, GK aur computer ki neev majboot rakho.',points:['Apne pad ka syllabus notification me dekho','Maths-English roz padho','Computer basics mat chhodo']}
+ },
+ hssc:{
+  groupc:{n:'HSSC Group C',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','computer','current'],focus:'Group C me Haryana GK sabse zyada number dilata hai. Uske saath Maths, Reasoning aur Hindi-English ki neev pakki karo.',points:['Haryana GK ke 12 chapter baar-baar dohrao','Maths-Reasoning me speed banao','Computer ke basic sawal pakke karo']},
+  groupd:{n:'HSSC Group D',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','science','current'],focus:'Group D me basic star ke sawal hote hain. Haryana GK aur aasan Maths par sabse zyada dhyaan do.',points:['Haryana ke jile, mele, khiladi yaad karo','Aasan hisaab me galti mat karo','Science ke basic tathya padho']},
+  police:{n:'Haryana Police (Constable / SI)',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','science','current','polity'],focus:'Haryana Police me Haryana GK, Maths, Reasoning aur Hindi mahatvapurna hain. Sharirik taiyaari ke saath roz padhai bhi rakho.',points:['Haryana GK pakka karo','Samvidhan ke mool adhikar yaad karo','Reasoning me samay bachao']},
+  other:{n:'Other HSSC Exams (Patwari, Gram Sachiv etc.)',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','computer','geography','current'],focus:'Patwari/Gram Sachiv jaise padon me Haryana GK, bhugol, computer aur hisaab kaam aata hai. Pad ka syllabus notification me zaroor dekho.',points:['Haryana ka bhugol map se padho','Computer aur online form ka kaam seekho','Maths ke percentage-ratio pakke karo']}
+ },
+ railway:{
+  groupd:{n:'Railway Group D',subs:['maths','reasoning','science','indiagk','current'],focus:'Group D me Maths, Reasoning, Science aur GK ke basic sawal aate hain. Science ke tathya aur Maths ki speed number dilati hai.',points:['Science ke 10 chapter dohrao','Maths me samay bachane ki trick seekho','GK ki jodi wali list banao']},
+  ntpc:{n:'RRB NTPC (Graduate & Undergraduate)',subs:['maths','reasoning','indiagk','current','computer','english'],focus:'NTPC me Maths, Reasoning aur General Awareness teenon mahatvapurna hain. Computer ke basic sawal bhi aate hain.',points:['Reasoning ke sab prakar ka abhyas karo','GK aur current ki sthayi jankari padho','Computer shortcut yaad rakho']},
+  station:{n:'Station Master (NTPC)',subs:['maths','reasoning','indiagk','current','english','computer'],focus:'Station Master ke liye NTPC wali taiyaari ke saath English aur computer bhi majboot karo.',points:['English comprehension roz padho','Maths-Reasoning me accuracy rakho','Railway se jude basic tathya samjho']},
+  alp:{n:'Assistant Loco Pilot (ALP)',subs:['physics','science','maths','reasoning','indiagk','current'],focus:'ALP me Physics aur Science ka bada hissa hota hai. Formula, unit aur numerical par khaas dhyaan do.',points:['Physics ke numerical roz karo','Science ke tathya dohrao','Maths calculation tez karo']},
+  tech:{n:'Railway Technician (Grade I / III)',subs:['technical','science','physics','maths','reasoning','computer'],focus:'Technician me technical basics, Science aur Maths mahatvapurna hain. Apne trade ke auzaar, safety aur measurement samjho.',points:['Technical safety ke niyam yaad karo','Measurement aur unit pakke karo','Science-Physics ke formula dohrao']}
+ },
+ police:{n:'Police (Constable / SI)',subs:['haryanagk','indiagk','maths','reasoning','hindi','english','science','current','polity'],focus:'Police bharti me Haryana GK, Maths, Reasoning, Hindi aur Samvidhan ki basic jankari kaam aati hai.',points:['Haryana GK pakka karo','Mool adhikar aur panchayati raj yaad karo','Maths-Reasoning roz karo']},
+ banking:{n:'Banking Exams (SBI / IBPS)',subs:['maths','reasoning','english','computer','indiagk','current','banking'],focus:'Banking me Maths aur Reasoning me speed sabse badi taakat hai. English aur banking awareness bhi roz padho.',points:['Calculation speed roz badhao','Banking shabdawali yaad karo','English comprehension ka abhyas karo']}
+};
+function curDef(){
+ if(P.kind==='army'){
+  var force=P.force||'army';
+  var d=(DEF[force]&&DEF[force][P.exam])||DEF.army['Agniveer General Duty (GD)'];
+  var fname=force==='navy'?'Indian Navy':(force==='airforce'?'Indian Air Force':'Indian Army');
+  return {n:fname+' — '+P.exam,subs:d.subs,focus:d.focus,points:d.points};
+ }
+ if(P.kind==='hssc')return DEF.hssc[P.hssc]||DEF.hssc.groupc;
+ if(P.kind==='railway')return DEF.railway[P.rail]||DEF.railway.groupd;
+ return DEF.ssc[P.ssc]||DEF.ssc.cgl;
+}
+function focusHtml(def){
+ return '<div class="mnp-focus">🎯 <b>'+esc2(def.n)+' — '+L('परीक्षा फोकस','Exam Focus')+':</b> '+esc2(def.focus)
+  +'<ul style="margin:8px 0 0;padding-left:20px">'+def.points.map(function(x){return '<li>'+esc2(x)+'</li>';}).join('')+'</ul></div>';
+}
+function subjectCards(def,goFn){
+ return '<div class="pt-subs">'+def.subs.map(function(sid){
+  var pool=(typeof cePool==='function'&&SUBMETA[sid]&&['physics','technical','banking'].indexOf(sid)<0)?cePool(sid).length:0;
+  return '<div class="cez-card"><b style="font-size:20px">'+subIcon(sid)+' '+esc2(subName(sid))+'</b>'
+   +'<p style="color:#44597a">'+chapTitles(sid).length+' '+L('अध्याय नोट्स तैयार','chapter notes ready')+(pool?' • '+pool+' '+L('अभ्यास सवाल','practice questions'):'')+'</p>'
+   +'<div class="cez-btns"><button class="cez-btn blue" onclick="'+(goFn.indexOf('(')>=0?goFn+'\''+sid+'\')':goFn+'(\''+sid+'\')')+'">📚 '+L('नोट्स पढ़ो','Read Notes')+'</button></div></div>';
+ }).join('')+'</div>';
+}
+/* ---- portal detail with exam-specific subjects + real note counts ---- */
+var FORCE_EXAMS={army:['Agniveer General Duty (GD)','Agniveer Technical','Agniveer Clerk / Store Keeper Technical','Agniveer Tradesman'],navy:['Agniveer SSR','Agniveer MR'],airforce:['Agniveervayu']};
+window.portalDetail=function(){
+ if(typeof ce!=='undefined')ce.view='category';
+ var def=curDef();ctx.examName=def.n;ctx.focus=def.focus;ctx.back='portal';ctx.view='detail';
+ if(def.subs.indexOf(P.sub)<0)P.sub=def.subs[0];
+ var h=ceHead('','');
+ h+='<div class="pt-banner"><h2>'+esc2(def.n)+'</h2><p>'+L('विषय चुनो, नोट्स पढ़ो और मॉक टेस्ट दो','Choose a subject, read notes and take mock tests')+'</p></div>';
+ if(P.kind==='army'){
+  h+='<div class="pt-tabs">'+(FORCE_EXAMS[P.force]||FORCE_EXAMS.army).map(function(e){
+   return '<button class="pt-tab'+(P.exam===e?' on':'')+'" onclick="portalExam(\''+e.replace(/'/g,"\\'")+'\')">'+esc2(e)+'</button>';
+  }).join('')+'</div>';
+ }
+ h+=focusHtml(def);
+ h+='<h3 style="margin:20px 0 8px;font-size:26px">'+L('विषय चुनो','Choose a Subject')+'</h3>'+subjectCards(def,'portalNotes');
+ h+='<div class="cez-btns"><button class="cez-btn green" onclick="portalMockSetup()">📝 '+L('मॉक टेस्ट','Mock Test')+'</button>'
+  +'<button class="cez-btn blue" onclick="portalPapers()">📄 '+L('पिछले साल के पेपर / मॉडल पेपर','Previous Year / Model Papers')+'</button>'
+  +'<button class="cez-btn cream" onclick="portalOfficial()">🏛️ '+L('आधिकारिक साइट','Official Site')+' ↗</button>'
+  +'<button class="cez-btn" onclick="portalHome(\''+P.kind+'\')">⬅ '+L('वापस','Back')+'</button></div>';
+ render(h);
+};
+/* ---- chapter list with search ---- */
+function chapterListHtml(sid,q){
+ var titles=chapTitles(sid);q=(q||'').toLowerCase();
+ var items=titles.map(function(t,i){return{t:t,i:i};}).filter(function(x){return !q||x.t.toLowerCase().indexOf(q)>=0;});
+ if(!items.length)return '<div class="notebox">'+L('इस खोज से कोई अध्याय नहीं मिला। दूसरा शब्द लिखकर देखो।','No chapter found for this search. Try another word.')+'</div>';
+ return '<div class="pt-subs">'+items.map(function(x){
+  return '<div class="cez-card"><b style="font-size:18px">'+(x.i+1)+'. '+esc2(x.t)+'</b>'
+   +'<p style="color:#44597a">'+L('पूरे नोट्स + उदाहरण + MCQ तैयार हैं','Full notes + example + MCQ ready')+'</p>'
+   +'<div class="cez-btns"><button class="cez-btn blue" onclick="mnpOpenChapter(\''+sid+'\','+x.i+')">📖 '+L('नोट्स पढ़ो','Read Notes')+'</button></div></div>';
+ }).join('')+'</div>';
+}
+window.mnpNotesSearch=function(inp){var box=document.getElementById('mnpChapList');if(box)box.innerHTML=chapterListHtml(ctx.sub,inp.value);};
+function notesList(sid,backFn){
+ ctx.sub=sid;ctx.view='list';if(typeof ce!=='undefined')ce.sub=sid;P.sub=sid;
+ var h=ceHead(subIcon(sid)+' '+esc2(subName(sid))+' — '+L('नोट्स','Notes'),esc2(ctx.examName));
+ h+='<div class="mnp-focus">📚 <b>'+chapTitles(sid).length+' '+L('अध्याय के पूरे नोट्स तैयार हैं।','chapters of full notes are ready.')+'</b> '
+  +L('हर अध्याय में आसान हिंदी में समझाया गया है, साथ में उदाहरण, ट्रिक और MCQ हैं।','Every chapter is explained in easy Hindi with examples, tricks and MCQs.')+'</div>';
+ h+='<input class="mnp-search" type="search" placeholder="🔍 '+L('अध्याय खोजो...','Search chapter...')+'" oninput="mnpNotesSearch(this)">';
+ h+='<div id="mnpChapList">'+chapterListHtml(sid,'')+'</div>';
+ if(ctx.back==='portal'){
+  h+='<div class="cez-card" style="margin-top:16px"><h4>🤖 AI '+L('नोट्स बनाओ (अतिरिक्त विकल्प)','Notes Generator (extra option)')+'</h4>'
+   +'<p style="color:#44597a">'+L('ऊपर के MNP नोट्स हमेशा उपलब्ध हैं। चाहो तो किसी विषय पर AI से अतिरिक्त नोट्स भी बना सकते हो।','The MNP notes above are always available. You can also generate extra AI notes on any topic.')+'</p>'
+   +'<label class="alabel">'+L('अध्याय / विषय लिखो','Chapter / topic')+'</label>'
+   +'<input class="aselect" id="ptAiTopic" value="'+esc2(chapTitles(sid)[0]||subName(sid))+'">'
+   +'<div class="cez-btns"><button class="cez-btn green" onclick="portalAiNotes()">🤖 '+L('AI नोट्स बनाओ','Generate AI Notes')+'</button></div>'
+   +'<div id="ptAiOut" class="pt-note"></div></div>';
+ }
+ h+='<div class="cez-btns"><button class="cez-btn" onclick="'+backFn+'">⬅ '+L('वापस','Back')+'</button></div>';
+ render(h);
+ loadNotes(function(){}); /* background preload, list pehle se dikh rahi hai */
+}
+window.portalNotes=function(sid){
+ var def=curDef();ctx.examName=def.n;ctx.focus=def.focus;ctx.back='portal';
+ notesList(sid,'portalDetail()');
+};
+/* ---- full chapter note ---- */
+function noteBodyHtml(ch){
+ var h='<div class="mnp-note">';
+ h+='<h4>📌 '+L('अध्याय परिचय','Chapter Introduction')+'</h4><p>'+esc2(ch.intro)+'</p>';
+ h+='<h4>📖 '+L('महत्वपूर्ण बातें (एक-एक करके समझो)','Important Points (understand one by one)')+'</h4><ul>'
+  +ch.points.map(function(x){return '<li>'+esc2(x)+'</li>';}).join('')+'</ul>';
+ if(ch.formula)h+='<div class="cez-trick">💡 <b>'+L('सूत्र / ट्रिक:','Formula / Trick:')+'</b> '+esc2(ch.formula)+'</div>';
+ if(ch.example)h+='<h4>✍️ '+L('हल किया हुआ उदाहरण','Solved Example')+'</h4><p>'+esc2(ch.example)+'</p>';
+ if(ch.mistake)h+='<div class="cez-fact">⚠️ <b>'+L('आम गलती:','Common Mistake:')+'</b> '+esc2(ch.mistake)+'</div>';
+ h+='<h4>🎯 '+L('परीक्षा के महत्वपूर्ण बिंदु','Exam Important Points')+'</h4><ul>'
+  +ch.revision.map(function(x){return '<li>'+esc2(x)+'</li>';}).join('')+'</ul>';
+ h+='<h4>⚡ '+L('झटपट दोहराव (Quick Revision)','Quick Revision')+'</h4><p>'+ch.revision.map(esc2).join(' • ')+'</p>';
+ h+='<h4>❓ '+L('अभ्यास MCQ (जवाब दबाकर देखो)','Practice MCQ (tap an answer)')+'</h4>';
+ h+=ch.mcqs.map(function(m,mi){
+  return '<div class="mnp-mcq"><b>'+(mi+1)+'. '+esc2(m[0])+'</b><div class="opts">'
+   +m[1].map(function(o,oi){return '<button class="opt2" onclick="mnpMcq(this,'+mi+','+oi+')">'+'ABCD'[oi]+'. '+esc2(o)+'</button>';}).join('')
+   +'</div><p id="mnpMcqExpl'+mi+'" style="margin:10px 0 0"></p></div>';
+ }).join('');
+ h+='</div>';
+ return h;
+}
+window.mnpMcq=function(btn,mi,oi){
+ var ch=ctx._ch;if(!ch)return;var m=ch.mcqs[mi];
+ var box=btn.parentNode;var btns=box.querySelectorAll('button');
+ btns.forEach(function(b,i){b.disabled=true;if(i===m[2])b.classList.add('right');else if(i===oi)b.classList.add('wrong');});
+ var ex=document.getElementById('mnpMcqExpl'+mi);
+ if(ex)ex.innerHTML=(oi===m[2]?'✔ <b>'+L('सही जवाब!','Correct answer!')+'</b> ':'✘ <b>'+L('गलत। सही जवाब:','Wrong. Correct answer:')+' '+esc2(m[1][m[2]])+'.</b> ')+esc2(m[3]);
+};
+window.mnpOpenChapter=function(sid,i){
+ ctx.sub=sid;ctx.chap=i;ctx.view='chapter';P.sub=sid;P.chap=i;
+ if(typeof ce!=='undefined'){ce.sub=sid;ce.chap=i;}
+ var title=chapTitles(sid)[i]||'';
+ var backList=ctx.back==='portal'?'portalNotes(\''+sid+'\')':(ctx.back==='category'?'mnpCatNotes(\''+ctx.cat+'\',\''+sid+'\')':'ceGo(\'subject\')');
+ var h=ceHead('📖 '+esc2(title),esc2(ctx.examName)+' • '+esc2(subName(sid)));
+ h+='<div class="cez-card" style="margin-top:14px" id="mnpNoteBox"><p class="mnp-note">⏳ '+L('नोट्स खुल रहे हैं...','Opening notes...')+'</p></div>';
+ h+='<div class="cez-btns"><button class="cez-btn blue" onclick="mnpPrintNote()">⬇ '+L('PDF / प्रिंट नोट्स','PDF / Print Notes')+'</button>'
+  +(i>0?'<button class="cez-btn" onclick="mnpOpenChapter(\''+sid+'\','+(i-1)+')">⬅ '+L('पिछला अध्याय','Previous Chapter')+'</button>':'')
+  +(i<chapTitles(sid).length-1?'<button class="cez-btn green" onclick="mnpOpenChapter(\''+sid+'\','+(i+1)+')">'+L('अगला अध्याय','Next Chapter')+' ➡</button>':'')
+  +'<button class="cez-btn" onclick="'+backList+'">⬅ '+L('सारे अध्याय','All Chapters')+'</button></div>';
+ render(h);
+ loadNotes(function(ok){
+  var box=document.getElementById('mnpNoteBox');if(!box)return;
+  var data=ok&&window.MNP_PORTAL_NOTES&&window.MNP_PORTAL_NOTES[sid];
+  var ch=data&&data.chapters[i];
+  if(!ch){box.innerHTML='<p class="mnp-note">😕 '+L('नोट्स अभी लोड नहीं हो पाए। इंटरनेट जाँचकर दोबारा कोशिश करो।','Notes could not load right now. Check your internet and try again.')+'</p><div class="cez-btns"><button class="cez-btn green" onclick="mnpOpenChapter(\''+sid+'\','+i+')">'+L('दोबारा कोशिश करो','Try Again')+'</button></div>';return;}
+  ctx._ch=ch;
+  box.innerHTML=(ctx.focus?'<div class="mnp-focus">🎯 <b>'+esc2(ctx.examName)+':</b> '+esc2(ctx.focus)+'</div>':'')
+   +noteBodyHtml(ch)+brand();
+ });
+};
+window.portalChapter=function(i){mnpOpenChapter(P.sub,i);};
+function notePrintHtml(ch){
+ return '<h1 style="text-align:center">MNP Student Zone</h1><p style="text-align:center">mahakalnetpoint.github.io • Instagram @2secmaths.official</p>'
+  +'<h2>'+esc2(ctx.examName)+' • '+esc2(subName(ctx.sub))+' — '+esc2(ch.t)+'</h2>'
+  +'<h3>अध्याय परिचय</h3><p>'+esc2(ch.intro)+'</p>'
+  +'<h3>महत्वपूर्ण बातें</h3><ul>'+ch.points.map(function(x){return '<li>'+esc2(x)+'</li>';}).join('')+'</ul>'
+  +(ch.formula?'<p><b>सूत्र / ट्रिक:</b> '+esc2(ch.formula)+'</p>':'')
+  +(ch.example?'<h3>हल किया हुआ उदाहरण</h3><p>'+esc2(ch.example)+'</p>':'')
+  +(ch.mistake?'<p><b>आम गलती:</b> '+esc2(ch.mistake)+'</p>':'')
+  +'<h3>झटपट दोहराव</h3><ul>'+ch.revision.map(function(x){return '<li>'+esc2(x)+'</li>';}).join('')+'</ul>'
+  +'<h3>अभ्यास MCQ</h3>'+ch.mcqs.map(function(m,mi){
+    return '<p><b>'+(mi+1)+'.</b> '+esc2(m[0])+'<br>'+m[1].map(function(o,oi){return 'ABCD'[oi]+') '+esc2(o);}).join(' &nbsp; ')
+     +'<br><b>जवाब:</b> '+'ABCD'[m[2]]+' — '+esc2(m[3])+'</p>';}).join('')
+  +'<p>📚 MNP Student Zone • mahakalnetpoint.github.io • Instagram @2secmaths.official</p>';
+}
+window.mnpPrintNote=function(){
+ loadNotes(function(ok){
+  var data=ok&&window.MNP_PORTAL_NOTES&&window.MNP_PORTAL_NOTES[ctx.sub];
+  var ch=data&&data.chapters[ctx.chap];
+  if(!ch){alert(L('नोट्स लोड नहीं हुए। इंटरनेट जाँचकर दोबारा कोशिश करो।','Notes did not load. Check internet and try again.'));return;}
+  if(typeof printHtml==='function')printHtml(notePrintHtml(ch));
+ });
+};
+var oldDownload=window.ceDownloadNotes;
+window.ceDownloadNotes=function(){
+ if(TITLES[ctx.sub]&&ctx.view==='chapter'){mnpPrintNote();return;}
+ if(typeof ce!=='undefined'&&TITLES[ce.sub]){
+  ctx.sub=ce.sub;ctx.chap=ce.chap||0;ctx.examName=ctx.examName||subName(ce.sub);mnpPrintNote();return;
+ }
+ if(oldDownload)oldDownload();
+};
+/* ---- Police / Banking category detail with notes ---- */
+var oldCat=window.cezCategory;
+window.cezCategory=function(id){
+ if(id!=='police'&&id!=='banking'){return oldCat(id);}
+ if(typeof ce!=='undefined')ce.view='category';
+ P.active=false;
+ var def=DEF[id];ctx.examName=def.n;ctx.focus=def.focus;ctx.back='category';ctx.cat=id;ctx.view='detail';
+ var h=ceHead('','');
+ h+='<div class="pt-banner"><h2>'+(id==='police'?'👮':'🏦')+' '+esc2(def.n)+'</h2><p>'+L('विषय चुनो, नोट्स पढ़ो और मॉक टेस्ट दो','Choose a subject, read notes and take mock tests')+'</p></div>';
+ h+=focusHtml(def);
+ h+='<h3 style="margin:20px 0 8px;font-size:26px">'+L('विषय चुनो','Choose a Subject')+'</h3>'
+  +subjectCards(def,"mnpCatNotes('"+id+"',");
+
+
+ h+='<div class="cez-btns"><button class="cez-btn green" onclick="ceGo(\'mock\')">📝 '+L('मॉक टेस्ट','Mock Test')+'</button>'
+  +'<button class="cez-btn blue" onclick="if(window.showPanel)showPanel(\'papers\')">📄 '+L('पिछले साल के पेपर','Previous Year Papers')+'</button>'
+  +'<button class="cez-btn" onclick="ceGo(\'home\')">⬅ '+L('सारी परीक्षाएँ','All Exams')+'</button></div>';
+ render(h);
+};
+window.mnpCatNotes=function(cat,sid){
+ var def=DEF[cat];ctx.examName=def.n;ctx.focus=def.focus;ctx.back='category';ctx.cat=cat;
+ notesList(sid,"cezCategory('"+cat+"')");
+};
+/* ---- general competitive subject/chapter (HSSC dashboards, subjects tab, saved) ---- */
+window.ceSubjects=function(){
+ var h=ceHead('📚 '+L('सारे विषय','All Subjects'),L('हर विषय में पूरे अध्याय नोट्स, उदाहरण, ट्रिक और MCQ हैं।','Every subject has full chapter notes, examples, tricks and MCQs.'));
+ h+='<div class="cez-exams">'+Object.keys(TITLES).map(function(id){
+  return '<div class="cez-card"><b style="font-size:19px">'+subIcon(id)+' '+esc2(subName(id))+'</b>'
+   +'<p style="color:#44597a">'+chapTitles(id).length+' '+L('अध्याय नोट्स तैयार','chapter notes ready')+'</p>'
+   +'<button class="cez-btn blue" onclick="ceOpenSubject(\''+id+'\')">'+L('नोट्स खोलो','Open Notes')+'</button></div>';
+ }).join('')+'</div>';
+ render(h);
+};
+window.ceSubject=function(){
+ var sid=(typeof ce!=='undefined'&&ce.sub)||'maths';
+ if(!TITLES[sid]){sid='maths';}
+ ctx.examName=subName(sid);ctx.focus='';ctx.back='general';
+ notesList(sid,"ceGo('subjects')");
+ var box=document.getElementById('examApp');
+ if(box){
+  var extra=document.createElement('div');
+  extra.className='cez-btns';
+  extra.innerHTML='<button class="cez-btn green" onclick="ce.sub=\''+sid+'\';ceStartMock(\'subject\')">📝 '+L('विषय टेस्ट दो','Take Subject Test')+'</button>';
+  var body=box.querySelector('.cez-body')||box;
+  body.appendChild(extra);
+ }
+};
+window.ceChapter=function(){
+ var sid=(typeof ce!=='undefined'&&ce.sub)||ctx.sub;
+ var i=(typeof ce!=='undefined'&&ce.chap)||0;
+ if(!TITLES[sid]){ceGo('subjects');return;}
+ if(ctx.back!=='portal'&&ctx.back!=='category'){ctx.examName=subName(sid);ctx.focus='';ctx.back='general';}
+ mnpOpenChapter(sid,Math.min(i,chapTitles(sid).length-1));
+};
+window.cezOpenSaved=function(i){
+ var list=(typeof cezSaved==='function')?cezSaved():[];
+ var b=list[i];
+ if(b&&typeof b==='object'&&b.sub&&TITLES[b.sub]){
+  var titles=chapTitles(b.sub);var idx=b.chap||0;
+  if(b.t){var want=b.t.split(' - ').slice(1).join(' - ');var f=titles.indexOf(want);if(f>=0)idx=f;}
+  ctx.examName=subName(b.sub);ctx.focus='';ctx.back='general';
+  mnpOpenChapter(b.sub,Math.min(idx,titles.length-1));
+ }else if(typeof ceGo==='function')ceGo('subjects');
+};
+/* Haryana GK tab: poore notes */
+window.ceHgk=function(){
+ var titles=chapTitles('haryanagk');
+ var i=(typeof ce!=='undefined'&&ce.hgk)||0;if(i>=titles.length)i=0;
+ ctx.examName='Haryana GK';ctx.focus=DEF.hssc.groupc.focus;ctx.back='general';
+ var h=ceHead('🌾 '+L('हरियाणा GK मास्टर','Haryana GK Master'),L('पूरे अध्याय नोट्स — उदाहरण, ट्रिक और MCQ के साथ।','Full chapter notes with examples, tricks and MCQs.'));
+ h+='<div class="chips" style="margin-top:12px">'+titles.map(function(t,j){
+  return '<button class="chip'+(j===i?' on':'')+'" onclick="ce.hgk='+j+';ceHgk()">'+esc2(t)+'</button>';
+ }).join('')+'</div>';
+ h+='<div class="cez-card" style="margin-top:14px" id="mnpNoteBox"><p class="mnp-note">⏳ '+L('नोट्स खुल रहे हैं...','Opening notes...')+'</p></div>';
+ h+='<div class="cez-btns"><button class="cez-btn blue" onclick="mnpPrintNote()">⬇ '+L('PDF / प्रिंट नोट्स','PDF / Print Notes')+'</button>'
+  +'<button class="cez-btn green" onclick="ce.sub=\'haryanagk\';ceStartMock(\'subject\')">📝 '+L('हरियाणा GK टेस्ट दो','Take Haryana GK Test')+'</button></div>';
+ render(h);
+ ctx.sub='haryanagk';ctx.chap=i;ctx.view='chapter';
+ loadNotes(function(ok){
+  var box=document.getElementById('mnpNoteBox');if(!box)return;
+  var data=ok&&window.MNP_PORTAL_NOTES&&window.MNP_PORTAL_NOTES.haryanagk;
+  var ch=data&&data.chapters[i];
+  if(!ch){box.innerHTML='<p class="mnp-note">😕 '+L('नोट्स लोड नहीं हो पाए। दोबारा कोशिश करो।','Notes could not load. Try again.')+'</p>';return;}
+  ctx._ch=ch;box.innerHTML=noteBodyHtml(ch)+brand();
+ });
+};
+/* counts har jagah sahi: ceChapters ab naye chapter titles deta hai */
+var oldChapters=window.ceChapters;
+window.ceChapters=function(sub){
+ if(TITLES[sub]){
+  var data=window.MNP_PORTAL_NOTES&&window.MNP_PORTAL_NOTES[sub];
+  return TITLES[sub].map(function(t,i){
+   var ch=data&&data.chapters[i];
+   if(!ch)return [t,'','','',''];
+   return [t,ch.intro+' '+ch.points.join(' '),ch.intro,ch.revision[0]||'',ch.formula||''];
+  });
+ }
+ return oldChapters?oldChapters(sub):[];
+};
+/* language badalne par notes view wahi rahe, home par na phenke */
+var oldSetLang=window.setNoteLang;
+if(typeof oldSetLang==='function'){
+ window.setNoteLang=function(l){
+  oldSetLang(l);
+  var p=document.getElementById('panel-exam');
+  if(!p||p.offsetParent===null)return;
+  if(ctx.view==='chapter'&&document.getElementById('mnpNoteBox'))mnpOpenChapter(ctx.sub,ctx.chap);
+  else if(ctx.view==='list'&&document.getElementById('mnpChapList')){
+   if(ctx.back==='portal')portalNotes(ctx.sub);
+   else if(ctx.back==='category')mnpCatNotes(ctx.cat,ctx.sub);
+   else ceSubject();
+  }
+ };
+}
+window.__mnpNotes={titles:TITLES,load:loadNotes,defs:DEF};
+})();
+</script>
+
 </body></html>
