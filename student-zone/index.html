@@ -2995,7 +2995,7 @@ function libBaseResources(){
  MATHS_TOPICS.forEach((m,i)=>{R.push({id:'formula-'+i,t:m.n+' — Formula Sheet',cat:'formula',cats:['formula','maths','notes','hindi'],type:'Formula Notes',subject:'Mathematics',topic:m.n,lang:'Hindi',desc:mathsNote(m,0),body:szL('सूत्र','Formula')+': '+mathsNote(m,0)+'\n\nTrick: '+mathsNote(m,1)+'\n\n'+szL('उदाहरण','Example')+': '+mathsNote(m,2),added:'2026-12-18',download:true,read:true,icon:'📐',kw:(m.n+' formula maths').toLowerCase()});});
  REASON_TOPICS.forEach((m,i)=>{R.push({id:'reason-'+i,t:m.n+' — Reasoning Trick',cat:'reasoning',cats:['reasoning','notes','hindi'],type:'Topic-wise Notes',subject:'Reasoning',topic:m.n,lang:'Hindi',desc:reasonNote(m,0).slice(0,110)+'...',body:szL('समझो','Understand')+': '+reasonNote(m,0)+'\n\n'+szL('उदाहरण','Example')+': '+reasonNote(m,1),added:'2026-12-18',download:true,read:true,icon:'🧠',kw:(m.n+' reasoning trick').toLowerCase()});});
  const off=[
-  ['off-ncert','NCERT Official Textbooks','school','NCERT\',\'https://ncert.nic.in/textbook.php','Class 1–12 ki NCERT kitaabein official website se padho/download karo.','NCERT','School'],
+  ['off-ncert','NCERT Official Textbooks','school','NCERT\',\'https://ncert.nic.in/textbook.php','Class 6–12 ki NCERT kitaabein hamari website ke andar hi khulti hain — chapter chuno, yahin padho aur download karo.','NCERT','School'],
   ['off-hbse','HBSE (Bhiwani Board) Official Website','school','HBSE\',\'https://bseh.org.in/','Haryana Board ki official jaankari, syllabus aur notification.','HBSE','School'],
   ['off-cbse','CBSE Academic — Sample Papers','pyq','CBSE\',\'https://cbseacademic.nic.in/','CBSE ke official sample paper aur marking scheme.','CBSE','School'],
   ['off-hssc','HSSC Official Website','gov','Haryana Staff Selection Commission\',\'https://hssc.gov.in/','CET aur Haryana ki bharti ki official notification yahan dekho.','HSSC','Haryana CET Group C'],
@@ -6538,7 +6538,7 @@ window.szOpenInSite=function(title,url){
  document.getElementById('szViewerTitle').textContent=title||'Book';
  var f=document.getElementById('szViewerFrame'),fb=document.getElementById('szViewerFallback'),note=document.getElementById('szViewerNote');
  var dl=document.getElementById('szViewerDl');
- document.getElementById('szViewerExt').href=abs;
+ var ext=document.getElementById('szViewerExt');ext.style.display='';ext.href=abs;
  if(isPdf){
   dl.style.display='';dl.href=abs;
   note.innerHTML='📖 Book neeche khul rahi hai. Na dikhe to <b>Download</b> dabao.';
@@ -6557,39 +6557,109 @@ window.szOpenInSite=function(title,url){
 };
 window.szCloseViewer=function(){var v=document.getElementById('szViewer');v.classList.remove('on');document.getElementById('szViewerFrame').src='about:blank';document.body.style.overflow='';};
 /* NCERT chapter PDF: official pattern ncert.nic.in/textbook/pdf/<code>.pdf
-   code = class letter + medium (e/h) + subject + part + chapter(2 digit) */
+   code = class letter + medium (e/h) + subject/book + part + chapter(2 digit).
+   Codes verified 2026-12-19 (search + direct PDF open). Galat code mat lagao. */
+window.szNcertBooks=function(cls,subject,medium){
+ cls=+cls;var md=(medium==='English')?'e':'h';
+ if(subject==='Mathematics')subject='Maths';
+ function B(name,code,n){return {name:name,code:code,chapters:n};}
+ function M(name,stem,n){return B(name,stem.replace('@',md),n);} /* @ = medium letter */
+ var T={
+ 'Maths':{6:[M('Ganita Prakash','f@gp1',10)],
+  7:[M('Mathematics','g@mh1',11)],8:[M('Mathematics','h@mh1',13)],
+  9:[M('Ganita Manjari','i@mh1',8)],10:[M('Mathematics','j@mh1',14)],
+  11:[M('Mathematics','k@mh1',14)],
+  12:[M('Mathematics Part I','l@mh1',6),M('Mathematics Part II','l@mh2',7)]},
+ 'Science':{6:[M('Curiosity / Jigyasa','f@cu1',12)],
+  7:[M('Science','g@sc1',16)],8:[M('Science','h@sc1',13)],
+  9:[M('Exploration / Science','i@sc1',13)],10:[M('Science','j@sc1',13)]},
+ 'Physics':{11:[M('Physics Part I','k@ph1',8),M('Physics Part II','k@ph2',6)],
+  12:[M('Physics Part I','l@ph1',8),M('Physics Part II','l@ph2',6)]},
+ 'Chemistry':{11:[M('Chemistry Part I','k@ch1',7),M('Chemistry Part II','k@ch2',2)],
+  12:[M('Chemistry Part I','l@ch1',5),M('Chemistry Part II','l@ch2',5)]},
+ 'Biology':{11:[M('Biology','k@bo1',19)],12:[M('Biology','l@bo1',13)]},
+ 'English':{6:[B('Poorvi','fepr1',5)],
+  7:[B('Honeycomb','gehc1',8),B('An Alien Hand','geah1',8)],
+  8:[B('Honeydew','hehd1',8),B('It So Happened','heih1',8)],
+  9:[B('Kaveri','iebe1',8),B('Moments','iemo1',8)],
+  10:[B('First Flight','jeff1',9),B('Footprints Without Feet','jefp1',9)],
+  11:[B('Hornbill','kehb1',10),B('Snapshots','kesp1',5)],
+  12:[B('Flamingo','lefl1',13),B('Vistas','levt1',6)]},
+ 'Hindi':{6:[B('Malhar','fhml1',13)],7:[B('Vasant','ghvs1',15)],8:[B('Vasant','hhvs1',13)],
+  9:[B('Ganga','ihga1',12),B('Kshitij','ihks1',13),B('Kritika','ihkr1',3),B('Sparsh','ihsp1',13),B('Sanchayan','ihsa1',4)],
+  10:[B('Kshitij','jhks1',12),B('Kritika','jhkr1',3),B('Sparsh','jhsp1',14),B('Sanchayan','jhsy1',3)],
+  11:[B('Aroh','khar1',16),B('Vitan','khvt1',5),B('Antra','khat1',16),B('Antral','khan1',2)],
+  12:[B('Aroh','lhar1',15),B('Vitan','lhvt1',3),B('Antra','lhat1',17),B('Antral','lhan1',3)]},
+ 'Social Science':{6:[M('Exploring Society / Samaj Ka Adhyayan','f@es1',14)],
+  7:[M('Geography — Our Environment','g@ss1',8),M('Civics — Social and Political Life','g@ss2',7),M('History — Our Pasts','g@ss3',8)],
+  8:[M('History — Our Pasts III','h@ss2',8),M('Civics — Social and Political Life III','h@ss3',8),M('Geography — Resource and Development','h@ss4',5)],
+  9:[M('Geography — Contemporary India','i@ss1',6),M('Economics','i@ss2',4),M('History — India and the Contemporary World','i@ss3',5),M('Civics — Democratic Politics','i@ss4',5)],
+  10:[M('Geography — Contemporary India','j@ss1',7),M('Economics — Understanding Economic Development','j@ss2',5),M('History — India and the Contemporary World','j@ss3',5),M('Civics — Democratic Politics','j@ss4',5)]},
+ 'Sanskrit':{6:[B('Deepakam','fsde1',16)],7:[B('Ruchira','ghsk1',13)],8:[B('Ruchira','hhsk1',14)],
+  9:[B('Sharada','ihsh1',16)],10:[B('Shemushi','jhsk1',10)],
+  11:[B('Bhaswati','khsk1',11),B('Shashwati','khsk2',12)],
+  12:[B('Bhaswati','lhsk1',10),B('Shashwati','lhsk2',12)]},
+ 'Computer Science':{11:[M('Computer Science','k@cs1',11)],12:[M('Computer Science','l@cs1',13)]},
+ 'Accountancy':{11:[M('Financial Accounting Part I','k@ac1',7),M('Financial Accounting Part II','k@ac2',2)],
+  12:[M('Accountancy Part I','l@ac1',4),M('Accountancy Part II','l@ac2',6)]},
+ 'Business Studies':{11:[M('Business Studies','k@bs1',10)],
+  12:[M('Business Studies Part I','l@bs1',8),M('Business Studies Part II','l@bs2',3)]},
+ 'Economics':{11:[M('Statistics for Economics','k@st1',8),M('Indian Economic Development','k@ec1',8)],
+  12:[M('Introductory Macroeconomics','l@ec1',6),M('Introductory Microeconomics','l@ec2',5)]},
+ 'History':{11:[M('Themes in World History','k@hs1',7)],
+  12:[M('Themes in Indian History Part I','l@hs1',4),M('Themes in Indian History Part II','l@hs2',4),M('Themes in Indian History Part III','l@hs3',4)]},
+ 'Geography':{11:[M('India — Physical Environment','k@gy1',6),M('Fundamentals of Physical Geography','k@gy2',14),M('Practical Work in Geography','k@gy3',8)],
+  12:[M('Fundamentals of Human Geography','l@gy1',8),M('India — People and Economy','l@gy2',9),M('Practical Work in Geography Part II','l@gy3',6)]},
+ 'Political Science':{11:[M('Political Theory','k@ps1',8),M('Indian Constitution at Work','k@ps2',10)],
+  12:[M('Contemporary World Politics','l@ps1',7),M('Politics in India Since Independence','l@ps2',8)]}
+ };
+ var s=T[subject];return (s&&s[cls])?s[cls]:[];
+};
 window.szNcertPdf=function(cls,subject,medium,ch){
- var cl={6:'f',7:'g',8:'h',9:'i',10:'j',11:'k',12:'l'}[cls];if(!cl)return null;
- var md=(medium==='English')?'e':'h',part=1,code=null,n=ch;
- if(subject==='Maths'){code=(cls===6?'gp':'mh');if(cls===12&&ch>6){part=2;n=ch-6;}}
- else if(subject==='Science'&&cls>=7&&cls<=10){code='sc';}
- else if(subject==='Physics'&&(cls===11||cls===12)){code='ph';if(ch>8){part=2;n=ch-8;}}
- else if(subject==='Chemistry'&&cls===11){code='ch';if(ch>7){part=2;n=ch-7;}}
- else if(subject==='Chemistry'&&cls===12){code='ch';if(ch>5){part=2;n=ch-5;}}
- else if(subject==='Biology'&&(cls===11||cls===12)){code='bo';}
- if(!code)return null;
- return 'https://ncert.nic.in/textbook/pdf/'+cl+md+code+part+(n<10?'0':'')+n+'.pdf';
+ var books=window.szNcertBooks(cls,subject,medium),n=+ch||1;
+ for(var i=0;i<books.length;i++){if(n<=books[i].chapters){
+  return 'https://ncert.nic.in/textbook/pdf/'+books[i].code+(n<10?'0':'')+n+'.pdf';}
+  n-=books[i].chapters;}
+ return null;
+};
+window.szOwnNotes=function(cls,subject,medium){
+ window.szCloseViewer();
+ try{
+  schClass=+cls||10;schSubject=subject;schMedium=medium||'Hindi';schChapter=null;
+  if(schClass>=11&&typeof SCH_STREAMS!=='undefined'){
+   for(var st in SCH_STREAMS){if(SCH_STREAMS[st].indexOf(subject)>=0)schStream=st;}}
+  if(typeof showPanel==='function')showPanel('school');
+  if(typeof schGo==='function')schGo('notes');else if(typeof renderSchool==='function')renderSchool();
+ }catch(e){if(typeof showPanel==='function')showPanel('school');}
 };
 window.szOpenNcert=function(cls,subject,medium,count){
  cls=+cls||10;subject=subject||'Maths';medium=medium||'Hindi';
- var v=document.getElementById('szViewer');if(!v){window.open('https://ncert.nic.in/textbook.php','_blank');return;}
+ if(subject==='Mathematics')subject='Maths';
+ var v=document.getElementById('szViewer');
+ var books=window.szNcertBooks(cls,subject,medium);
+ if(!v){if(books.length)window.open('https://ncert.nic.in/textbook/pdf/'+books[0].code+'01.pdf','_blank');return;}
  var title='NCERT Class '+cls+' '+subject+' ('+medium+' Medium)';
  document.getElementById('szViewerTitle').textContent=title;
  document.getElementById('szViewerDl').style.display='none';
- document.getElementById('szViewerExt').href='https://ncert.nic.in/textbook.php';
- document.getElementById('szViewerNote').innerHTML='📚 Chapter wala button dabao, book yahin khulegi.';
+ document.getElementById('szViewerExt').style.display='none';
  var f=document.getElementById('szViewerFrame');f.style.display='none';f.src='about:blank';
- var fb=document.getElementById('szViewerFallback'),test=window.szNcertPdf(cls,subject,medium,1);
- if(test){
-  var total=count||{Maths:13,Science:13,Physics:14,Chemistry:11,Biology:13}[subject]||10;
-  var btns='';
-  for(var i=1;i<=total;i++){var u=window.szNcertPdf(cls,subject,medium,i);
-   btns+='<button class="abtn" style="font-size:18px;padding:14px 18px;margin:5px" onclick="szOpenInSite(\''+title+' — Chapter '+i+'\',\''+u+'\')">📖 Chapter '+i+'</button>';}
-  fb.innerHTML='<div style="font-size:54px">📚</div><h3 style="margin:8px 0">'+title+'</h3><p style="font-size:17px">Kaunsa chapter padhna hai?</p>'+btns;
+ var fb=document.getElementById('szViewerFallback');
+ if(books.length){
+  document.getElementById('szViewerNote').innerHTML='📚 Chapter wala button dabao, book yahin khulegi. Download bhi yahin se hoga.';
+  var html='<div style="font-size:54px">📚</div><h3 style="margin:8px 0">'+title+'</h3><p style="font-size:17px">Kaunsi kitaab, kaunsa chapter padhna hai?</p>';
+  books.forEach(function(b){
+   html+='<h4 style="margin:16px 0 6px;font-size:19px">📖 '+b.name+'</h4>';
+   for(var i=1;i<=b.chapters;i++){
+    var u='https://ncert.nic.in/textbook/pdf/'+b.code+(i<10?'0':'')+i+'.pdf';
+    html+='<button class="abtn" style="font-size:18px;padding:14px 18px;margin:5px" onclick="szOpenInSite(\''+b.name+' — Chapter '+i+'\',\''+u+'\')">📖 Chapter '+i+'</button>';}
+  });
+  fb.innerHTML=html;
  }else{
-  fb.innerHTML='<div style="font-size:54px">📚</div><h3 style="margin:8px 0">'+title+'</h3>'
-   +'<p style="font-size:17px">Is book ka seedha PDF yahan nahi hai.<br>Neeche wala bada button dabao, NCERT ki official website khulegi.</p>'
-   +'<a class="abtn green" style="text-decoration:none;font-size:20px;padding:16px 26px" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">📖 NCERT Book Kholo ↗</a>';
+  document.getElementById('szViewerNote').innerHTML='📝 Hamare notes yahin milenge.';
+  fb.innerHTML='<div style="font-size:54px">📝</div><h3 style="margin:8px 0">'+title+'</h3>'
+   +'<p style="font-size:17px">NCERT ki is naam ki alag kitaab nahi hai, isliye aapko kahin bahar nahi bheja jayega.<br>'
+   +'Hamare apne <b>Class '+cls+' '+subject+'</b> ke notes yahin website par hain — neeche wala button dabao.</p>'
+   +'<button class="abtn green" style="font-size:20px;padding:16px 26px" onclick="szOwnNotes('+cls+',\''+subject+'\',\''+medium+'\')">📝 Hamare Notes Kholo</button>';
  }
  v.classList.add('on');document.body.style.overflow='hidden';
 };
