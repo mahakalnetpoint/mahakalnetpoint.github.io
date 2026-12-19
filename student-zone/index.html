@@ -10463,11 +10463,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="sz-chapter-notes-pdf-js">
 /* Chapter Notes PDF (apne notes, handwritten design) — Read dabate hi seedha PDF khulta hai,
    beech wala option page nahi (Prince order 2026-12-19). PDF viewer me upar Download button hai.
-   Class 10 saare subject taiyaar (Maths 13, Computer 5, Science 13, Social Science 6, Hindi 8, English 8, Sanskrit 5), Hindi/English medium ke hisaab se. */
+   Class 10 saare subject + Class 12 Science/Commerce/Arts (Accountancy 8, Business Studies 11, Economics 11, History 13, Geography 9, Political Science 17, Hindi 6, English 6) taiyaar, Hindi/English medium ke hisaab se. */
 window.szNotesPdfPath=function(idx){
  try{
   var MAP10={'Maths':['maths',13],'Computer':['computer',5],'Science':['science',13],'Social Science':['social-science',6],'Hindi':['hindi',8],'English':['english',8],'Sanskrit':['sanskrit',5]};
-  var MAP12={'Physics':['physics',14],'Chemistry':['chemistry',11],'Biology':['biology',13],'Maths':['maths',13]};
+  var MAP12={'Physics':['physics',14],'Chemistry':['chemistry',11],'Biology':['biology',13],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',11],'Economics':['economics',11],'History':['history',13],'Geography':['geography',9],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]};
   var MAP=(+schClass===12)?MAP12:((+schClass===10)?MAP10:null);if(!MAP)return null;
   var m=MAP[schSubject];var subj=m?m[0]:null;
   if(!subj)return null;
