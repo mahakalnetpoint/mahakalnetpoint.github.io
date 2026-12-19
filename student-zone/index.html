@@ -3198,12 +3198,12 @@ function libShare(id){
  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('✅ Link copy ho gaya'));
 }
 function libAddShelf(id){
- const u=libUser(),c=$('libShelfSel').value;
+ const u=libUser(),sel=$('libShelfSel'),c=sel?sel.value:'default';if(!u.shelf[c])u.shelf[c]=[];
  if(!u.shelf[c].includes(id))u.shelf[c].unshift(id);
  libSaveUser(u);alert('✅ "'+c+'" bookshelf me jud gaya');
 }
 function libReadText(id){
- const r=libById(id);
+ const r=libById(id);if(!r||!$('libReader'))return;
  $('libReader').innerHTML='<div class="acard"><h3>📖 '+esc(r.t)+'</h3><p style="font-size:18px;line-height:1.8;white-space:pre-wrap">'+esc(r.body||'')+'</p>'
  +'<button class="abtn green" onclick="libDownloadText(\''+r.id+'\')">⬇ Notes Download Karo (.txt)</button></div>';
  $('libReader').scrollIntoView({behavior:'smooth'});
@@ -5968,7 +5968,7 @@ window.dqAnswer=function(o){
 window.dqClear=function(){const a=DQ.active;if(a.mode==='practice'&&a.locked[a.idx])return;delete a.answers[a.idx];dqSaveActive();dqRender();};
 window.dqMark=function(){const a=DQ.active;a.marked[a.idx]=!a.marked[a.idx];dqSaveActive();dqRender();};
 window.dqMove=function(d){const a=DQ.active;a.idx=Math.min(a.items.length-1,Math.max(0,a.idx+d));a.visited[a.idx]=1;dqSaveActive();dqRender();};
-window.dqGoto=function(i){const a=DQ.active;a.idx=i;a.visited[i]=1;dqSaveActive();dqRender();};
+window.dqGoto=function(i){const a=DQ.active;if(!a||!a.items||i<0||i>=a.items.length)return;a.idx=i;a.visited[i]=1;dqSaveActive();dqRender();};
 window.dqSubmitAsk=function(){
  const a=DQ.active,ans=Object.keys(a.answers).length,mark=Object.keys(a.marked).filter(k=>a.marked[k]).length;
  if(confirm('Quiz submit karein?\nKul sawal: '+a.items.length+'\nJawab diye: '+ans+'\nBina jawab: '+(a.items.length-ans)+'\nReview mark: '+mark+'\nBacha samay: '+fmtTime(a.endsAt-Date.now())))dqSubmit();
@@ -6577,7 +6577,7 @@ window.snExportEditor=function(){
  printNote((el('snTitle').value||'Mere Notes'),sanitize(el('snEditor').innerHTML));
 };
 window.snAiGenerate=function(){
- var topic=(el('snAiTopic').value||'').trim();
+ var topicEl=el('snAiTopic');if(!topicEl)return;var topic=(topicEl.value||'').trim();
  if(!topic){alert('Pehle topic ka naam likho.');return;}
  var subject=el('snAiSubject').value,level=el('snAiLevel').value,lang=el('snAiLang').value,type=el('snAiType').value;
  V.aiBusy=true;render();
@@ -7551,6 +7551,7 @@ var mr={
    acc:rows.length?Math.round(correct*100/rows.length):0,secs:rows.length*30,rows:rows};
   V.view='result';render();window.scrollTo(0,0);},
  startConfig:function(){
+  if(!mrEl('mrCfgSub')||!mrEl('mrCfgCh')||!mrEl('mrCfgLv')||!mrEl('mrCfgN')||!mrEl('mrCfgMode')||!mrEl('mrCfgTimer'))return;
   var sub=mrEl('mrCfgSub').value,ch=mrEl('mrCfgCh').value,
       lv=mrEl('mrCfgLv').value,n=+mrEl('mrCfgN').value,
       mode=mrEl('mrCfgMode').value,timer=mrEl('mrCfgTimer').value==='1';
@@ -10478,7 +10479,8 @@ window.szNotesPdfPath=function(idx){
   var MAP11={'Physics':['physics',14],'Chemistry':['chemistry',9],'Biology':['biology',19],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',10],'Economics':['economics',14],'History':['history',7],'Geography':['geography',14],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]};
   var MAP9={'Maths':['maths',12],'Science':['science',12],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',6],'Sanskrit':['sanskrit',5],'Computer':['computer',5]};
   var MAP8={'Maths':['maths',12],'Science':['science',13],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',6],'Sanskrit':['sanskrit',5],'Computer':['computer',5]};
-  var MAP=(+schClass===12)?MAP12:((+schClass===11)?MAP11:((+schClass===10)?MAP10:((+schClass===9)?MAP9:((+schClass===8)?MAP8:null))));if(!MAP)return null;
+  var MAP7={'Maths':['maths',11],'Science':['science',16],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',6],'Sanskrit':['sanskrit',5],'Computer':['computer',5]};
+  var MAP=(+schClass===12)?MAP12:((+schClass===11)?MAP11:((+schClass===10)?MAP10:((+schClass===9)?MAP9:((+schClass===8)?MAP8:((+schClass===7)?MAP7:null)))));if(!MAP)return null;
   var m=MAP[schSubject];var subj=m?m[0]:null;
   if(!subj)return null;
   var max=m?m[1]:0;
