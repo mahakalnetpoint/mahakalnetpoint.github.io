@@ -11891,6 +11891,19 @@ var css=''
 +'#schoolApp .sc-ring>div{width:132px;height:132px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}'
 +'#schoolApp .sc-ring b{font-size:32px;color:#12294d}#schoolApp .sc-ring span{font-size:14px;color:#64748b}'
 +'#schoolApp .sc-side .row{display:flex;justify-content:space-between;font-size:18px;padding:8px 4px;color:#17365d}'
++'#schoolApp .sc-banner.teal{background:linear-gradient(100deg,#ccfbf1,#f0fdfa 55%,#dbeafe);border-color:#5eead4}'
++'#schoolApp .sc-banner.teal h2{color:#134e4a}#schoolApp .sc-banner.teal .slogan{color:#0f766e}'
++'#schoolApp .sc-pyqtabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}'
++'#schoolApp .sc-pyqtab{border:1.5px solid #bfdbfe;background:#eff6ff;color:#0b3d91;border-radius:12px 12px 0 0;padding:13px 24px;font-size:18px;font-weight:800;cursor:pointer}'
++'#schoolApp .sc-pyqtab.on{background:#0b63e5;color:#fff;border-color:#0b63e5}'
++'#schoolApp .sc-pyqrow{display:flex;align-items:center;gap:16px;background:#fff;border:1.5px solid #dbeafe;border-radius:16px;padding:16px;margin:0 0 12px}'
++'#schoolApp .sc-pyqbadge{flex:none;width:82px;border-radius:12px;color:#fff;text-align:center;font-weight:800;font-size:17px;line-height:1.25;padding:12px 4px}'
++'#schoolApp .sc-pyqrow .tx{flex:1;min-width:0}#schoolApp .sc-pyqrow .tx b{font-size:19px;color:#12294d;display:block}'
++'#schoolApp .sc-pyqrow .tx span{font-size:15px;color:#64748b}'
++'#schoolApp .sc-dl{flex:none;border:0;background:#16a34a;color:#fff;border-radius:12px;padding:13px 24px;font-size:17px;font-weight:800;cursor:pointer}'
++'#schoolApp .sc-tips.green{background:#f0fdf4;border-color:#bbf7d0}'
++'#schoolApp .sc-best{background:#fff1f2;border:1.5px solid #fecdd3;border-radius:18px;padding:22px;margin-top:16px;font-size:21px;font-weight:800;color:#12294d}'
++'@media(max-width:640px){#schoolApp .sc-pyqrow{flex-wrap:wrap}#schoolApp .sc-dl{width:100%}#schoolApp .sc-pyqtab{padding:11px 16px;font-size:16px}}'
 +'@media(max-width:640px){#schoolApp .sc-banner{padding:20px}#schoolApp .sc-banner h2{font-size:30px}#schoolApp .sc-banner .ic{font-size:48px}#schoolApp .sc-banner .slogan{display:none}#schoolApp .sc-banner p{font-size:15px}}';
 ;
 function T(hi,en){return schMedium==='English'?en:hi;}
@@ -12094,13 +12107,69 @@ function mockHtml(){
   +'<div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
  return h;
 }
+var pyqBoard='cbse',pyqClass='',pyqSubject='',pyqYear='';
+window.schPyqSet=function(kind,val){
+ if(kind==='board'){pyqBoard=val;pyqSubject='';pyqYear='';}
+ else if(kind==='class'){pyqClass=val;pyqSubject='';}
+ else if(kind==='subject'){try{pyqSubject=decodeURIComponent(val);}catch(e){pyqSubject=val;}}
+ else if(kind==='year'){pyqYear=val;}
+ renderSchool();
+};
+function pyqSchoolPapers(){
+ var all=[];try{all=(window.__pyq&&window.__pyq.allPapers())||[];}catch(e){}
+ return all.filter(function(p){
+  return (p.exam==='cbse'||p.exam==='hbse'||p.exam==='cbse-ms')&&p.status==='published'&&(p.pdf||p.url);
+ });
+}
 function papersHtml(){
- var h=crumb()+head(T('पिछले साल के Paper','Previous Year Papers'),T('Official paper और sample paper के link।','Official paper and sample paper links.'));
- h+='<div class="sc-grid">'
-  +'<div class="sc-card"><h3>CBSE Class 10</h3><p>'+T('Official sample paper','Official sample paper')+'</p><a class="sc-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html">'+T('खोलो','Open')+' ↗</a></div>'
-  +'<div class="sc-card"><h3>CBSE Class 12</h3><p>'+T('Official sample paper','Official sample paper')+'</p><a class="sc-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html">'+T('खोलो','Open')+' ↗</a></div>'
-  +'<div class="sc-card"><h3>HBSE</h3><p>'+T('Haryana Board official website','Haryana Board official website')+'</p><a class="sc-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://bseh.org.in/">'+T('खोलो','Open')+' ↗</a></div>'
-  +'</div><div class="sc-links"><button class="sc-btn light" onclick="showPanel(\'papers\')">'+T('सारे PYQ Papers देखो','View all PYQ papers')+'</button></div>';
+ var all=pyqSchoolPapers();
+ var boardPapers=all.filter(function(p){return p.exam===pyqBoard;});
+ var classes=[];boardPapers.forEach(function(p){var m=/Class (\d+)/.exec(p.subject||'');if(m&&classes.indexOf(m[1])<0)classes.push(m[1]);});
+ classes.sort();
+ var subjects=[];boardPapers.forEach(function(p){
+   if(pyqClass&&('Class '+pyqClass)!==(p.subject||'').split(' • ')[0])return;
+   var s=(p.subject||'').split(' • ')[1]||p.subject;
+   if(s&&subjects.indexOf(s)<0)subjects.push(s);
+ });subjects.sort();
+ var years=[];boardPapers.forEach(function(p){if(p.year&&years.indexOf(p.year)<0)years.push(p.year);});
+ years.sort().reverse();
+ var list=boardPapers.filter(function(p){
+   if(pyqClass&&('Class '+pyqClass)!==(p.subject||'').split(' • ')[0])return false;
+   if(pyqSubject&&((p.subject||'').split(' • ')[1]||'')!==pyqSubject)return false;
+   if(pyqYear&&p.year!==pyqYear)return false;
+   return true;
+ }).sort(function(a,b){return (b.year||'').localeCompare(a.year||'')||a.title.localeCompare(b.title);});
+ var h=crumb()+banner('📄','Previous Year Papers','Download CBSE &amp; State Board Question Papers','Prepare Well...<br>Score Better...','teal');
+ h+='<div class="sc-selbar">'
+  +'<div class="sc-sel"><span class="ic">🎓</span><div style="flex:1"><label>Class</label><select onchange="schPyqSet(\'class\',this.value)"><option value="">Select Class</option>'
+  +classes.map(function(c){return '<option value="'+c+'"'+(c===pyqClass?' selected':'')+'>Class '+c+'</option>';}).join('')+'</select></div></div>'
+  +'<div class="sc-sel"><span class="ic">📖</span><div style="flex:1"><label>Subject</label><select onchange="schPyqSet(\'subject\',this.value)"><option value="">Select Subject</option>'
+  +subjects.map(function(s){return '<option value="'+encodeURIComponent(s)+'"'+(s===pyqSubject?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div></div>'
+  +'<div class="sc-sel"><span class="ic">📅</span><div style="flex:1"><label>Year</label><select onchange="schPyqSet(\'year\',this.value)"><option value="">Select Year</option>'
+  +years.map(function(y){return '<option'+(y===pyqYear?' selected':'')+'>'+y+'</option>';}).join('')+'</select></div></div>'
+  +'<button class="sc-go" onclick="renderSchool()">🔍 Find Papers</button></div>';
+ var tabs=[['cbse','🏛️ CBSE Board'],['hbse','🎓 HBSE Board'],['cbse-ms','✅ Marking Scheme']];
+ h+='<div class="sc-pyqtabs">'+tabs.map(function(t){
+   return '<button class="sc-pyqtab'+(t[0]===pyqBoard?' on':'')+'" onclick="schPyqSet(\'board\',\''+t[0]+'\')">'+t[1]+'</button>';
+ }).join('')+'</div>';
+ h+='<div class="sc-cols"><div>';
+ if(!list.length)h+='<div class="sc-note">'+T('इस चुनाव में कोई official paper नहीं है। Class, Subject या Year बदलकर देखो।','No official paper for this selection. Change class, subject or year.')+'</div>';
+ else{
+  h+='<p style="font-size:15px;color:#4b6485;margin:0 0 12px">'+list.length+' '+T('official paper मिले','official papers found')+'</p>';
+  var colors=['#0b63e5','#16a34a','#9333ea','#ea580c','#0f766e'];
+  h+=list.map(function(p,i){
+   var board=p.exam==='hbse'?'HBSE':'CBSE';
+   var meta='PDF • '+esc(p.subject||'')+(p.lang?' • '+esc(p.lang):'')+' • '+esc(p.type||'Official PYQ');
+   var btn=p.pdf?'<button class="sc-dl" onclick="pyqPdf(\''+p.id+'\')">⬇ Download</button>'
+                 :'<button class="sc-dl" onclick="pyqUrl(\''+p.id+'\')">⬇ Download</button>';
+   return '<div class="sc-pyqrow"><div class="sc-pyqbadge" style="background:'+colors[i%colors.length]+'">'+board+'<br>'+esc(p.year||'')+'</div>'
+    +'<div class="tx"><b>'+esc(p.title)+'</b><span>📄 '+meta+'</span></div>'+btn+'</div>';
+  }).join('');
+ }
+ h+='<div class="sc-links"><button class="sc-btn light" onclick="showPanel(\'papers\')">'+T('सारे PYQ Papers देखो','View all PYQ papers')+'</button></div></div>';
+ h+='<div><div class="sc-tips green"><h3>💡 Quick Tips</h3><ul>'
+  +'<li>✅ Class Select करें</li><li>✅ Subject चुनें</li><li>✅ Year Choose करें</li><li>✅ Paper Download करें</li></ul></div>'
+  +'<div class="sc-best">🎯 All the Best!<br><span style="font-weight:400;font-size:17px">for Your Exams</span></div></div></div>';
  return h;
 }
 function resultsHtml(){
