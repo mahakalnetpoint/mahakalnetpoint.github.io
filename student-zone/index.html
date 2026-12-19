@@ -11811,7 +11811,88 @@ var css=''
 +'#schoolApp .sc-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}'
 +'@media(min-width:760px){#schoolApp .sc-stat{grid-template-columns:repeat(4,1fr)}}'
 +'#schoolApp .sc-stat .sc-card{text-align:center}'
-+'#schoolApp .sc-stat b{font-size:24px;color:#0b3d91;display:block}';
++'#schoolApp .sc-stat b{font-size:24px;color:#0b3d91;display:block}'
++'#schoolApp .sc-wrap{max-width:1180px}'
++'#schoolApp .sc-banner{position:relative;overflow:hidden;background:linear-gradient(100deg,#dbeafe,#eef6ff 55%,#d9eafd);border:1.5px solid #bfdbfe;border-radius:20px;padding:26px 28px;margin:6px 0 22px;display:flex;align-items:center;gap:22px}'
++'#schoolApp .sc-banner .ic{font-size:74px;line-height:1;filter:drop-shadow(0 8px 10px rgba(11,61,145,.25))}'
++'#schoolApp .sc-banner h2{font-size:42px;margin:0;color:#0a2a5e;letter-spacing:-.5px}'
++'#schoolApp .sc-banner p{font-size:18px;color:#33527a;margin:6px 0 0}'
++'#schoolApp .sc-banner .slogan{margin-left:auto;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:30px;color:#0b4ea8;transform:rotate(-4deg);text-align:center;line-height:1.25;white-space:nowrap}'
++'#schoolApp .sc-banner.purple{background:linear-gradient(100deg,#ede9fe,#f5f3ff 55%,#e0e7ff);border-color:#c4b5fd}'
++'#schoolApp .sc-banner.purple h2{color:#4c1d95}#schoolApp .sc-banner.purple .slogan{color:#6d28d9}'
++'#schoolApp .sc-banner.orange{background:linear-gradient(100deg,#ffedd5,#fff7ed 55%,#fed7aa);border-color:#fdba74}'
++'#schoolApp .sc-banner.orange h2{color:#7c2d12}#schoolApp .sc-banner.orange .slogan{color:#c2410c}'
++'#schoolApp .sc-banner.green{background:linear-gradient(100deg,#dcfce7,#f0fdf4 55%,#dbeafe);border-color:#86efac}'
++'#schoolApp .sc-sec{position:relative;background:#fff;border:1.5px solid #dbeafe;border-radius:18px;padding:30px 18px 18px;margin:0 0 22px;box-shadow:0 4px 14px rgba(11,61,145,.05)}'
++'#schoolApp .sc-sec>.tag{position:absolute;top:-16px;left:14px;background:#0b63e5;color:#fff;font-weight:800;font-size:18px;border-radius:10px;padding:7px 20px;box-shadow:0 4px 10px rgba(11,99,229,.35)}'
++'#schoolApp .sc-classes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}'
++'@media(min-width:760px){#schoolApp .sc-classes{grid-template-columns:repeat(7,1fr)}}'
++'#schoolApp .sc-class{background:#fff;border:1.5px solid #dbeafe;border-radius:14px;padding:18px 6px;text-align:center;cursor:pointer;font-size:19px;font-weight:800;color:#17365d}'
++'#schoolApp .sc-class .cap{display:block;font-size:34px;margin-bottom:6px}'
++'#schoolApp .sc-class.on{background:#0b63e5;color:#fff;border-color:#0b63e5;box-shadow:0 6px 14px rgba(11,99,229,.35)}'
++'#schoolApp .sc-tools{display:grid;grid-template-columns:1fr;gap:14px}'
++'@media(min-width:760px){#schoolApp .sc-tools{grid-template-columns:repeat(3,1fr)}}'
++'#schoolApp .sc-tool{display:flex;align-items:center;gap:16px;text-align:left;border:1.5px solid;border-radius:16px;padding:20px;cursor:pointer;width:100%}'
++'#schoolApp .sc-tool .ic{font-size:42px;line-height:1}'
++'#schoolApp .sc-tool b{font-size:21px;color:#12294d;display:block}'
++'#schoolApp .sc-tool span{font-size:15px;color:#4b6485}'
++'#schoolApp .sc-tool .arr{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;background:#dbeafe;color:#0b63e5;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}'
++'#schoolApp .sc-tool.blue{background:#eff6ff;border-color:#bfdbfe}#schoolApp .sc-tool.green{background:#f0fdf4;border-color:#bbf7d0}'
++'#schoolApp .sc-tool.purple{background:#f5f3ff;border-color:#ddd6fe}#schoolApp .sc-tool.orange{background:#fff7ed;border-color:#fed7aa}'
++'#schoolApp .sc-tool.teal{background:#f0fdfa;border-color:#99f6e4}#schoolApp .sc-tool.indigo{background:#eef2ff;border-color:#c7d2fe}'
++'#schoolApp .sc-selbar{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 20px}'
++'@media(min-width:760px){#schoolApp .sc-selbar{grid-template-columns:1fr 1fr 1.2fr auto}}'
++'#schoolApp .sc-sel{background:#fff;border:1.5px solid #dbeafe;border-radius:14px;padding:10px 16px;display:flex;align-items:center;gap:12px}'
++'#schoolApp .sc-sel .ic{font-size:28px}'
++'#schoolApp .sc-sel label{font-size:13px;color:#4b6485;display:block}'
++'#schoolApp .sc-sel select{border:0;background:none;font-size:18px;font-weight:800;color:#12294d;width:100%;outline:none;cursor:pointer}'
++'#schoolApp .sc-go{border:0;border-radius:14px;background:#0b63e5;color:#fff;font-size:19px;font-weight:800;padding:14px 30px;cursor:pointer}'
++'#schoolApp .sc-go.purple{background:#7c3aed}#schoolApp .sc-go.orange{background:#ea580c}#schoolApp .sc-go.green{background:#16a34a}'
++'#schoolApp .sc-go:disabled{opacity:.45;cursor:not-allowed}'
++'#schoolApp .sc-cols{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}'
++'@media(min-width:900px){#schoolApp .sc-cols{grid-template-columns:2.2fr 1fr}}'
++'#schoolApp .sc-panel{background:#fff;border:1.5px solid #dbeafe;border-radius:18px;padding:20px}'
++'#schoolApp .sc-panel h3{margin:0 0 14px;font-size:22px;color:#0b63e5}'
++'#schoolApp .sc-file{display:flex;align-items:center;gap:16px;padding:16px 4px;border-top:1px solid #e2e8f0}'
++'#schoolApp .sc-file:first-of-type{border-top:0}'
++'#schoolApp .sc-file .pdf{flex:none;width:46px;height:54px;border-radius:8px;background:#e11d48;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}'
++'#schoolApp .sc-file .pdf.blue{background:#2563eb}'
++'#schoolApp .sc-file b{font-size:19px;color:#12294d;display:block}'
++'#schoolApp .sc-file span{font-size:15px;color:#64748b}'
++'#schoolApp .sc-file .sc-btn{margin-left:auto;flex:none}'
++'#schoolApp .sc-tips{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:18px;padding:22px}'
++'#schoolApp .sc-tips h3{margin:0 0 14px;font-size:24px;color:#12294d}'
++'#schoolApp .sc-tips li{font-size:17px;margin:10px 0;color:#17365d;list-style:none}'
++'#schoolApp .sc-tips ul{padding:0;margin:0}'
++'#schoolApp .sc-tips .win{margin-top:18px;background:#fff;border-radius:14px;padding:16px;font-size:19px;font-weight:800;color:#12294d}'
++'#schoolApp .sc-quizwrap{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}'
++'@media(min-width:900px){#schoolApp .sc-quizwrap{grid-template-columns:2.2fr 1fr}}'
++'#schoolApp #schQuizBox{background:#fff;border:1.5px solid #dbeafe;border-radius:18px;padding:22px}'
++'#schoolApp #schQuizBox .qmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}'
++'#schoolApp #schQuizBox .qmeta span:first-child{background:#0b63e5;color:#fff;font-weight:800;border-radius:10px;padding:8px 18px;font-size:17px}'
++'#schoolApp .theme-purple #schQuizBox .qmeta span:first-child{background:#7c3aed}'
++'#schoolApp .theme-orange #schQuizBox .qmeta span:first-child{background:#ea580c}'
++'#schoolApp #schQuizBox .progressbar{height:8px;background:#e3edfb;border-radius:99px;overflow:hidden;margin:10px 0}'
++'#schoolApp #schQuizBox .progressbar i{display:block;height:100%;background:#0b63e5}'
++'#schoolApp .theme-purple #schQuizBox .progressbar i{background:#7c3aed}'
++'#schoolApp .theme-orange #schQuizBox .progressbar i{background:#ea580c}'
++'#schoolApp #schQuizBox h3{font-size:24px;color:#12294d;line-height:1.45}'
++'#schoolApp #schQuizBox .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px 18px;font-size:19px;margin:12px 0;cursor:pointer;color:#17365d}'
++'#schoolApp #schQuizBox .opt.sel{border-color:#0b63e5;background:#eff6ff}'
++'#schoolApp #schQuizBox .opt.right{border-color:#16a34a;background:#f0fdf4}'
++'#schoolApp #schQuizBox .opt.wrong{border-color:#e11d48;background:#fff1f2}'
++'#schoolApp #schQuizBox .palette{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}'
++'#schoolApp #schQuizBox .palette button{width:40px;height:40px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer}'
++'#schoolApp #schQuizBox .palette button.cur{background:#0b63e5;color:#fff}'
++'#schoolApp #schQuizBox .palette button.done{background:#dcfce7}'
++'#schoolApp .sc-side{background:#f8fbff;border:1.5px solid #dbeafe;border-radius:18px;padding:22px;text-align:center}'
++'#schoolApp .sc-side h3{margin:0 0 16px;font-size:23px;color:#12294d;text-align:left}'
++'#schoolApp .sc-ring{width:170px;height:170px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}'
++'#schoolApp .sc-ring>div{width:132px;height:132px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}'
++'#schoolApp .sc-ring b{font-size:32px;color:#12294d}#schoolApp .sc-ring span{font-size:14px;color:#64748b}'
++'#schoolApp .sc-side .row{display:flex;justify-content:space-between;font-size:18px;padding:8px 4px;color:#17365d}'
++'@media(max-width:640px){#schoolApp .sc-banner{padding:20px}#schoolApp .sc-banner h2{font-size:30px}#schoolApp .sc-banner .ic{font-size:48px}#schoolApp .sc-banner .slogan{display:none}#schoolApp .sc-banner p{font-size:15px}}';
+;
 function T(hi,en){return schMedium==='English'?en:hi;}
 function availSubjects(){
  return schSubjects().filter(function(sub){
@@ -11839,24 +11920,94 @@ function settings(){
 function crumb(){
  var parts=['<button onclick="schCleanGo(\'home\')">School Learning</button>'];
  if(view!=='home')parts.push('<button onclick="schCleanGo(\'subjects\')">Class '+schClass+'</button>');
- if(view==='chapters'||view==='chapter'||view==='material')parts.push('<button onclick="schCleanGo(\'chapters\')">'+esc(schSubject)+'</button>');
+ if(['chapters','chapter','material','study','practice-tool','chaptertest','mock'].indexOf(view)>=0)parts.push('<button onclick="schCleanGo(\'chapters\')">'+esc(schSubject)+'</button>');
  if((view==='chapter'||view==='material')&&schChapter)parts.push('<span>'+esc(schChapter)+'</span>');
  return '<div class="sc-crumb">'+parts.join('<span>›</span>')+'</div>';
 }
+
+function banner(icon,title,sub,slogan,cls){
+ return '<div class="sc-banner '+(cls||'')+'"><div class="ic">'+icon+'</div><div><h2>'+title+'</h2><p>'+sub+'</p></div>'
+ +(slogan?'<div class="slogan">'+slogan+'</div>':'')+'</div>';
+}
+function selBar(actionLabel,action,cls){
+ ensureSubject();var chs=schChapters();if(chs.length&&chs.indexOf(schChapter)<0)schChapter=chs[0];
+ var subs=availSubjects();
+ var h='<div class="sc-selbar">'
+ +'<div class="sc-sel"><span class="ic">🎓</span><div style="flex:1"><label>Select Class</label><select onchange="schPhotoSet(\'class\',this.value)">'
+ +[6,7,8,9,10,11,12].map(function(c){return '<option value="'+c+'"'+(c===schClass?' selected':'')+'>Class '+c+'</option>';}).join('')+'</select></div></div>'
+ +'<div class="sc-sel"><span class="ic">📖</span><div style="flex:1"><label>Select Subject</label><select onchange="schPhotoSet(\'subject\',this.value)">'
+ +subs.map(function(s){return '<option'+(s===schSubject?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div></div>'
+ +'<div class="sc-sel"><span class="ic">☰</span><div style="flex:1"><label>Select Chapter</label><select onchange="schPhotoSet(\'chapter\',this.value)">'
+ +(chs.length?chs.map(function(c,i){return '<option value="'+i+'"'+(c===schChapter?' selected':'')+'>'+esc(c)+'</option>';}).join(''):'<option>—</option>')+'</select></div></div>';
+ if(actionLabel)h+='<button class="sc-go '+(cls||'')+'" onclick="'+action+'">🔍 '+actionLabel+'</button>';
+ return h+'</div>';
+}
+window.schPhotoSet=function(kind,val){
+ if(kind==='class'){schClass=+val;schChapter=null;}
+ else if(kind==='subject'){schSubject=val;schChapter=null;}
+ else if(kind==='chapter'){var chs=schChapters();schChapter=chs[+val]||null;}
+ ensureSubject();var chs2=schChapters();if(chs2.length&&chs2.indexOf(schChapter)<0)schChapter=chs2[0];
+ renderSchool();
+};
+function toolStudyHtml(){
+ ensureSubject();var chs=schChapters();if(chs.length&&chs.indexOf(schChapter)<0)schChapter=chs[0];
+ var i=chs.indexOf(schChapter),pdf=false,t=null;
+ try{pdf=!!(window.szNotesPdfPath&&window.szNotesPdfPath(i));}catch(e){}
+ try{t=schTopicFor(schChapter);}catch(e){}
+ var h=crumb()+banner('📚','Study Material','Class 6 – 12 &nbsp;|&nbsp; Notes, PDF &amp; Study Resources','Learn Better...<br>Score Higher...','')
+ +selBar('Find Material',"schCleanGo('material')",'');
+ h+='<div class="sc-cols"><div class="sc-panel"><h3>📄 Study Notes</h3>';
+ if(pdf)h+='<div class="sc-file"><div class="pdf">PDF</div><div><b>'+esc(schChapter)+' – Complete Notes</b><span>Class '+schClass+' • '+esc(schSubject)+' • '+schMedium+' Medium</span></div>'
+  +'<button class="sc-btn" onclick="szReadNotes('+i+')">⬇ Download</button></div>';
+ if(t&&(t.f||t.def))h+='<div class="sc-file"><div class="pdf blue">📘</div><div><b>'+T('महत्वपूर्ण बिंदु और Formula','Important Points &amp; Formulas')+'</b><span>Class '+schClass+' • '+esc(schSubject)+'</span></div>'
+  +'<button class="sc-btn" onclick="schCleanGo(\'material\')">'+T('पढ़ो','Read')+'</button></div>';
+ h+='<div class="sc-file"><div class="pdf blue">📗</div><div><b>Official NCERT Book</b><span>Class '+schClass+' • '+esc(schSubject)+'</span></div>'
+  +'<button class="sc-btn" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">⬇ Download</button></div>';
+ if(!pdf)h+='<div class="sc-note">'+T('इस Chapter के MNP notes अभी तैयार नहीं हैं — official किताब ऊपर है।','MNP notes for this chapter are not ready yet — official book above.')+'</div>';
+ h+='<div class="sc-links"><button class="sc-btn light" onclick="schCleanGo(\'papers\')">📄 Previous Year Papers</button>'
+  +'<button class="sc-btn light" onclick="schMarkRead()">✔ '+T('पढ़ लिया mark करो','Mark as read')+'</button></div></div>';
+ h+='<div class="sc-tips"><h3>💡 Quick Tips</h3><ul>'
+  +'<li>✅ सही Chapter चुनें</li><li>✅ Notes पढ़ें और Practice करें</li><li>✅ Chapter Test दें</li><li>✅ अपनी Progress Check करें</li></ul>'
+  +'<div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
+ return h;
+}
+function toolQuizHtml(kind){
+ var isTest=kind==='chaptertest';
+ ensureSubject();var chs=schChapters();if(chs.length&&chs.indexOf(schChapter)<0)schChapter=chs[0];
+ var q=0;try{q=schChapterQs(schChapter).qs.length;}catch(e){}
+ var h=crumb()
+ +(isTest?banner('📋','Chapter Test','Timer के साथ Chapter Test &nbsp;|&nbsp; Result तुरंत','Test Yourself...<br>Score Higher...','purple')
+        :banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green'))
+ +selBar(isTest?'Start Test':'Start Practice','schStartChapterQuiz('+(isTest?'true':'false')+')',isTest?'purple':'green');
+ h+='<div class="sc-cols"><div class="sc-panel"><h3>'+(isTest?'📋 ':'❓ ')+esc(schChapter||'')+'</h3>'
+  +(q?'<p style="font-size:17px;color:#4b6485">'+q+' MCQ • '+(isTest?T('20 minute timer, आख़िर में result।','20 minute timer, result at the end.'):T('जवाब देते ही सही/गलत और explanation।','Instant right/wrong with explanation.'))+'</p>'
+      +'<button class="sc-go '+(isTest?'purple':'green')+'" onclick="schStartChapterQuiz('+(isTest?'true':'false')+')">'+(isTest?'▶ Start Test':'▶ Start Practice')+'</button>'
+    :'<div class="sc-note">'+T('इस Chapter के सवाल अभी तैयार नहीं हैं। दूसरा Chapter चुनो।','Questions for this chapter are not ready yet. Pick another chapter.')+'</div>')
+  +'</div><div class="sc-tips"><h3>💡 Quick Tips</h3><ul>'
+  +(isTest?'<li>✅ Timer देखकर जवाब दो</li><li>✅ सारे सवाल attempt करो</li><li>✅ Result में गलत सवाल समझो</li>'
+          :'<li>✅ पहले खुद सोचो, फिर जवाब चुनो</li><li>✅ Explanation ज़रूर पढ़ो</li><li>✅ गलत सवाल दोबारा करो</li>')
+  +'</ul><div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
+ return h;
+}
 function homeHtml(){
  var s=schState(),tests=s.tests||[];
- var h=head('School Learning','Classes 6–12 — '+T('पहले Class चुनो, फिर Subject, फिर Chapter।','Select class, then subject, then chapter.'));
- h+='<div class="sc-grid">'+[6,7,8,9,10,11,12].map(function(c){
-   var subs=(c>=11?SCH_STREAMS[schStream]:schSubjectsFor(c));
-   var n=0;subs.forEach(function(x){n+=chapterCount(c,x);});
-   return '<div class="sc-card"><h3>Class '+c+'</h3><p>'+subs.length+' '+T('विषय','subjects')+' • '+n+' chapters</p>'
-   +'<button class="sc-btn" onclick="schCleanClass('+c+')">'+T('खोलो','Open')+' →</button></div>';
- }).join('')+'</div>';
- h+='<div class="sc-links">'
-  +'<button class="sc-btn light" onclick="schCleanGo(\'mock\')">'+T('Mock Test','Mock Tests')+'</button>'
-  +'<button class="sc-btn light" onclick="schCleanGo(\'papers\')">'+T('पिछले साल के Paper','Previous Year Papers')+'</button>'
-  +'<button class="sc-btn light" onclick="schCleanGo(\'results\')">'+T('मेरे Result','My Results')+(tests.length?' ('+tests.length+')':'')+'</button>'
-  +(typeof schIsAdmin==='function'&&schIsAdmin()?'<button class="sc-btn light" onclick="schCleanGo(\'admin\')">Admin</button>':'')
+ var h=banner('🎓','School Learning','Classes 6 – 12 &nbsp;|&nbsp; Learn • Practice • Grow','Dream Big...<br>Study Hard...','');
+ h+='<div class="sc-sec"><div class="tag">👥 Select Class</div><div class="sc-classes">'
+  +[6,7,8,9,10,11,12].map(function(c){
+    return '<button class="sc-class'+(c===schClass?' on':'')+'" onclick="schCleanClass('+c+')"><span class="cap">🎓</span>Class '+c+'</button>';
+  }).join('')+'</div></div>';
+ var tools=[
+  ['blue','📖','Study Material','(Notes &amp; PDF)',"schCleanGo('study')"],
+  ['green','❓','Practice Questions','(MCQ)',"schCleanGo('practice-tool')"],
+  ['purple','📋','Chapter Test','(Online Test)',"schCleanGo('chaptertest')"],
+  ['orange','🏆','Mock Test','(Full Test)',"schCleanGo('mock')"],
+  ['teal','📄','Previous Year Papers','(PYQ)',"schCleanGo('papers')"],
+  ['indigo','📈','Your Progress','(Track Performance)'+(tests.length?' • '+tests.length+' tests':''),"schCleanGo('results')"]
+ ];
+ h+='<div class="sc-sec"><div class="tag">⚡ Quick Tools</div><div class="sc-tools">'
+  +tools.map(function(t){return '<button class="sc-tool '+t[0]+'" onclick="'+t[4]+'"><span class="ic">'+t[1]+'</span><span><b>'+t[2]+'</b><span>'+t[3]+'</span></span><span class="arr">›</span></button>';}).join('')
+  +'</div>'
+  +(typeof schIsAdmin==='function'&&schIsAdmin()?'<div class="sc-links"><button class="sc-btn light" onclick="schCleanGo(\'admin\')">Admin</button></div>':'')
   +'</div>';
  return h;
 }
@@ -11901,11 +12052,11 @@ function chapterHtml(){
  var s=schState(),done=!!s.done[schKey(schChapter)];
  var h=crumb()+head(esc(schChapter),'Class '+schClass+' • '+esc(schSubject)+' • '+schBoard+' • '+schMedium+' Medium');
  h+='<div class="sc-opt">'
-  +'<div class="sc-card"><h3>'+T('Study Material','Study Material')+'</h3><p>'+(pdf?T('Chapter के notes PDF में पढ़ो।','Read chapter notes in PDF.'):T('Notes और official किताब।','Notes and official book.'))+'</p>'
-  +'<button class="sc-btn" onclick="schCleanGo(\'material\')">'+T('पढ़ो','Study')+' →</button></div>'
-  +'<div class="sc-card"><h3>'+T('Practice Questions','Practice Questions')+'</h3><p>'+(q?q+' MCQ — '+T('जवाब देते ही सही/गलत और explanation।','instant answer and explanation.'):T('इस Chapter के सवाल अभी तैयार नहीं हैं।','Questions for this chapter are not ready yet.'))+'</p>'
+  +'<div class="sc-card" style="background:#eff6ff;border-color:#bfdbfe"><h3>'+T('Study Material','Study Material')+'</h3><p>'+(pdf?T('Chapter के notes PDF में पढ़ो।','Read chapter notes in PDF.'):T('Notes और official किताब।','Notes and official book.'))+'</p>'
+  +'<button class="sc-btn" onclick="schCleanGo(\'study\')">'+T('पढ़ो','Study')+' →</button></div>'
+  +'<div class="sc-card" style="background:#f0fdf4;border-color:#bbf7d0"><h3>'+T('Practice Questions','Practice Questions')+'</h3><p>'+(q?q+' MCQ — '+T('जवाब देते ही सही/गलत और explanation।','instant answer and explanation.'):T('इस Chapter के सवाल अभी तैयार नहीं हैं।','Questions for this chapter are not ready yet.'))+'</p>'
   +'<button class="sc-btn" '+(q?'':'disabled ')+'onclick="schStartChapterQuiz(false)">'+T('शुरू करो','Start')+' →</button></div>'
-  +'<div class="sc-card"><h3>'+T('Chapter Test','Chapter Test')+'</h3><p>'+(q?T('Timer के साथ test, आख़िर में result।','Timed test with result at the end.'):T('सवाल तैयार होने पर test खुलेगा।','Test will open when questions are ready.'))+'</p>'
+  +'<div class="sc-card" style="background:#f5f3ff;border-color:#ddd6fe"><h3>'+T('Chapter Test','Chapter Test')+'</h3><p>'+(q?T('Timer के साथ test, आख़िर में result।','Timed test with result at the end.'):T('सवाल तैयार होने पर test खुलेगा।','Test will open when questions are ready.'))+'</p>'
   +'<button class="sc-btn" '+(q?'':'disabled ')+'onclick="schStartChapterQuiz(true)">'+T('Test दो','Take Test')+' →</button></div>'
   +'</div>';
  h+='<div class="sc-links"><button class="sc-btn light" onclick="schToggleDone()">'+(done?T('बाकी mark करो','Mark pending'):T('Chapter पूरा mark करो','Mark chapter complete'))+'</button>'
@@ -11932,13 +12083,15 @@ function materialHtml(){
 function mockHtml(){
  ensureSubject();
  var bank=[];try{bank=schSubjectBank();}catch(e){}
- var h=crumb()+head(T('Mock Test','Mock Tests'),'Class '+schClass+' • '+esc(schSubject))+settings();
- h+='<div class="sc-opt">'
-  +'<div class="sc-card"><h3>'+T('Subject Mock Test','Subject Mock Test')+'</h3><p>'+Math.min(20,bank.length)+' '+T('सवाल • 20 minute','questions • 20 minutes')+'</p>'
-  +'<button class="sc-btn" '+(bank.length?'':'disabled ')+'onclick="schCleanMock(20,20)">'+T('शुरू करो','Start')+' →</button></div>'
-  +'<div class="sc-card"><h3>'+T('Chapter Test','Chapter Test')+'</h3><p>'+T('Chapter चुनकर timer test दो।','Pick a chapter for a timed test.')+'</p>'
-  +'<button class="sc-btn" onclick="schCleanGo(\'chapters\')">'+T('Chapter चुनो','Select Chapter')+'</button></div>'
-  +'</div>';
+ var h=crumb()+banner('🏆','Mock Test','Full Test &nbsp;|&nbsp; Class '+schClass+' • '+esc(schSubject),'Challenge Yourself...<br>Score Higher...','orange')
+ +selBar('Start Mock Test','schCleanMock(20,20)','orange');
+ h+='<div class="sc-cols"><div class="sc-panel"><h3>🏆 Subject Mock Test</h3>'
+  +'<p style="font-size:17px;color:#4b6485">'+Math.min(20,bank.length)+' '+T('सवाल • 20 minute • Timer के साथ, आख़िर में result।','questions • 20 minutes • Timed, result at the end.')+'</p>'
+  +'<button class="sc-go orange" '+(bank.length?'':'disabled ')+'onclick="schCleanMock(20,20)">▶ Start Mock Test</button>'
+  +'<div class="sc-links"><button class="sc-btn light" onclick="schCleanGo(\'chaptertest\')">📋 Chapter Test</button></div></div>'
+  +'<div class="sc-tips" style="background:#fff7ed;border-color:#fed7aa"><h3>💡 Quick Tips</h3><ul>'
+  +'<li>✅ Timer देखकर जवाब दो</li><li>✅ सारे सवाल attempt करो</li><li>✅ Result में गलत सवाल समझो</li></ul>'
+  +'<div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
  return h;
 }
 function papersHtml(){
@@ -12005,13 +12158,24 @@ schOpenChapter=function(i){window.schCleanChapter(i);};
 renderSchool=function(){
  var box=document.getElementById('schoolApp');if(!box)return;
  try{
-  if(schView==='practice'){box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+crumb()+'<button class="sc-back" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button>'+schPracticeHtml()+'</div>';return;}
-  if(schView==='quiz'){box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+crumb()+'<button class="sc-back" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button><div id="schQuizBox"></div></div>';schRenderQuiz();return;}
+  if(schView==='practice'){box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+crumb()+banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green')+selBar('Start Practice','schStartChapterQuiz(false)','green')+'<button class="sc-back" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button>'+schPracticeHtml()+'</div>';return;}
+  if(schView==='quiz'){
+   var ttl=(schQuiz&&schQuiz.title)||'',theme=/Mock Test/.test(ttl)?'orange':(/Chapter Test/.test(ttl)?'purple':'green');
+   var bnr=theme==='orange'?banner('🏆','Mock Test',esc(ttl),'Challenge Yourself...<br>Score Higher...','orange')
+     :theme==='purple'?banner('📋','Chapter Test',esc(ttl),'Test Yourself...<br>Score Higher...','purple')
+     :banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green');
+   box.innerHTML='<style>'+css+'</style><div class="sc-wrap theme-'+theme+'">'+crumb()+bnr
+   +selBar('','',theme)
+   +'<div class="sc-quizwrap"><div id="schQuizBox"></div><div class="sc-side" id="schQuizSide"></div></div>'
+   +'<div class="sc-links"><button class="sc-btn light" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button></div></div>';
+   schRenderQuiz();return;}
   var body;
   if(view==='subjects')body=subjectsHtml();
   else if(view==='chapters')body=chaptersHtml();
   else if(view==='chapter')body=chapterHtml();
-  else if(view==='material')body=materialHtml();
+  else if(view==='material'||view==='study')body=toolStudyHtml();
+  else if(view==='practice-tool')body=toolQuizHtml('practice');
+  else if(view==='chaptertest')body=toolQuizHtml('chaptertest');
   else if(view==='mock')body=mockHtml();
   else if(view==='papers')body=papersHtml();
   else if(view==='results')body=resultsHtml();
@@ -12023,6 +12187,22 @@ renderSchool=function(){
   box.innerHTML='<div class="sc-wrap"><div class="sc-note">'+T('Content load नहीं हो पाया। दोबारा प्रयास करो।','Content could not load. Please try again.')
   +' <button class="sc-btn" onclick="renderSchool()">'+T('दोबारा प्रयास करो','Retry')+'</button></div></div>';
  }
+};
+
+/* school-photo2: quiz side progress (photo jaisa) */
+var _schRenderQuizPrev=schRenderQuiz;
+schRenderQuiz=function(){
+ _schRenderQuizPrev();
+ var side=document.getElementById('schQuizSide');if(!side||!schQuiz)return;
+ var total=schQuiz.qs.length,att=Object.keys(schQuiz.answers).length,cor=0;
+ schQuiz.qs.forEach(function(q,i){if(schQuiz.answers[i]===q.ans)cor++;});
+ var wrong=att-cor,score=att?Math.round(cor/att*100):0,pct=total?Math.round(att/total*100):0;
+ var ttl=schQuiz.title||'',col=/Mock Test/.test(ttl)?'#ea580c':(/Chapter Test/.test(ttl)?'#7c3aed':'#0b63e5');
+ side.innerHTML='<h3>📊 Your Progress</h3>'
+ +'<div class="sc-ring" style="background:conic-gradient('+col+' '+pct+'%,#dbeafe 0)"><div><b>'+att+' / '+total+'</b><span>Questions</span></div></div>'
+ +'<div class="row"><span>✅ Correct:</span><b>'+cor+'</b></div>'
+ +'<div class="row"><span>❌ Wrong:</span><b>'+wrong+'</b></div>'
+ +'<div class="row"><span>⭐ Score:</span><b>'+score+'%</b></div>';
 };
 renderSchool();
 })();
