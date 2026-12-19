@@ -11771,7 +11771,8 @@ window.ceCheckWrong=function(i,o,btn){
 
 <script id="school-clean-js">
 /* School Learning clean redesign (Prince 2026-12-19): sirf School section.
-   Flow: Class -> Subject -> Chapter -> Study Material / Practice / Chapter Test.
+   Flow: Class -> Subject -> Chapter -> Study Material / Practice; Mock Test alag tool.
+   Prince 2026-12-19: Adhyay (Chapter) Test hataya, sirf Mock Test rakha.
    Purane feature cards (planner, flashcards, video, doubt, bookmarks, library duplicate,
    revision, dashboard clutter) UI se hataye; data/progress/quiz engine wahi rakha. */
 (function(){
@@ -11818,8 +11819,6 @@ var css=''
 +'#schoolApp .sc-banner h2{font-size:42px;margin:0;color:#0a2a5e;letter-spacing:-.5px}'
 +'#schoolApp .sc-banner p{font-size:18px;color:#33527a;margin:6px 0 0}'
 +'#schoolApp .sc-banner .slogan{margin-left:auto;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:30px;color:#0b4ea8;transform:rotate(-4deg);text-align:center;line-height:1.25;white-space:nowrap}'
-+'#schoolApp .sc-banner.purple{background:linear-gradient(100deg,#ede9fe,#f5f3ff 55%,#e0e7ff);border-color:#c4b5fd}'
-+'#schoolApp .sc-banner.purple h2{color:#4c1d95}#schoolApp .sc-banner.purple .slogan{color:#6d28d9}'
 +'#schoolApp .sc-banner.orange{background:linear-gradient(100deg,#ffedd5,#fff7ed 55%,#fed7aa);border-color:#fdba74}'
 +'#schoolApp .sc-banner.orange h2{color:#7c2d12}#schoolApp .sc-banner.orange .slogan{color:#c2410c}'
 +'#schoolApp .sc-banner.green{background:linear-gradient(100deg,#dcfce7,#f0fdf4 55%,#dbeafe);border-color:#86efac}'
@@ -11838,7 +11837,7 @@ var css=''
 +'#schoolApp .sc-tool span{font-size:15px;color:#4b6485}'
 +'#schoolApp .sc-tool .arr{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;background:#dbeafe;color:#0b63e5;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}'
 +'#schoolApp .sc-tool.blue{background:#eff6ff;border-color:#bfdbfe}#schoolApp .sc-tool.green{background:#f0fdf4;border-color:#bbf7d0}'
-+'#schoolApp .sc-tool.purple{background:#f5f3ff;border-color:#ddd6fe}#schoolApp .sc-tool.orange{background:#fff7ed;border-color:#fed7aa}'
++'#schoolApp .sc-tool.orange{background:#fff7ed;border-color:#fed7aa}'
 +'#schoolApp .sc-tool.teal{background:#f0fdfa;border-color:#99f6e4}#schoolApp .sc-tool.indigo{background:#eef2ff;border-color:#c7d2fe}'
 +'#schoolApp .sc-selbar{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 20px}'
 +'@media(min-width:760px){#schoolApp .sc-selbar{grid-template-columns:1fr 1fr 1.2fr auto}}'
@@ -11847,7 +11846,7 @@ var css=''
 +'#schoolApp .sc-sel label{font-size:13px;color:#4b6485;display:block}'
 +'#schoolApp .sc-sel select{border:0;background:none;font-size:18px;font-weight:800;color:#12294d;width:100%;outline:none;cursor:pointer}'
 +'#schoolApp .sc-go{border:0;border-radius:14px;background:#0b63e5;color:#fff;font-size:19px;font-weight:800;padding:14px 30px;cursor:pointer}'
-+'#schoolApp .sc-go.purple{background:#7c3aed}#schoolApp .sc-go.orange{background:#ea580c}#schoolApp .sc-go.green{background:#16a34a}'
++'#schoolApp .sc-go.orange{background:#ea580c}#schoolApp .sc-go.green{background:#16a34a}'
 +'#schoolApp .sc-go:disabled{opacity:.45;cursor:not-allowed}'
 +'#schoolApp .sc-cols{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}'
 +'@media(min-width:900px){#schoolApp .sc-cols{grid-template-columns:2.2fr 1fr}}'
@@ -11870,11 +11869,9 @@ var css=''
 +'#schoolApp #schQuizBox{background:#fff;border:1.5px solid #dbeafe;border-radius:18px;padding:22px}'
 +'#schoolApp #schQuizBox .qmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}'
 +'#schoolApp #schQuizBox .qmeta span:first-child{background:#0b63e5;color:#fff;font-weight:800;border-radius:10px;padding:8px 18px;font-size:17px}'
-+'#schoolApp .theme-purple #schQuizBox .qmeta span:first-child{background:#7c3aed}'
 +'#schoolApp .theme-orange #schQuizBox .qmeta span:first-child{background:#ea580c}'
 +'#schoolApp #schQuizBox .progressbar{height:8px;background:#e3edfb;border-radius:99px;overflow:hidden;margin:10px 0}'
 +'#schoolApp #schQuizBox .progressbar i{display:block;height:100%;background:#0b63e5}'
-+'#schoolApp .theme-purple #schQuizBox .progressbar i{background:#7c3aed}'
 +'#schoolApp .theme-orange #schQuizBox .progressbar i{background:#ea580c}'
 +'#schoolApp #schQuizBox h3{font-size:24px;color:#12294d;line-height:1.45}'
 +'#schoolApp #schQuizBox .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px 18px;font-size:19px;margin:12px 0;cursor:pointer;color:#17365d}'
@@ -11933,7 +11930,7 @@ function settings(){
 function crumb(){
  var parts=['<button onclick="schCleanGo(\'home\')">School Learning</button>'];
  if(view!=='home')parts.push('<button onclick="schCleanGo(\'subjects\')">Class '+schClass+'</button>');
- if(['chapters','chapter','material','study','practice-tool','chaptertest','mock'].indexOf(view)>=0)parts.push('<button onclick="schCleanGo(\'chapters\')">'+esc(schSubject)+'</button>');
+ if(['chapters','chapter','material','study','practice-tool','mock'].indexOf(view)>=0)parts.push('<button onclick="schCleanGo(\'chapters\')">'+esc(schSubject)+'</button>');
  if((view==='chapter'||view==='material')&&schChapter)parts.push('<span>'+esc(schChapter)+'</span>');
  return '<div class="sc-crumb">'+parts.join('<span>›</span>')+'</div>';
 }
@@ -11980,25 +11977,22 @@ function toolStudyHtml(){
  h+='<div class="sc-links"><button class="sc-btn light" onclick="schCleanGo(\'papers\')">📄 Previous Year Papers</button>'
   +'<button class="sc-btn light" onclick="schMarkRead()">✔ '+T('पढ़ लिया mark करो','Mark as read')+'</button></div></div>';
  h+='<div class="sc-tips"><h3>💡 Quick Tips</h3><ul>'
-  +'<li>✅ सही Chapter चुनें</li><li>✅ Notes पढ़ें और Practice करें</li><li>✅ Chapter Test दें</li><li>✅ अपनी Progress Check करें</li></ul>'
+  +'<li>✅ सही Chapter चुनें</li><li>✅ Notes पढ़ें और Practice करें</li><li>✅ Mock Test दें</li><li>✅ अपनी Progress Check करें</li></ul>'
   +'<div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
  return h;
 }
-function toolQuizHtml(kind){
- var isTest=kind==='chaptertest';
+function toolQuizHtml(){
  ensureSubject();var chs=schChapters();if(chs.length&&chs.indexOf(schChapter)<0)schChapter=chs[0];
  var q=0;try{q=schChapterQs(schChapter).qs.length;}catch(e){}
  var h=crumb()
- +(isTest?banner('📋','Chapter Test','Timer के साथ Chapter Test &nbsp;|&nbsp; Result तुरंत','Test Yourself...<br>Score Higher...','purple')
-        :banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green'))
- +selBar(isTest?'Start Test':'Start Practice','schStartChapterQuiz('+(isTest?'true':'false')+')',isTest?'purple':'green');
- h+='<div class="sc-cols"><div class="sc-panel"><h3>'+(isTest?'📋 ':'❓ ')+esc(schChapter||'')+'</h3>'
-  +(q?'<p style="font-size:17px;color:#4b6485">'+q+' MCQ • '+(isTest?T('20 minute timer, आख़िर में result।','20 minute timer, result at the end.'):T('जवाब देते ही सही/गलत और explanation।','Instant right/wrong with explanation.'))+'</p>'
-      +'<button class="sc-go '+(isTest?'purple':'green')+'" onclick="schStartChapterQuiz('+(isTest?'true':'false')+')">'+(isTest?'▶ Start Test':'▶ Start Practice')+'</button>'
+ +banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green')
+ +selBar('Start Practice','schStartChapterQuiz(false)','green');
+ h+='<div class="sc-cols"><div class="sc-panel"><h3>❓ '+esc(schChapter||'')+'</h3>'
+  +(q?'<p style="font-size:17px;color:#4b6485">'+q+' MCQ • '+T('जवाब देते ही सही/गलत और explanation।','Instant right/wrong with explanation.')+'</p>'
+      +'<button class="sc-go green" onclick="schStartChapterQuiz(false)">▶ Start Practice</button>'
     :'<div class="sc-note">'+T('इस Chapter के सवाल अभी तैयार नहीं हैं। दूसरा Chapter चुनो।','Questions for this chapter are not ready yet. Pick another chapter.')+'</div>')
   +'</div><div class="sc-tips"><h3>💡 Quick Tips</h3><ul>'
-  +(isTest?'<li>✅ Timer देखकर जवाब दो</li><li>✅ सारे सवाल attempt करो</li><li>✅ Result में गलत सवाल समझो</li>'
-          :'<li>✅ पहले खुद सोचो, फिर जवाब चुनो</li><li>✅ Explanation ज़रूर पढ़ो</li><li>✅ गलत सवाल दोबारा करो</li>')
+  +'<li>✅ पहले खुद सोचो, फिर जवाब चुनो</li><li>✅ Explanation ज़रूर पढ़ो</li><li>✅ गलत सवाल दोबारा करो</li>'
   +'</ul><div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
  return h;
 }
@@ -12012,7 +12006,6 @@ function homeHtml(){
  var tools=[
   ['blue','📖','Study Material','(Notes &amp; PDF)',"schCleanGo('study')"],
   ['green','❓','Practice Questions','(MCQ)',"schCleanGo('practice-tool')"],
-  ['purple','📋','Chapter Test','(Online Test)',"schCleanGo('chaptertest')"],
   ['orange','🏆','Mock Test','(Full Test)',"schCleanGo('mock')"],
   ['teal','📄','Previous Year Papers','(PYQ)',"schCleanGo('papers')"],
   ['indigo','📈','Your Progress','(Track Performance)'+(tests.length?' • '+tests.length+' tests':''),"schCleanGo('results')"]
@@ -12069,8 +12062,6 @@ function chapterHtml(){
   +'<button class="sc-btn" onclick="schCleanGo(\'study\')">'+T('पढ़ो','Study')+' →</button></div>'
   +'<div class="sc-card" style="background:#f0fdf4;border-color:#bbf7d0"><h3>'+T('Practice Questions','Practice Questions')+'</h3><p>'+(q?q+' MCQ — '+T('जवाब देते ही सही/गलत और explanation।','instant answer and explanation.'):T('इस Chapter के सवाल अभी तैयार नहीं हैं।','Questions for this chapter are not ready yet.'))+'</p>'
   +'<button class="sc-btn" '+(q?'':'disabled ')+'onclick="schStartChapterQuiz(false)">'+T('शुरू करो','Start')+' →</button></div>'
-  +'<div class="sc-card" style="background:#f5f3ff;border-color:#ddd6fe"><h3>'+T('Chapter Test','Chapter Test')+'</h3><p>'+(q?T('Timer के साथ test, आख़िर में result।','Timed test with result at the end.'):T('सवाल तैयार होने पर test खुलेगा।','Test will open when questions are ready.'))+'</p>'
-  +'<button class="sc-btn" '+(q?'':'disabled ')+'onclick="schStartChapterQuiz(true)">'+T('Test दो','Take Test')+' →</button></div>'
   +'</div>';
  h+='<div class="sc-links"><button class="sc-btn light" onclick="schToggleDone()">'+(done?T('बाकी mark करो','Mark pending'):T('Chapter पूरा mark करो','Mark chapter complete'))+'</button>'
   +(i>0?'<button class="sc-btn light" onclick="schCleanChapter('+(i-1)+')">← '+T('पिछला Chapter','Previous')+'</button>':'')
@@ -12101,7 +12092,7 @@ function mockHtml(){
  h+='<div class="sc-cols"><div class="sc-panel"><h3>🏆 Subject Mock Test</h3>'
   +'<p style="font-size:17px;color:#4b6485">'+Math.min(20,bank.length)+' '+T('सवाल • 20 minute • Timer के साथ, आख़िर में result।','questions • 20 minutes • Timed, result at the end.')+'</p>'
   +'<button class="sc-go orange" '+(bank.length?'':'disabled ')+'onclick="schCleanMock(20,20)">▶ Start Mock Test</button>'
-  +'<div class="sc-links"><button class="sc-btn light" onclick="schCleanGo(\'chaptertest\')">📋 Chapter Test</button></div></div>'
+  +'</div>'
   +'<div class="sc-tips" style="background:#fff7ed;border-color:#fed7aa"><h3>💡 Quick Tips</h3><ul>'
   +'<li>✅ Timer देखकर जवाब दो</li><li>✅ सारे सवाल attempt करो</li><li>✅ Result में गलत सवाल समझो</li></ul>'
   +'<div class="win">🏆 You Can Do It!<br><span style="font-weight:400;font-size:16px">Keep Learning...</span></div></div></div>';
@@ -12183,14 +12174,14 @@ function resultsHtml(){
   +'<div class="sc-card"><b>'+totalScore+'/'+totalQ+'</b><p>'+T('कुल Score','Total score')+'</p></div>'
   +'<div class="sc-card"><b>'+avg+'%</b><p>'+T('Average Accuracy','Average accuracy')+'</p></div>'
   +'<div class="sc-card"><b>'+Object.keys(s.done||{}).length+'</b><p>'+T('Chapter पूरे','Chapters completed')+'</p></div></div>';
- if(!tests.length)h+='<div class="sc-note">'+T('अभी कोई test नहीं दिया। Chapter खोलकर Practice या Chapter Test शुरू करो।','No test taken yet. Open a chapter and start practice or a chapter test.')+'</div>';
+ if(!tests.length)h+='<div class="sc-note">'+T('अभी कोई test नहीं दिया। Practice या Mock Test शुरू करो।','No test taken yet. Start practice or a mock test.')+'</div>';
  else h+='<div class="sc-list">'+tests.slice(0,20).map(function(x){
    return '<div class="sc-row"><div class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.date||'')+'</span></div>'
    +'<b>'+x.score+'/'+x.total+' ('+x.acc+'%)</b></div>';
  }).join('')+'</div>';
  return h;
 }
-window.schCleanGo=function(v){clearInterval(schQuizInt);schView='home';view=v;if(v==='home'||v==='subjects')schChapter=null;renderSchool();var el=document.getElementById('panel-school');if(el)el.scrollIntoView({block:'start'});};
+window.schCleanGo=function(v){clearInterval(schQuizInt);schView='home';if(v==='chaptertest')v='mock';view=v;if(v==='home'||v==='subjects')schChapter=null;renderSchool();var el=document.getElementById('panel-school');if(el)el.scrollIntoView({block:'start'});};
 window.schCleanClass=function(c){schClass=c;schChapter=null;ensureSubject();view='subjects';renderSchool();};
 window.schCleanSubject=function(sub){schSubject=sub;schChapter=null;view='chapters';renderSchool();};
 window.schCleanChapter=function(i){
@@ -12229,9 +12220,8 @@ renderSchool=function(){
  try{
   if(schView==='practice'){box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+crumb()+banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green')+selBar('Start Practice','schStartChapterQuiz(false)','green')+'<button class="sc-back" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button>'+schPracticeHtml()+'</div>';return;}
   if(schView==='quiz'){
-   var ttl=(schQuiz&&schQuiz.title)||'',theme=/Mock Test/.test(ttl)?'orange':(/Chapter Test/.test(ttl)?'purple':'green');
+   var ttl=(schQuiz&&schQuiz.title)||'',theme=/Mock Test/.test(ttl)?'orange':'green';
    var bnr=theme==='orange'?banner('🏆','Mock Test',esc(ttl),'Challenge Yourself...<br>Score Higher...','orange')
-     :theme==='purple'?banner('📋','Chapter Test',esc(ttl),'Test Yourself...<br>Score Higher...','purple')
      :banner('🎯','Practice Questions','MCQ Practice for Better Preparation','Practice More...<br>Score Higher...','green');
    box.innerHTML='<style>'+css+'</style><div class="sc-wrap theme-'+theme+'">'+crumb()+bnr
    +selBar('','',theme)
@@ -12243,9 +12233,8 @@ renderSchool=function(){
   else if(view==='chapters')body=chaptersHtml();
   else if(view==='chapter')body=chapterHtml();
   else if(view==='material'||view==='study')body=toolStudyHtml();
-  else if(view==='practice-tool')body=toolQuizHtml('practice');
-  else if(view==='chaptertest')body=toolQuizHtml('chaptertest');
-  else if(view==='mock')body=mockHtml();
+  else if(view==='practice-tool')body=toolQuizHtml();
+  else if(view==='mock'||view==='chaptertest')body=mockHtml();
   else if(view==='papers')body=papersHtml();
   else if(view==='results')body=resultsHtml();
   else if(view==='admin')body=crumb()+(typeof schAdminHtml==='function'?schAdminHtml():'');
@@ -12266,7 +12255,7 @@ schRenderQuiz=function(){
  var total=schQuiz.qs.length,att=Object.keys(schQuiz.answers).length,cor=0;
  schQuiz.qs.forEach(function(q,i){if(schQuiz.answers[i]===q.ans)cor++;});
  var wrong=att-cor,score=att?Math.round(cor/att*100):0,pct=total?Math.round(att/total*100):0;
- var ttl=schQuiz.title||'',col=/Mock Test/.test(ttl)?'#ea580c':(/Chapter Test/.test(ttl)?'#7c3aed':'#0b63e5');
+ var ttl=schQuiz.title||'',col=/Mock Test/.test(ttl)?'#ea580c':'#0b63e5';
  side.innerHTML='<h3>📊 Your Progress</h3>'
  +'<div class="sc-ring" style="background:conic-gradient('+col+' '+pct+'%,#dbeafe 0)"><div><b>'+att+' / '+total+'</b><span>Questions</span></div></div>'
  +'<div class="row"><span>✅ Correct:</span><b>'+cor+'</b></div>'
