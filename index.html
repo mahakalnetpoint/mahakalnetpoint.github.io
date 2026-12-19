@@ -11769,4 +11769,263 @@ window.ceCheckWrong=function(i,o,btn){
 })();
 </script>
 
+<script id="school-clean-js">
+/* School Learning clean redesign (Prince 2026-12-19): sirf School section.
+   Flow: Class -> Subject -> Chapter -> Study Material / Practice / Chapter Test.
+   Purane feature cards (planner, flashcards, video, doubt, bookmarks, library duplicate,
+   revision, dashboard clutter) UI se hataye; data/progress/quiz engine wahi rakha. */
+(function(){
+"use strict";
+var view='home'; /* home|subjects|chapters|chapter|material|mock|papers|results */
+var css=''
++'#schoolApp{color:#17365d;font-family:inherit}'
++'#schoolApp .sc-wrap{max-width:920px;margin:0 auto;padding:6px 2px 24px}'
++'#schoolApp .sc-head{padding:14px 4px 10px}'
++'#schoolApp .sc-head h2{font-size:28px;margin:0;color:#0b3d91}'
++'#schoolApp .sc-head p{font-size:16px;color:#4b6485;margin:4px 0 0}'
++'#schoolApp .sc-crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:#4b6485;margin:8px 4px}'
++'#schoolApp .sc-crumb button{border:0;background:none;color:#1565d8;font-weight:700;font-size:14px;cursor:pointer;padding:2px}'
++'#schoolApp .sc-back{border:1.5px solid #c9dcf5;background:#fff;color:#0b3d91;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;margin:6px 0 12px}'
++'#schoolApp .sc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}'
++'@media(min-width:760px){#schoolApp .sc-grid{grid-template-columns:repeat(3,1fr)}}'
++'#schoolApp .sc-card{background:#fff;border:1.5px solid #dbeafe;border-radius:16px;padding:16px;box-shadow:0 3px 10px rgba(11,61,145,.06)}'
++'#schoolApp .sc-card h3{margin:0 0 4px;font-size:20px;color:#0b3d91}'
++'#schoolApp .sc-card p{margin:0 0 12px;font-size:14px;color:#4b6485}'
++'#schoolApp .sc-btn{display:inline-block;border:0;background:#1565d8;color:#fff;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}'
++'#schoolApp .sc-btn.light{background:#eef4fd;color:#0b3d91;border:1.5px solid #c9dcf5}'
++'#schoolApp .sc-btn:disabled{opacity:.45;cursor:not-allowed}'
++'#schoolApp .sc-list{display:flex;flex-direction:column;gap:10px}'
++'#schoolApp .sc-row{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #dbeafe;border-radius:14px;padding:13px 15px}'
++'#schoolApp .sc-row .no{flex:none;width:34px;height:34px;border-radius:50%;background:#eef4fd;color:#0b3d91;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}'
++'#schoolApp .sc-row .tx{flex:1;min-width:0}'
++'#schoolApp .sc-row .tx b{font-size:16px;color:#17365d;display:block}'
++'#schoolApp .sc-row .tx span{font-size:13px;color:#4b6485}'
++'#schoolApp .sc-set{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}'
++'#schoolApp .sc-set select{font-size:15px;padding:9px 10px;border:1.5px solid #c9dcf5;border-radius:10px;background:#fff;color:#17365d}'
++'#schoolApp .sc-prog{height:8px;background:#e3edfb;border-radius:99px;overflow:hidden;margin:8px 0 4px}'
++'#schoolApp .sc-prog i{display:block;height:100%;background:#1565d8;border-radius:99px}'
++'#schoolApp .sc-note{background:#f4f9ff;border:1.5px solid #dbeafe;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin:0 0 12px}'
++'#schoolApp .sc-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}'
++'#schoolApp .sc-opt{display:grid;grid-template-columns:1fr;gap:12px}'
++'@media(min-width:760px){#schoolApp .sc-opt{grid-template-columns:repeat(3,1fr)}}'
++'#schoolApp .sc-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}'
++'@media(min-width:760px){#schoolApp .sc-stat{grid-template-columns:repeat(4,1fr)}}'
++'#schoolApp .sc-stat .sc-card{text-align:center}'
++'#schoolApp .sc-stat b{font-size:24px;color:#0b3d91;display:block}';
+function T(hi,en){return schMedium==='English'?en:hi;}
+function availSubjects(){
+ return schSubjects().filter(function(sub){
+  var has=SCH_CHAPTERS[sub]&&SCH_CHAPTERS[sub][schClass]&&SCH_CHAPTERS[sub][schClass].length;
+  var adm=false;try{adm=schAdminData().chapters.some(function(c){return +c.cls===schClass&&c.subject===sub&&c.published!==false;});}catch(e){}
+  return has||adm;
+ });
+}
+function ensureSubject(){var s=availSubjects();if(s.length&&s.indexOf(schSubject)<0)schSubject=s[0];}
+function chapterCount(cls,sub){return (SCH_CHAPTERS[sub]&&SCH_CHAPTERS[sub][cls]||[]).length;}
+function doneCount(){var s=schState();return schChapters().filter(function(c){return s.done[schKey(c)];}).length;}
+function head(title,sub){
+ return '<div class="sc-head"><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+}
+function settings(){
+ var h='<div class="sc-set">'
+ +'<select aria-label="Board" onchange="schCleanSet(\'board\',this.value)">'
+ +['HBSE','CBSE','NCERT'].map(function(b){return '<option'+(b===schBoard?' selected':'')+'>'+b+'</option>';}).join('')+'</select>'
+ +'<select aria-label="Medium" onchange="schCleanSet(\'medium\',this.value)">'
+ +['Hindi','English'].map(function(m){return '<option'+(m===schMedium?' selected':'')+'>'+m+'</option>';}).join('')+'</select>';
+ if(schClass>=11)h+='<select aria-label="Stream" onchange="schCleanSet(\'stream\',this.value)">'
+  +Object.keys(SCH_STREAMS).map(function(s){return '<option'+(s===schStream?' selected':'')+'>'+s+'</option>';}).join('')+'</select>';
+ return h+'</div>';
+}
+function crumb(){
+ var parts=['<button onclick="schCleanGo(\'home\')">School Learning</button>'];
+ if(view!=='home')parts.push('<button onclick="schCleanGo(\'subjects\')">Class '+schClass+'</button>');
+ if(view==='chapters'||view==='chapter'||view==='material')parts.push('<button onclick="schCleanGo(\'chapters\')">'+esc(schSubject)+'</button>');
+ if((view==='chapter'||view==='material')&&schChapter)parts.push('<span>'+esc(schChapter)+'</span>');
+ return '<div class="sc-crumb">'+parts.join('<span>›</span>')+'</div>';
+}
+function homeHtml(){
+ var s=schState(),tests=s.tests||[];
+ var h=head('School Learning','Classes 6–12 — '+T('पहले Class चुनो, फिर Subject, फिर Chapter।','Select class, then subject, then chapter.'));
+ h+='<div class="sc-grid">'+[6,7,8,9,10,11,12].map(function(c){
+   var subs=(c>=11?SCH_STREAMS[schStream]:schSubjectsFor(c));
+   var n=0;subs.forEach(function(x){n+=chapterCount(c,x);});
+   return '<div class="sc-card"><h3>Class '+c+'</h3><p>'+subs.length+' '+T('विषय','subjects')+' • '+n+' chapters</p>'
+   +'<button class="sc-btn" onclick="schCleanClass('+c+')">'+T('खोलो','Open')+' →</button></div>';
+ }).join('')+'</div>';
+ h+='<div class="sc-links">'
+  +'<button class="sc-btn light" onclick="schCleanGo(\'mock\')">'+T('Mock Test','Mock Tests')+'</button>'
+  +'<button class="sc-btn light" onclick="schCleanGo(\'papers\')">'+T('पिछले साल के Paper','Previous Year Papers')+'</button>'
+  +'<button class="sc-btn light" onclick="schCleanGo(\'results\')">'+T('मेरे Result','My Results')+(tests.length?' ('+tests.length+')':'')+'</button>'
+  +(typeof schIsAdmin==='function'&&schIsAdmin()?'<button class="sc-btn light" onclick="schCleanGo(\'admin\')">Admin</button>':'')
+  +'</div>';
+ return h;
+}
+function schSubjectsFor(c){
+ if(c>=11)return SCH_STREAMS[schStream].slice();
+ return ['Maths','Science','English','Hindi','Social Science','Sanskrit','Computer'];
+}
+function subjectsHtml(){
+ ensureSubject();
+ var subs=availSubjects();
+ var h=crumb()+head('Class '+schClass,T('Subject चुनो','Select subject'))+settings();
+ if(!subs.length)return h+'<div class="sc-note">'+T('इस Class के लिए अभी कोई Subject उपलब्ध नहीं है।','No subject is available for this class yet.')+'</div>';
+ h+='<div class="sc-grid">'+subs.map(function(sub){
+   var n=chapterCount(schClass,sub);
+   return '<div class="sc-card"><h3>'+esc(sub)+'</h3><p>'+n+' chapters</p>'
+   +'<button class="sc-btn" onclick="schCleanSubject(\''+sub.replace(/'/g,"\\'")+'\')">'+T('खोलो','Open')+' →</button></div>';
+ }).join('')+'</div>';
+ return h;
+}
+function chaptersHtml(){
+ ensureSubject();
+ var chs=schChapters(),s=schState(),done=doneCount();
+ var pct=chs.length?Math.round(done/chs.length*100):0;
+ var h=crumb()+head('Class '+schClass+' — '+esc(schSubject),chs.length+' chapters • '+done+' '+T('पूरे','completed')+' ('+pct+'%)')+settings()
+ +'<div class="sc-prog"><i style="width:'+pct+'%"></i></div>';
+ if(!chs.length)return h+'<div class="sc-note">'+T('इस Subject के Chapter अभी नहीं जोड़े गए हैं।','No chapters added for this subject yet.')+'</div>';
+ h+='<div class="sc-list">'+chs.map(function(c,i){
+   var q=0;try{q=schChapterQs(c).qs.length;}catch(e){}
+   var pdf=false;try{pdf=!!(window.szNotesPdfPath&&window.szNotesPdfPath(i));}catch(e){}
+   var meta=(s.done[schKey(c)]?T('पूरा हो गया','Completed'):(pdf?T('Notes उपलब्ध','Notes available'):T('Notes जल्द आएँगे','Notes coming soon')))
+     +' • '+(q?q+' '+T('practice सवाल','practice questions'):T('practice सवाल जल्द','practice coming soon'));
+   return '<div class="sc-row"><div class="no">'+(i+1)+'</div><div class="tx"><b>'+esc(c)+'</b><span>'+meta+'</span></div>'
+   +'<button class="sc-btn" onclick="schCleanChapter('+i+')">'+T('खोलो','Open')+'</button></div>';
+ }).join('')+'</div>';
+ return h;
+}
+function chapterHtml(){
+ if(!schChapter||schChapters().indexOf(schChapter)<0)return chaptersHtml();
+ var i=schChapters().indexOf(schChapter),q=0,pdf=false;
+ try{q=schChapterQs(schChapter).qs.length;}catch(e){}
+ try{pdf=!!(window.szNotesPdfPath&&window.szNotesPdfPath(i));}catch(e){}
+ var s=schState(),done=!!s.done[schKey(schChapter)];
+ var h=crumb()+head(esc(schChapter),'Class '+schClass+' • '+esc(schSubject)+' • '+schBoard+' • '+schMedium+' Medium');
+ h+='<div class="sc-opt">'
+  +'<div class="sc-card"><h3>'+T('Study Material','Study Material')+'</h3><p>'+(pdf?T('Chapter के notes PDF में पढ़ो।','Read chapter notes in PDF.'):T('Notes और official किताब।','Notes and official book.'))+'</p>'
+  +'<button class="sc-btn" onclick="schCleanGo(\'material\')">'+T('पढ़ो','Study')+' →</button></div>'
+  +'<div class="sc-card"><h3>'+T('Practice Questions','Practice Questions')+'</h3><p>'+(q?q+' MCQ — '+T('जवाब देते ही सही/गलत और explanation।','instant answer and explanation.'):T('इस Chapter के सवाल अभी तैयार नहीं हैं।','Questions for this chapter are not ready yet.'))+'</p>'
+  +'<button class="sc-btn" '+(q?'':'disabled ')+'onclick="schStartChapterQuiz(false)">'+T('शुरू करो','Start')+' →</button></div>'
+  +'<div class="sc-card"><h3>'+T('Chapter Test','Chapter Test')+'</h3><p>'+(q?T('Timer के साथ test, आख़िर में result।','Timed test with result at the end.'):T('सवाल तैयार होने पर test खुलेगा।','Test will open when questions are ready.'))+'</p>'
+  +'<button class="sc-btn" '+(q?'':'disabled ')+'onclick="schStartChapterQuiz(true)">'+T('Test दो','Take Test')+' →</button></div>'
+  +'</div>';
+ h+='<div class="sc-links"><button class="sc-btn light" onclick="schToggleDone()">'+(done?T('बाकी mark करो','Mark pending'):T('Chapter पूरा mark करो','Mark chapter complete'))+'</button>'
+  +(i>0?'<button class="sc-btn light" onclick="schCleanChapter('+(i-1)+')">← '+T('पिछला Chapter','Previous')+'</button>':'')
+  +(i<schChapters().length-1?'<button class="sc-btn light" onclick="schCleanChapter('+(i+1)+')">'+T('अगला Chapter','Next')+' →</button>':'')
+  +'</div>';
+ return h;
+}
+function materialHtml(){
+ if(!schChapter)return chaptersHtml();
+ var i=schChapters().indexOf(schChapter),pdf=false,t=null;
+ try{pdf=!!(window.szNotesPdfPath&&window.szNotesPdfPath(i));}catch(e){}
+ try{t=schTopicFor(schChapter);}catch(e){}
+ var h=crumb()+head(T('Study Material','Study Material'),esc(schChapter)+' • Class '+schClass+' '+esc(schSubject));
+ if(pdf)h+='<div class="sc-note"><b>'+T('MNP Chapter Notes (PDF)','MNP Chapter Notes (PDF)')+'</b><br>'
+  +'<button class="sc-btn" style="margin-top:10px" onclick="szReadNotes('+i+')">'+T('Notes PDF खोलो','Open Notes PDF')+'</button></div>';
+ if(t&&t.def)h+='<div class="sc-note"><b>'+esc(t.t||schChapter)+'</b><p>'+esc(t.def)+'</p>'
+  +(t.exp?'<p>'+esc(t.exp)+'</p>':'')+(t.f?'<p><b>'+esc(t.f)+'</b></p>':'')+(t.ex?'<p>'+esc(t.ex)+'</p>':'')+'</div>';
+ if(!pdf&&!t)h+='<div class="sc-note">'+T('इस Chapter के notes अभी तैयार नहीं हैं। नीचे official किताब से पढ़ो।','Notes for this chapter are not ready yet. Read from the official book below.')+'</div>';
+ h+='<div class="sc-links"><button class="sc-btn light" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">'+T('Official NCERT किताब','Official NCERT Book')+'</button>'
+  +'<button class="sc-btn light" onclick="schMarkRead()">'+T('पढ़ लिया mark करो','Mark as read')+'</button></div>';
+ return h;
+}
+function mockHtml(){
+ ensureSubject();
+ var bank=[];try{bank=schSubjectBank();}catch(e){}
+ var h=crumb()+head(T('Mock Test','Mock Tests'),'Class '+schClass+' • '+esc(schSubject))+settings();
+ h+='<div class="sc-opt">'
+  +'<div class="sc-card"><h3>'+T('Subject Mock Test','Subject Mock Test')+'</h3><p>'+Math.min(20,bank.length)+' '+T('सवाल • 20 minute','questions • 20 minutes')+'</p>'
+  +'<button class="sc-btn" '+(bank.length?'':'disabled ')+'onclick="schCleanMock(20,20)">'+T('शुरू करो','Start')+' →</button></div>'
+  +'<div class="sc-card"><h3>'+T('Chapter Test','Chapter Test')+'</h3><p>'+T('Chapter चुनकर timer test दो।','Pick a chapter for a timed test.')+'</p>'
+  +'<button class="sc-btn" onclick="schCleanGo(\'chapters\')">'+T('Chapter चुनो','Select Chapter')+'</button></div>'
+  +'</div>';
+ return h;
+}
+function papersHtml(){
+ var h=crumb()+head(T('पिछले साल के Paper','Previous Year Papers'),T('Official paper और sample paper के link।','Official paper and sample paper links.'));
+ h+='<div class="sc-grid">'
+  +'<div class="sc-card"><h3>CBSE Class 10</h3><p>'+T('Official sample paper','Official sample paper')+'</p><a class="sc-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html">'+T('खोलो','Open')+' ↗</a></div>'
+  +'<div class="sc-card"><h3>CBSE Class 12</h3><p>'+T('Official sample paper','Official sample paper')+'</p><a class="sc-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html">'+T('खोलो','Open')+' ↗</a></div>'
+  +'<div class="sc-card"><h3>HBSE</h3><p>'+T('Haryana Board official website','Haryana Board official website')+'</p><a class="sc-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://bseh.org.in/">'+T('खोलो','Open')+' ↗</a></div>'
+  +'</div><div class="sc-links"><button class="sc-btn light" onclick="showPanel(\'papers\')">'+T('सारे PYQ Papers देखो','View all PYQ papers')+'</button></div>';
+ return h;
+}
+function resultsHtml(){
+ var s=schState(),tests=s.tests||[];
+ var totalQ=tests.reduce(function(a,x){return a+(x.total||0);},0);
+ var totalScore=tests.reduce(function(a,x){return a+(x.score||0);},0);
+ var avg=tests.length?Math.round(tests.reduce(function(a,x){return a+(x.acc||0);},0)/tests.length):0;
+ var h=crumb()+head(T('मेरे Result','My Results'),T('तुम्हारे दिए हुए school test।','Your school tests.'));
+ h+='<div class="sc-stat">'
+  +'<div class="sc-card"><b>'+tests.length+'</b><p>'+T('Test दिए','Tests taken')+'</p></div>'
+  +'<div class="sc-card"><b>'+totalScore+'/'+totalQ+'</b><p>'+T('कुल Score','Total score')+'</p></div>'
+  +'<div class="sc-card"><b>'+avg+'%</b><p>'+T('Average Accuracy','Average accuracy')+'</p></div>'
+  +'<div class="sc-card"><b>'+Object.keys(s.done||{}).length+'</b><p>'+T('Chapter पूरे','Chapters completed')+'</p></div></div>';
+ if(!tests.length)h+='<div class="sc-note">'+T('अभी कोई test नहीं दिया। Chapter खोलकर Practice या Chapter Test शुरू करो।','No test taken yet. Open a chapter and start practice or a chapter test.')+'</div>';
+ else h+='<div class="sc-list">'+tests.slice(0,20).map(function(x){
+   return '<div class="sc-row"><div class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.date||'')+'</span></div>'
+   +'<b>'+x.score+'/'+x.total+' ('+x.acc+'%)</b></div>';
+ }).join('')+'</div>';
+ return h;
+}
+window.schCleanGo=function(v){clearInterval(schQuizInt);schView='home';view=v;if(v==='home'||v==='subjects')schChapter=null;renderSchool();var el=document.getElementById('panel-school');if(el)el.scrollIntoView({block:'start'});};
+window.schCleanClass=function(c){schClass=c;schChapter=null;ensureSubject();view='subjects';renderSchool();};
+window.schCleanSubject=function(sub){schSubject=sub;schChapter=null;view='chapters';renderSchool();};
+window.schCleanChapter=function(i){
+ var chs=schChapters();if(i<0||i>=chs.length)return;
+ schChapter=chs[i];view='chapter';
+ try{var s=schState();s.started=s.started||{};if(!s.done[schKey(schChapter)]&&!s.started[schKey(schChapter)])s.started[schKey(schChapter)]=new Date().toLocaleDateString('hi-IN');saveProgress();}catch(e){}
+ renderSchool();var el=document.getElementById('panel-school');if(el)el.scrollIntoView({block:'start'});
+};
+window.schCleanSet=function(kind,val){
+ if(kind==='board'&&['HBSE','CBSE','NCERT'].indexOf(val)>=0)schBoard=val;
+ else if(kind==='medium'&&['Hindi','English'].indexOf(val)>=0)schMedium=val;
+ else if(kind==='stream'&&SCH_STREAMS[val]){schStream=val;schSubject=SCH_STREAMS[val][0];}
+ else return;
+ ensureSubject();renderSchool();
+};
+window.schCleanMock=function(n,mins){
+ var bank=[];try{bank=schSubjectBank();}catch(e){}
+ if(!bank.length){alert(T('सवाल अभी तैयार नहीं हैं।','Questions are not ready yet.'));return;}
+ schStartQuiz('Class '+schClass+' '+schSubject+' Mock Test',bank.slice(0,n),mins);
+};
+/* Purane links (dashboard/homepage) jo schGo('notes'/'practice'/'dashboard'...) bulate hain,
+   unhe naye clean flow par bhejo — baaki website ke link na tootein. */
+var _schGoPrev=schGo;
+schGo=function(v){clearInterval(schQuizInt);schView='home';
+ if(v==='home'){view='home';schChapter=null;renderSchool();return;}
+ if(v==='notes'||v==='practice'||v==='testseries'){view=schChapter?'chapter':'chapters';renderSchool();return;}
+ if(v==='dashboard'){view='results';renderSchool();return;}
+ if(v==='papers'){view='papers';renderSchool();return;}
+ if(v==='admin'){view='admin';renderSchool();return;}
+ /* flashcards/video/doubt/planner/bookmarks/library/revision: clean UI me nahi hain */
+ view='home';schChapter=null;renderSchool();
+};
+schOpenChapter=function(i){window.schCleanChapter(i);};
+renderSchool=function(){
+ var box=document.getElementById('schoolApp');if(!box)return;
+ try{
+  if(schView==='practice'){box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+crumb()+'<button class="sc-back" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button>'+schPracticeHtml()+'</div>';return;}
+  if(schView==='quiz'){box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+crumb()+'<button class="sc-back" onclick="schCleanGo(\'chapter\')">← '+T('Chapter पर वापस','Back to chapter')+'</button><div id="schQuizBox"></div></div>';schRenderQuiz();return;}
+  var body;
+  if(view==='subjects')body=subjectsHtml();
+  else if(view==='chapters')body=chaptersHtml();
+  else if(view==='chapter')body=chapterHtml();
+  else if(view==='material')body=materialHtml();
+  else if(view==='mock')body=mockHtml();
+  else if(view==='papers')body=papersHtml();
+  else if(view==='results')body=resultsHtml();
+  else if(view==='admin')body=crumb()+(typeof schAdminHtml==='function'?schAdminHtml():'');
+  else body=homeHtml();
+  box.innerHTML='<style>'+css+'</style><div class="sc-wrap">'+body+'</div>';
+  if(window.szLangButtons)szLangButtons();
+ }catch(e){
+  box.innerHTML='<div class="sc-wrap"><div class="sc-note">'+T('Content load नहीं हो पाया। दोबारा प्रयास करो।','Content could not load. Please try again.')
+  +' <button class="sc-btn" onclick="renderSchool()">'+T('दोबारा प्रयास करो','Retry')+'</button></div></div>';
+ }
+};
+renderSchool();
+})();
+</script>
+
 </body></html>
