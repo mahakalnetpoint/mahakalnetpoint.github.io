@@ -2637,7 +2637,7 @@ function ceChapters(sub){
 }
 function renderExams(){ceHome();}
 function ceNav(){
- const items=[['home','🏠 Exam Home'],['subjects','📚 Subjects'],['hgk','🌾 Haryana GK Master'],['mock','📝 Mock Test'],['current','📰 Current Affairs'],['pyq','📄 PYQ Practice'],['wrong','❌ Wrong Notebook'],['perf','📊 Performance'],['admin','🛠️ Admin Panel']];
+ const items=[['home','🏠 Exam Home'],['subjects','📚 Subjects'],['hgk','🌾 Haryana GK Master'],['mock','📝 Mock Test'],['current','📰 Current Affairs'],['pyq','📄 PYQ Papers'],['wrong','❌ Wrong Notebook'],['perf','📊 Performance'],['admin','🛠️ Admin Panel']];
  return '<div class="chips">'+items.map(i=>'<button class="chip'+(ce.view===i[0]?' on':'')+'" onclick="ceGo(\''+i[0]+'\')">'+i[1]+'</button>').join('')
  +'<button class="chip'+(ce.lang==='hi'?' on':'')+'" onclick="ce.lang=\'hi\';ceRender()">हिंदी</button><button class="chip'+(ce.lang==='en'?' on':'')+'" onclick="ce.lang=\'en\';ceRender()">English</button></div>';
 }
@@ -3109,7 +3109,7 @@ function libRenderResults(){
 }
 function libHome(){
  const u=libUser(),all=libAll();
- let h='<div class="grid2">'+LIB_CATS.map(c=>'<div class="acard" style="text-align:center;cursor:pointer" onclick="libGo(\'cat\',\''+c[0]+'\')"><div style="font-size:40px">'+c[1]+'</div><b>'+c[2]+'</b><p>'+c[3]+'</p><span class="tag">'+libCount(c[0])+' resources</span><br><button class="abtn green">'+L('खोलो','Explore')+' →</button></div>').join('')+'</div>';
+ let h='<div class="grid2">'+LIB_CATS.map(c=>'<div class="acard" style="text-align:center;cursor:pointer" onclick="libGo(\'cat\',\''+c[0]+'\')"><div style="font-size:40px">'+c[1]+'</div><b>'+c[2]+'</b><p>'+c[3]+'</p><span class="tag">'+libCount(c[0])+' resources</span><br><button class="abtn green">'+((window.szNoteLang&&window.szNoteLang()==='en')?'Explore':'खोलो')+' →</button></div>').join('')+'</div>';
  const recent=all.slice().sort((a,b)=>String(b.added||'').localeCompare(String(a.added||''))).slice(0,4);
  h+=libSection('🆕 Recently Added / New Arrivals',recent);
  h+=libSection('⭐ Featured Resources',all.filter(r=>r.featured));
@@ -7384,7 +7384,7 @@ function renderTest(){
  var q=V.qs[V.idx];if(!q)return renderHome();
  var done=Object.keys(V.answers).length;
  var html=head()+'<div class="acard"><p><b>'+L('सवाल','Question')+' '+(V.idx+1)+' / '+V.qs.length+'</b> • '+esc(q.chapter)
- +(V.left>0?' • ⏱️ '+Math.floor(V.left/60)+':'+('0'+(V.left%60)).slice(-2):'')
+ +(V.left>0?' • ⏱️ <span id="mrClock">'+Math.floor(V.left/60)+':'+('0'+(V.left%60)).slice(-2)+'</span>':'')
  +' • '+L('दिए','Attempted')+' '+done+' • '+L('बाकी','Left')+' '+(V.qs.length-done)+'</p>'
  +'<h3>'+esc(q.q)+'</h3>'
  +q.opts.map(function(o,i){return '<button class="abtn" style="display:block;width:100%;text-align:left;margin:6px 0;'+(V.answers[V.idx]===i?'background:#e8f2ff;':'')+'" onclick="mr.testPick('+i+')">'+'ABCD'[i]+'. '+esc(o)+'</button>';}).join('')
@@ -7516,7 +7516,7 @@ function startTestQs(qs,name,mins){
  V.qs=qs;V.idx=0;V.answers={};V.marked={};V.start=Date.now();V.testName=name;V.view='test';
  if(V.timer)clearInterval(V.timer);
  V.left=mins?mins*60:0;
- if(V.left>0){V.timer=setInterval(function(){V.left--;if(V.left<=0){clearInterval(V.timer);mr.submitTest(true);}else if(V.view==='test')renderTest();},1000);}
+ if(V.left>0){V.timer=setInterval(function(){V.left--;if(V.left<=0){clearInterval(V.timer);mr.submitTest(true);}else{var c=document.getElementById('mrClock');if(c)c.textContent=Math.floor(V.left/60)+':'+('0'+(V.left%60)).slice(-2);}},1000);}
  render();
 }
 var mr={
@@ -10562,7 +10562,7 @@ function apply(){
  applying=true;
  if(observer)observer.disconnect();
  try{
-  document.title=tr(document.title,lang);
+  var _t=tr(document.title,lang);if(_t!==document.title)document.title=_t;
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
     var p=n.parentNode;if(!p)return NodeFilter.FILTER_REJECT;
     var tag=p.nodeName;if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA'||tag==='OPTION')return NodeFilter.FILTER_REJECT;
@@ -10575,12 +10575,12 @@ function apply(){
   });
  }catch(e){}
  applying=false;
- if(observer&&document.body)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ if(observer&&document.body)observer.observe(document.body,{childList:true,subtree:true});
 }
 window.szApplyLang=apply;
 var queued=false;
-function schedule(){if(applying||queued)return;queued=true;queueMicrotask(function(){queued=false;apply();});}
-try{observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
+function schedule(){if(applying||queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply();});}
+try{observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true});}catch(e){}
 var orig=window.setNoteLang;
 window.setNoteLang=function(l){l=(l==='en')?'en':'hi';if(orig)orig(l);else{try{localStorage.setItem('sz_noteLang',l);}catch(e){}}apply();setTimeout(apply,30);setTimeout(apply,400);};
 document.addEventListener('DOMContentLoaded',function(){apply();setTimeout(apply,600);setTimeout(apply,1600);});
@@ -11562,7 +11562,7 @@ window.ceBookmark=function(t){
  if(ce.view==='wrong'||ce.view==='saved')ceRender();
 };
 function tabs(){
- var items=[['home','🏠 '+L('परीक्षा होम','Exam Home')],['subjects','📚 '+L('विषय','Subjects')],['hgk','🌾 '+L('हरियाणा GK','Haryana GK')],['mock','📝 '+L('मॉक टेस्ट','Mock Test')],['current','🌐 '+L('करंट अफेयर्स','Current Affairs')],['pyq','📄 '+L('PYQ अभ्यास','PYQ Practice')],['wrong','❌ '+L('गलत नोटबुक','Wrong Notebook')],['saved','🔖 '+L('सेव किए','Saved')],['perf','📊 '+L('प्रगति','Performance')],['admin','🛠️ Admin']];
+ var items=[['home','🏠 '+L('परीक्षा होम','Exam Home')],['subjects','📚 '+L('विषय','Subjects')],['hgk','🌾 '+L('हरियाणा GK','Haryana GK')],['mock','📝 '+L('मॉक टेस्ट','Mock Test')],['current','🌐 '+L('करंट अफेयर्स','Current Affairs')],['pyq','📄 '+L('PYQ पेपर','PYQ Papers')],['wrong','❌ '+L('गलत नोटबुक','Wrong Notebook')],['saved','🔖 '+L('सेव किए','Saved')],['perf','📊 '+L('प्रगति','Performance')],['admin','🛠️ Admin']];
  var active=ce.view;if(active==='exam'||active==='subject'||active==='chapter')active=(ce.sub==='haryanagk'?'hgk':'subjects');
  return '<div class="cez-tabs">'+items.map(function(i){return '<button class="cez-tab'+(active===i[0]?' on':'')+'" onclick="ceGo(\''+i[0]+'\')">'+i[1]+'</button>';}).join('')+'</div>';
 }
@@ -11629,8 +11629,8 @@ window.cezCategory=function(id){
  var h=ceHead('','');
  h+='<div class="cez-catbanner" style="background:'+c.bg+';border-color:'+c.color+'"><span class="ic">'+c.icon+'</span><div style="flex:1;min-width:220px"><h2>'+esc(c.n)+'</h2><p>'+c.items.map(esc).join(' • ')+'</p><p>'+L('नीचे असली विषय नोट्स और अभ्यास सवाल हैं। सिलेबस/पैटर्न के लिए आधिकारिक नोटिफिकेशन ज़रूर देखो।','Real subject notes and practice questions are below. Always check the official notification for syllabus/pattern.')+'</p></div><button class="cez-btn" onclick="ceGo(\'home\')">⬅ '+L('सारी परीक्षाएँ','All Exams')+'</button></div>';
  if(c.exams)h+='<div class="cez-btns">'+c.exams.map(function(i){return '<button class="cez-btn blue" onclick="ce.exam='+i+';ceGo(\'exam\')">'+CE_EXAMS[i].icon+' '+esc(CE_EXAMS[i].n)+' '+L('डैशबोर्ड','Dashboard')+'</button>';}).join('')+'</div>';
- h+='<h3 style="margin:20px 0 8px;font-size:26px">'+L('विषय चुनो','Choose a Subject')+'</h3><div class="cez-exams">'+c.subs.map(function(sid){var s=ceSub(sid);return '<div class="cez-card"><b style="font-size:20px">'+s.icon+' '+esc(s.n)+'</b><p style="color:#44597a">'+ceChapters(sid).length+' '+L('अध्याय','chapters')+' • '+cePool(sid).length+' '+L('अभ्यास सवाल','practice questions')+'</p><button class="cez-btn blue" onclick="ceOpenSubject(\''+sid+'\')">'+L('पढ़ो और अभ्यास करो','Read and Practice')+' →</button></div>';}).join('')+'</div>';
- h+='<div class="cez-btns"><button class="cez-btn green" onclick="ceGo(\'mock\')">📝 '+L('मॉक टेस्ट','Mock Test')+'</button><button class="cez-btn blue" onclick="ceGo(\'pyq\')">📄 '+L('PYQ अभ्यास','PYQ Practice')+'</button><button class="cez-btn cream" onclick="if(window.showPanel)showPanel(\'papers\')">📚 '+L('पिछले साल के पेपर','Previous Year Papers')+'</button></div>';
+ h+='<h3 style="margin:20px 0 8px;font-size:26px">'+L('विषय चुनो','Choose a Subject')+'</h3><div class="cez-exams">'+c.subs.map(function(sid){var s=ceSub(sid);return '<div class="cez-card"><b style="font-size:20px">'+s.icon+' '+esc(s.n)+'</b><p style="color:#44597a">'+ceChapters(sid).length+' '+L('अध्याय','chapters')+' • '+cePool(sid).length+' '+L('सवाल','questions')+'</p><button class="cez-btn blue" onclick="ceOpenSubject(\''+sid+'\')">'+L('पढ़ो और अभ्यास करो','Read and Practice')+' →</button></div>';}).join('')+'</div>';
+ h+='<div class="cez-btns"><button class="cez-btn green" onclick="ceGo(\'mock\')">📝 '+L('मॉक टेस्ट','Mock Test')+'</button><button class="cez-btn blue" onclick="ceGo(\'pyq\')">📄 '+L('PYQ पेपर','PYQ Papers')+'</button><button class="cez-btn cream" onclick="if(window.showPanel)showPanel(\'papers\')">📚 '+L('पिछले साल के पेपर','Previous Year Papers')+'</button></div>';
  h+=bottom();
  $('examApp').innerHTML=h+foot();
  var el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});
@@ -11896,41 +11896,35 @@ function subs(){return P.kind==='army'?curForce().subs:(P.kind==='hssc'?curHSSC(
 function render(h){$('examApp').innerHTML=h+'</div></div>';var el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});}
 function bottomTools(){
  var items=P.kind==='hssc'
-  ?[['📅',L('ताज़ा अपडेट','Latest Updates'),L('नए नोटिफिकेशन देखो','Check new notifications'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी गाइड','Smart Study Guide'),'portalTips()'],['❓',L('मदद चाहिए?','Need Help?'),L('हमसे संपर्क करो','Contact Us'),'portalHelp()'],['🏆',L('HSSC परीक्षा क्रैक करो','Crack HSSC Exam'),'MNP Student Zone','portalDetail()']]
+  ?[['📅',L('ताज़ा HSSC अपडेट','Latest HSSC Updates'),L('आधिकारिक hssc.gov.in देखो','Check official hssc.gov.in'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी गाइड','Smart Study Guide'),'portalTips()'],['❓',L('मदद चाहिए?','Need Help?'),L('हमसे संपर्क करो','Contact Us'),'portalHelp()']]
   :P.kind==='railway'
-  ?[['📢',L('ताज़ा अपडेट','Latest Updates'),L('आधिकारिक RRB साइट देखो','Check official RRB site'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी टिप्स','Smart Study Tips for Railway Exams'),'portalTips()'],['🏆',L('Railway परीक्षा क्रैक करो','Crack Railway Exam'),'MNP Student Zone','portalDetail()']]
+  ?[['📢',L('ताज़ा Railway अपडेट','Latest Railway Updates'),L('आधिकारिक RRB साइट देखो','Check official RRB site'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('Railway परीक्षा के लिए स्मार्ट टिप्स','Smart Study Tips for Railway Exams'),'portalTips()'],['🏆',L('Railway परीक्षा क्रैक करो','Crack Railway Exam'),'MNP Student Zone','portalDetail()']]
   :P.kind==='army'
-  ?[['ℹ️',L('परीक्षा जानकारी','Exam Details'),L('परीक्षा के बारे में जानो','Know more about the exam'),'portalDetail()'],['📚',L('सिलेबस','Syllabus'),L('विषय और अध्याय देखो','See subjects and chapters'),'portalDetail()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('अच्छे नंबर लाओ','Score Higher'),'portalTips()'],['📅',L('ताज़ा अपडेट','Latest Updates'),L('आधिकारिक साइट देखो','Check official site'),'portalOfficial()']]
-  :[['📚',L('नोट्स','Notes'),L('अध्याय-वार नोट्स','Chapter-wise Notes'),'portalDetail()'],['❓',L('अभ्यास सवाल','Practice Questions'),L('अपनी तैयारी जाँचो','Test Your Knowledge'),'portalPractice()'],['✅',L('मॉक टेस्ट','Mock Test'),L('ऑनलाइन टेस्ट दो','Take Online Test'),'portalMockSetup()'],['📄',L('पिछले साल के पेपर','Previous Year Papers'),L('पेपर डाउनलोड करो','Download Papers'),'portalPapers()']];
+  ?[['📅',L('ताज़ा Defence नोटिफिकेशन','Latest Defence Notifications'),L('आधिकारिक साइट देखो','Check official site'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('अच्छे नंबर लाओ','Score Higher'),'portalTips()'],['🔔',L('परीक्षा अपडेट','Exam Updates'),L('परीक्षा की जानकारी देखो','See exam details'),'portalDetail()']]
+  :[['📅',L('ताज़ा SSC नोटिफिकेशन','Latest SSC Notifications'),L('आधिकारिक ssc.gov.in देखो','Check official ssc.gov.in'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी गाइड','Smart Study Guide'),'portalTips()'],['🔔',L('परीक्षा अपडेट','Exam Updates'),L('परीक्षा की जानकारी देखो','See exam details'),'portalDetail()']];
  return '<div class="pt-bottom">'+items.map(function(i){return '<button class="pt-tool" onclick="'+i[3]+'"><b>'+i[0]+' '+i[1]+'</b><span>'+i[2]+'</span></button>';}).join('')+'</div>';
+}
+function ptRows(go,id){
+ var rows=[['📖',L('नोट्स','Notes'),'notes'],['📝',L('मॉक टेस्ट','Mock Test'),'mock'],['📄',L('पिछले पेपर','Previous Papers'),'papers']];
+ return '<div class="rows">'+rows.map(function(r){return '<button class="pt-row" onclick="'+go+'(\''+id+'\',\''+r[2]+'\')">'+r[0]+' '+r[1]+'</button>';}).join('')+'</div>';
 }
 window.portalHome=function(kind){
  P.kind=kind;P.active=true;ce.view='category';
  var h=ceHead('','');
  if(kind==='army'){
-  h+='<div class="pt-banner"><h2>Army Exam</h2><p>Serve the Nation • Build Your Career</p></div>';
-  h+='<div class="pt-tabs">'+FORCES.map(function(f){return '<button class="pt-tab'+(P.force===f.id?' on':'')+'" onclick="portalForce(\''+f.id+'\')">'+f.ic+' '+f.n+'</button>';}).join('')+'</div>';
-  h+='<div class="pt-cards">'+FORCES.map(function(f){return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+'"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p><ul><li>'+L('नोटिफिकेशन और सिलेबस','Notification & Syllabus')+'</li><li>'+L('पढ़ने का सामान','Study Material')+'</li><li>'+L('अभ्यास सवाल','Practice Questions')+'</li><li>'+L('मॉक टेस्ट','Mock Test')+'</li></ul><button class="pt-go" onclick="portalForce(\''+f.id+'\');portalDetail()">Explore '+f.n.replace('Indian ','')+' →</button></section>';}).join('')+'</div>';
+  h+='<div class="pt-banner"><div class="dream">Indian<span>Defence</span></div><h2>🪖 INDIAN DEFENCE EXAMS</h2><p>Prepare Today, Serve Tomorrow</p></div>';
+  h+='<div class="pt-cards">'+FORCES.map(function(f){return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center"><span class="ic">'+f.ic+'</span><h3>'+f.n.toUpperCase()+'</h3><p class="tag">'+f.tag+'</p>'+ptRows('portalForceGo',f.id)+'</section>';}).join('')+'</div>';
  }else if(kind==='hssc'){
-  h+='<div class="pt-banner"><div class="dream">Haryana<span>Government</span></div><h2>🦁 HSSC</h2><p>Haryana Staff Selection Commission</p><p><span class="pill">Your Success Our Mission</span></p></div>';
-  var tabs=[['popular','⭐ '+L('लोकप्रिय परीक्षाएँ','Popular Exams')],['groupc','👥 Group C'],['groupd','💼 Group D'],['police','🛡️ Police'],['other','▦ '+L('अन्य','Others')]];
-  h+='<div class="pt-tabs5">'+tabs.map(function(t){return '<button class="pt-tab'+(P.hsscTab===t[0]?' on':'')+'" onclick="portalHSSCTab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
-  var cards=P.hsscTab==='popular'?HSSC:HSSC.filter(function(f){return f.id===P.hsscTab;});
-  h+='<div class="pt-cards4">'+cards.map(function(f){
-   var rows=[['📖',L('नोट्स','Notes'),'notes'],['✅',L('अभ्यास सवाल','Practice Qs'),'practice'],['📝',L('मॉक टेस्ट','Mock Test'),'mock'],['📄',L('पिछले पेपर','Previous Papers'),'papers']];
-   return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p><div class="rows">'
-    +rows.map(function(r){return '<button class="pt-row" onclick="portalHSSCGo(\''+f.id+'\',\''+r[2]+'\')">'+r[0]+' '+r[1]+'</button>';}).join('')
-    +'</div></section>';}).join('')+'</div>';
+  h+='<div class="pt-banner"><div class="dream">Haryana<span>Government</span></div><h2>🦁 HSSC EXAM PREPARATION</h2><p>Haryana Staff Selection Commission</p><p><span class="pill">Your Success Our Mission</span></p></div>';
+  h+='<div class="pt-cards4">'+HSSC.map(function(f){
+   return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p>'+ptRows('portalHSSCGo',f.id)+'</section>';}).join('')+'</div>';
  }else if(kind==='railway'){
-  h+='<div class="pt-banner"><div class="dream">Indian<span>Railways</span></div><h2>🚆 Railway Exam</h2><p>Your Success Our Mission</p><p><span class="pill">Dream Big • Prepare Well • Crack Railway Exam</span></p></div>';
+  h+='<div class="pt-banner"><div class="dream">Indian<span>Railways</span></div><h2>🚆 RAILWAY EXAM</h2><p>Your Success Our Mission</p><p><span class="pill">Dream Big • Prepare Well • Crack Railway Exam</span></p></div>';
   h+='<div class="pt-cards5">'+RAIL.map(function(f){
-   var rows=[['📖',L('नोट्स','Notes'),'notes'],['📝',L('मॉक टेस्ट','Mock Test'),'mock'],['📄',L('पिछले पेपर','Previous Papers'),'papers']];
-   return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center;padding:14px"><div class="pt-train">'+f.ic+'</div><div class="pt-head"><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p></div><div class="rows">'
-    +rows.map(function(r){return '<button class="pt-row" onclick="portalRailGo(\''+f.id+'\',\''+r[2]+'\')">'+r[0]+' '+r[1]+'</button>';}).join('')
-    +'</div></section>';}).join('')+'</div>';
+   return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center;padding:14px"><div class="pt-train">'+f.ic+'</div><div class="pt-head"><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p></div>'+ptRows('portalRailGo',f.id)+'</section>';}).join('')+'</div>';
  }else{
-  h+='<div class="pt-banner"><div class="dream">Your Dream<span>Our Support...</span></div><h2>SSC Exams</h2><p>Prepare Smart • Crack SSC Exams</p></div>';
-  h+='<div class="pt-cards">'+SSC.map(function(f){return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+'"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p><ul><li>'+L('नोट्स','Notes')+'</li><li>'+L('अभ्यास सवाल','Practice Questions')+'</li><li>'+L('मॉक टेस्ट','Mock Test')+'</li><li>'+L('पिछले साल के पेपर','Previous Year Papers')+'</li></ul><button class="pt-go" onclick="portalSSC(\''+f.id+'\')">Start Preparation →</button></section>';}).join('')+'</div>';
+  h+='<div class="pt-banner"><div class="dream">Your Dream<span>Our Support...</span></div><h2>🏛️ SSC EXAM PREPARATION</h2><p>Prepare • Practice • Perform</p></div>';
+  h+='<div class="pt-cards">'+SSC.map(function(f){return '<section class="pt-card" style="--c:'+f.c+';background:'+f.bg+';border-color:'+f.c+';text-align:center"><span class="ic">'+f.ic+'</span><h3>'+f.n+'</h3><p class="tag">'+f.tag+'</p>'+ptRows('portalSSCGo',f.id)+'</section>';}).join('')+'</div>';
  }
  h+=bottomTools();
  h+='<div class="cez-btns"><button class="cez-btn" onclick="ceGo(\'home\')">⬅ '+L('सारी परीक्षाएँ','All Exams')+'</button></div>';
@@ -11939,12 +11933,23 @@ window.portalHome=function(kind){
 };
 window.portalForce=function(id){P.force=id;P.exam=curForce().exams[0];P.sub=curForce().subs[0];portalHome('army');};
 window.portalSSC=function(id){P.ssc=id;P.sub=curSSC().subs[0];portalDetail();};
+window.portalForceGo=function(id,action){
+ P.force=id;P.kind='army';P.active=true;P.exam=curForce().exams[0];P.sub=curForce().subs[0];
+ if(action==='mock')portalMockSetup();
+ else if(action==='papers')portalPapers();
+ else portalDetail();
+};
+window.portalSSCGo=function(id,action){
+ P.ssc=id;P.kind='ssc';P.active=true;P.sub=curSSC().subs[0];
+ if(action==='mock')portalMockSetup();
+ else if(action==='papers')portalPapers();
+ else portalDetail();
+};
 
 window.portalHSSCTab=function(id){P.hsscTab=id;if(id!=='popular')P.hssc=id;portalHome('hssc');};
 window.portalHSSCGo=function(id,action){
  P.hssc=id;P.kind='hssc';P.active=true;P.sub=curHSSC().subs[0];
- if(action==='practice')portalPractice(P.sub);
- else if(action==='mock')portalMockSetup();
+ if(action==='mock')portalMockSetup();
  else if(action==='papers')portalPapers();
  else portalDetail();
 };
@@ -11968,10 +11973,10 @@ window.portalTips=function(){
 window.portalDetail=function(){
  ce.view='category';if(subs().indexOf(P.sub)<0)P.sub=subs()[0];
  var h=ceHead('','');
- h+='<div class="pt-banner"><h2>'+esc(examName())+'</h2><p>'+L('विषय चुनो, नोट्स पढ़ो, अभ्यास और मॉक टेस्ट दो','Choose a subject, read notes, practice and take mock tests')+'</p></div>';
+ h+='<div class="pt-banner"><h2>'+esc(examName())+'</h2><p>'+L('विषय चुनो, नोट्स पढ़ो और मॉक टेस्ट दो','Choose a subject, read notes and take mock tests')+'</p></div>';
  if(P.kind==='army')h+='<div class="pt-tabs">'+curForce().exams.map(function(e){return '<button class="pt-tab'+(P.exam===e?' on':'')+'" onclick="portalExam(\''+e.replace(/'/g,"\\'")+'\')">'+esc(e)+'</button>';}).join('')+'</div>';
  h+='<h3 style="margin:20px 0 8px;font-size:26px">'+L('विषय चुनो','Choose a Subject')+'</h3><div class="pt-subs">'
-  +subs().map(function(sid){var s=ceSub(sid);return '<div class="cez-card"><b style="font-size:20px">'+s.icon+' '+esc(s.n)+'</b><p style="color:#44597a">'+ceChapters(sid).length+' '+L('अध्याय','chapters')+' • '+cePool(sid).length+' '+L('अभ्यास सवाल','practice questions')+'</p><div class="cez-btns"><button class="cez-btn blue" onclick="portalNotes(\''+sid+'\')">📚 '+L('नोट्स','Notes')+'</button>'+(P.kind==='railway'?'':'<button class="cez-btn green" onclick="portalPractice(\''+sid+'\')">❓ '+L('अभ्यास','Practice')+'</button>')+'</div></div>';}).join('')+'</div>';
+  +subs().map(function(sid){var s=ceSub(sid);return '<div class="cez-card"><b style="font-size:20px">'+s.icon+' '+esc(s.n)+'</b><p style="color:#44597a">'+ceChapters(sid).length+' '+L('अध्याय','chapters')+' • '+cePool(sid).length+' '+L('अभ्यास सवाल','practice questions')+'</p><div class="cez-btns"><button class="cez-btn blue" onclick="portalNotes(\''+sid+'\')">📚 '+L('नोट्स','Notes')+'</button>'+'</div></div>';}).join('')+'</div>';
  h+='<div class="cez-btns"><button class="cez-btn green" onclick="portalMockSetup()">📝 '+L('मॉक टेस्ट','Mock Test')+'</button><button class="cez-btn blue" onclick="portalPapers()">📄 '+L('पिछले साल के पेपर / मॉडल पेपर','Previous Year / Model Papers')+'</button><button class="cez-btn cream" onclick="portalOfficial()">🏛️ '+L('आधिकारिक साइट','Official Site')+' ↗</button><button class="cez-btn" onclick="portalHome(\''+P.kind+'\')">⬅ '+L('वापस','Back')+'</button></div>';
  render(h);
 };
@@ -11995,7 +12000,7 @@ window.portalChapter=function(i){
   +(c[3]?'<div class="cez-fact">⭐ <b>'+L('महत्वपूर्ण तथ्य:','Important Fact:')+'</b> '+esc(c[3])+'</div>':'')
   +(c[4]?'<div class="cez-trick">💡 <b>'+L('ट्रिक / सूत्र:','Trick / Formula:')+'</b> '+esc(c[4])+'</div>':'')
   +'<p class="pt-brandline">📚 MNP Student Zone • mahakalnetpoint.github.io • Instagram @2secmaths.official</p>'
-  +'<div class="cez-btns"><button class="cez-btn blue" onclick="ceDownloadNotes()">⬇ PDF '+L('नोट्स डाउनलोड','Notes Download')+'</button>'+(P.kind==='railway'?'':'<button class="cez-btn green" onclick="portalPractice(\''+P.sub+'\')">❓ '+L('अभ्यास सवाल','Practice Questions')+'</button>')+'<button class="cez-btn" onclick="portalNotes(\''+P.sub+'\')">⬅ '+L('सारे अध्याय','All Chapters')+'</button></div></div>';
+  +'<div class="cez-btns"><button class="cez-btn blue" onclick="ceDownloadNotes()">⬇ PDF '+L('नोट्स डाउनलोड','Notes Download')+'</button>'+'<button class="cez-btn" onclick="portalNotes(\''+P.sub+'\')">⬅ '+L('सारे अध्याय','All Chapters')+'</button></div></div>';
  render(h);
 };
 window.portalAiNotes=function(){
@@ -12035,7 +12040,7 @@ window.portalMockSetup=function(){
 window.portalMockStart=function(){
  var n=+(( $('ptMockN')||{}).value||25);
  var items=poolAll().slice(0,n);
- P.mock={items:items,idx:0,answers:{},review:{},left:items.length*60,timer:null};
+ P.mock={items:items,idx:0,answers:{},review:{},left:items.length*60,timer:null,startedAt:Date.now()};
  portalMockQ();
  P.mock.timer=setInterval(function(){if(!P.mock)return;P.mock.left--;var t=$('ptTimer');if(t)t.textContent=Math.floor(P.mock.left/60)+':'+('0'+(P.mock.left%60)).slice(-2);if(P.mock.left<=0)portalMockSubmit();},1000);
 };
@@ -12060,11 +12065,18 @@ window.portalMockSubmit=function(){
  var cor=0,wrong=0,un=0;
  m.items.forEach(function(it,i){if(m.answers[i]==null)un++;else if(m.answers[i]===it.q[5])cor++;else wrong++;});
  var pct=m.items.length?Math.round(cor/m.items.length*100):0;
+ var attempted=cor+wrong;
+ var secs=m.startedAt?Math.max(0,Math.round((Date.now()-m.startedAt)/1000)):0;
+ var bySub={};
+ m.items.forEach(function(it,i){var sn='Mixed';try{sn=ceSub(it.sub).n;}catch(e){}bySub[sn]=bySub[sn]||{t:0,c:0};bySub[sn].t++;if(m.answers[i]===it.q[5])bySub[sn].c++;});
+ var subRows=Object.keys(bySub).map(function(sn){return '<p>📚 '+esc(sn)+': <b>'+bySub[sn].c+' / '+bySub[sn].t+'</b></p>';}).join('');
  var h=ceHead('🏆 '+L('मॉक टेस्ट परिणाम','Mock Test Result'),examName());
  h+='<div class="cez-card" style="margin-top:14px"><p style="font-size:19px;line-height:2">'
   +L('कुल नंबर','Total Marks')+': <b>'+m.items.length+'</b><br>'+L('मिले नंबर','Obtained Marks')+': <b>'+cor+'</b><br>'
   +'✅ '+L('सही','Correct')+': <b>'+cor+'</b> • ❌ '+L('गलत','Incorrect')+': <b>'+wrong+'</b> • ⏭️ '+L('छूटे','Unattempted')+': <b>'+un+'</b><br>'
-  +L('प्रतिशत','Percentage')+': <b>'+pct+'%</b></p>'
+  +L('कुल सवाल','Total Questions')+': <b>'+m.items.length+'</b> • '+L('दिए गए जवाब','Attempted')+': <b>'+attempted+'</b><br>'
+  +L('प्रतिशत','Percentage')+': <b>'+pct+'%</b> • ⏱️ '+L('लगा समय','Time Taken')+': <b>'+Math.floor(secs/60)+' '+L('मिनट','min')+' '+(secs%60)+' '+L('सेकंड','sec')+'</b></p>'
+  +'<h4>'+L('विषय के हिसाब से प्रदर्शन','Subject-wise Performance')+'</h4>'+subRows
   +'<div class="cez-btns"><button class="cez-btn green" onclick="portalMockSetup()">🔁 '+L('फिर टेस्ट दो','Take Again')+'</button><button class="cez-btn" onclick="portalDetail()">⬅ '+L('वापस','Back')+'</button></div></div>';
  h+='<h3 style="margin:18px 0 8px">'+L('सारे जवाब और हल','Complete Answer Review')+'</h3>'
   +m.items.map(function(it,i){var q=it.q;return '<div class="cez-card" style="margin-top:12px"><div class="pt-q">'+(i+1)+'. '+esc(q[0])+'</div>'
@@ -12075,7 +12087,7 @@ window.portalMockSubmit=function(){
 window.portalPapers=function(){
  var h=ceHead('📄 '+L('पिछले साल के पेपर','Previous Year Papers'),examName());
  h+='<div class="notebox" style="margin-top:14px">📌 '+L('इस परीक्षा के असली पुराने पेपर सरकार public PDF में नहीं देती, सिर्फ़ परीक्षा देने वाले को login में कुछ दिन मिलते हैं। इसलिए यहाँ नकली पेपर नहीं लगाया है। नीचे MNP का मॉडल पेपर है — सवालों के बाद आख़िरी page पर उत्तर कुंजी और हल मिलेगा।','Authentic previous papers for this exam are not public PDFs; they are given only to candidates in login for a few days. So no fake paper is shown here. Below is an MNP model paper with answer key and solutions on the last pages.')+'</div>';
- h+='<div class="cez-card" style="margin-top:14px"><h4>📄 '+esc(examName())+' — '+L('मॉडल पेपर','Model Paper')+'</h4><label class="alabel">'+L('सवाल कितने?','How many questions?')+'</label><select class="aselect" id="ptPaperN"><option value="25">25</option><option value="50">50</option></select>'
+ h+='<div class="cez-card" style="margin-top:14px"><h4>📄 '+esc(examName())+' — '+L('MNP AI मॉडल पेपर','MNP AI Model Paper')+'</h4><label class="alabel">'+L('सवाल कितने?','How many questions?')+'</label><select class="aselect" id="ptPaperN"><option value="25">25</option><option value="50">50</option></select>'
   +'<div class="cez-btns"><button class="cez-btn green" onclick="portalPrintPaper()">🖨️ '+L('पेपर देखो / प्रिंट करो','View / Print Paper')+'</button><button class="cez-btn blue" onclick="portalMockSetup()">📝 '+L('ऑनलाइन टेस्ट दो','Take Online Test')+'</button><button class="cez-btn cream" onclick="portalOfficial()">🏛️ '+L('आधिकारिक साइट','Official Site')+' ↗</button><button class="cez-btn" onclick="portalDetail()">⬅ '+L('वापस','Back')+'</button></div></div>';
  render(h);
 };
@@ -12087,7 +12099,7 @@ window.portalPrintPaper=function(){
  var key=items.map(function(it,i){return '<span>'+(i+1)+'. '+'ABCD'[it.q[5]]+'</span>';}).join('');
  var sol=items.map(function(it,i){return it.q[6]?'<p><b>'+(i+1)+'.</b> '+'ABCD'[it.q[5]]+' — '+esc(it.q[6])+'</p>':'';}).join('');
  w.document.write('<html><head><title>'+esc(examName())+' Model Paper</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h1,h2{text-align:center}.head{text-align:center;border-bottom:2px solid #0b63e5;padding-bottom:12px}.q{margin:16px 0;page-break-inside:avoid}.opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:6px 0 0 22px}.key{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:18px}.page{page-break-before:always}</style></head><body>'
-  +'<div class="head"><h1>MNP Student Zone</h1><p>mahakalnetpoint.github.io • Instagram @2secmaths.official</p><h2>'+esc(examName())+' — Model Paper</h2><p>'+L('विषय','Subject')+': '+esc(subs().map(function(s){return ceSub(s).n;}).join(', '))+'<br>'+L('कुल सवाल','Total Questions')+': '+items.length+' • '+L('कुल नंबर','Total Marks')+': '+items.length+' • '+L('समय','Time')+': '+items.length+' '+L('मिनट','minutes')+'<br>'+L('छात्र का नाम','Student Name')+': ____________________ &nbsp; '+L('रोल नंबर','Roll Number')+': ____________________</p></div>'
+  +'<div class="head"><h1>MNP Student Zone</h1><p>mahakalnetpoint.github.io • Instagram @2secmaths.official</p><h2>'+esc(examName())+' — MNP AI Model Paper</h2><p><b>Ye official Previous Year Paper nahi hai — MNP Student Zone ka model paper hai.</b></p><p>'+L('विषय','Subject')+': '+esc(subs().map(function(s){return ceSub(s).n;}).join(', '))+'<br>'+L('कुल सवाल','Total Questions')+': '+items.length+' • '+L('कुल नंबर','Total Marks')+': '+items.length+' • '+L('समय','Time')+': '+items.length+' '+L('मिनट','minutes')+'<br>'+L('छात्र का नाम','Student Name')+': ____________________ &nbsp; '+L('रोल नंबर','Roll Number')+': ____________________</p></div>'
   +qs
   +'<div class="page"><h2>'+L('उत्तर कुंजी','Answer Key')+'</h2><div class="key">'+key+'</div><h2>'+L('हल','Solutions')+'</h2>'+sol+'</div>'
   +'<script>window.onload=function(){window.print()}<\/script></body></html>');
