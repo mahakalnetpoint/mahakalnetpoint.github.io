@@ -10466,15 +10466,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    Class 10 saare subject taiyaar (Maths 13, Computer 5, Science 13, Social Science 6, Hindi 8, English 8, Sanskrit 5), Hindi/English medium ke hisaab se. */
 window.szNotesPdfPath=function(idx){
  try{
-  if(+schClass!==10)return null;
-  var MAP={'Maths':['maths',13],'Computer':['computer',5],'Science':['science',13],'Social Science':['social-science',6],'Hindi':['hindi',8],'English':['english',8],'Sanskrit':['sanskrit',5]};var m=MAP[schSubject];var subj=m?m[0]:null;
+  var MAP10={'Maths':['maths',13],'Computer':['computer',5],'Science':['science',13],'Social Science':['social-science',6],'Hindi':['hindi',8],'English':['english',8],'Sanskrit':['sanskrit',5]};
+  var MAP12={'Physics':['physics',14],'Chemistry':['chemistry',11],'Biology':['biology',13],'Maths':['maths',13]};
+  var MAP=(+schClass===12)?MAP12:((+schClass===10)?MAP10:null);if(!MAP)return null;
+  var m=MAP[schSubject];var subj=m?m[0]:null;
   if(!subj)return null;
   var max=m?m[1]:0;
   var i=(typeof idx==='number')?idx:schChapters().indexOf(schChapter);
   if(i<0||i>=max)return null;
   var lang=(schMedium==='English')?'en':'hi';
   var base=(location.pathname.indexOf('/student-zone/')>=0)?'../books/notes/':'books/notes/';
-  return base+'class10-'+subj+'-ch'+(i+1)+'-'+lang+'.pdf';
+  return base+'class'+(+schClass)+'-'+subj+'-ch'+(i+1)+'-'+lang+'.pdf';
  }catch(e){return null;}
 };
 window.szReadNotes=function(i){
@@ -10483,7 +10485,7 @@ window.szReadNotes=function(i){
  var p=window.szNotesPdfPath(i);
  if(!p){schSelectChapter(i);return;}
  var en=(schMedium==='English');
- szOpenInSite('Class 10 '+schSubject+' — '+schChapter+' Notes ('+(en?'English':'Hindi')+')',p);
+ szOpenInSite('Class '+(+schClass)+' '+schSubject+' — '+schChapter+' Notes ('+(en?'English':'Hindi')+')',p);
 };
 /* Chapter ke andar Notes tab / Start Learning bhi seedha PDF khole */
 (function(){
@@ -10494,7 +10496,7 @@ window.szReadNotes=function(i){
     var p=window.szNotesPdfPath();
     if(p){
      var en=(schMedium==='English');
-     szOpenInSite('Class 10 '+schSubject+' — '+schChapter+' Notes ('+(en?'English':'Hindi')+')',p);
+     szOpenInSite('Class '+(+schClass)+' '+schSubject+' — '+schChapter+' Notes ('+(en?'English':'Hindi')+')',p);
      return;
     }
    }
