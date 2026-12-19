@@ -2141,9 +2141,9 @@ function schChapterHtml(ch){
   +'<h4>✍️ '+szL('हल किया उदाहरण','Solved Example')+'</h4><p style="font-size:17px">'+esc(schNote(t,3))+'</p>'
   +'<h4>⭐ '+szL('महत्वपूर्ण प्रश्न','Important Question')+'</h4><p style="font-size:17px">'+esc(schNote(t,4))+'</p>';
  }else{
-  h+='<div class="notebox">📭 Is chapter ke notes abhi taiyaar nahi hain — jald jode jayenge. Tab tak neeche official kitaab se padho aur subject practice do. Jhoothe notes nahi dikhaye gaye hain.</div>';
+  h+='<div class="notebox" style="background:#e8f5e9;border:2px solid #43a047">📭 <span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700">इस chapter के notes अभी तैयार नहीं हैं — जल्द जोड़े जाएँगे।</span> तब तक नीचे official किताब से पढ़ो और subject practice दो। झूठे notes नहीं दिखाए गए हैं।</div>';
  }
- h+='<p><button class="abtn light" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📚 Official NCERT Kitaab Yahin Kholo</button> '
+ h+='<p><button class="abtn light" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📚 Official NCERT किताब यहीं खोलो</button> '
  +'<button class="abtn yellow" onclick="toggleBookmark(\''+schSubject+':'+ch.replace(/'/g,'')+'\');renderSchool()">'+(bm?'🔖 Bookmark Hatao':'🔖 Bookmark Karo')+'</button> '
  +'<button class="abtn '+(done?'light':'green')+'" onclick="schToggleDone()">'+(done?'↩ Baaki Mark Karo':'✅ Chapter Poora Mark Karo')+'</button></p>'
  +'<p><button class="abtn green" onclick="schStartChapterQuiz(false)">✏️ Practice MCQs</button> '
@@ -2160,13 +2160,13 @@ function schLibraryHtml(){
  +'<div class="grid2">'
  +'<div class="acard"><b>🧮 गणित की जादुई ट्रिक्स</b><p>35 Maths Tricks Book (PDF) — Mahakal Net Point ki apni kitaab, FREE</p><a class="abtn green" style="text-decoration:none" href="'+window.BOOK1+'" download>⬇ FREE Download</a></div>'
  +'<div class="acard"><b>📘 Mathematics Master Book</b><p>39 Chapter, poori Maths (PDF) — FREE</p><a class="abtn green" style="text-decoration:none" href="'+window.BOOK2+'" download>⬇ FREE Download</a></div>'
- +'<div class="acard"><b>🏛️ NCERT Official Kitaabein</b><p>Class '+schClass+' '+schSubject+' ki sarkari kitaab official website se FREE download karo. Button dabane par hamari website ke andar hi khulegi.</p><button class="abtn" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📖 NCERT Kitaab Yahin Kholo</button></div>'
- +'<div class="acard"><b>🏫 HBSE (BSEH Bhiwani) Official</b><p>Haryana Board ki e-books aur jaankari official website par hai.</p><button class="abtn" onclick="szOpenInSite(\'HBSE Official Website\',\'https://bseh.org.in/\')">📖 HBSE Official Website Kholo</button></div>'
- +'<div class="acard"><b>🎓 CBSE Official Sample Papers</b><p>Class 10 aur 12 ke official sample paper aur marking scheme.</p>'
- +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 10 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html\')">Class 10 Sample Paper Kholo</button> '
- +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 12 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html\')">Class 12 Sample Paper Kholo</button></div>'
+ +'<div class="acard"><b>🏛️ NCERT Official किताबें</b><p>Class '+schClass+' '+schSubject+' की सरकारी किताब FREE download करो। Button दबाने पर हमारी website के अंदर ही खुलेगी।</p><button class="abtn" onclick="szOpenNcert(schClass,schSubject,schMedium,schChapters().length)">📖 NCERT किताब यहीं खोलो</button></div>'
+ +'<div class="acard"><b>🏫 HBSE (BSEH Bhiwani) Official</b><p>Haryana Board की e-books और जानकारी official website पर है।</p><button class="abtn" onclick="szOpenInSite(\'HBSE Official Website\',\'https://bseh.org.in/\')">📖 HBSE Official Website खोलो</button></div>'
+ +'<div class="acard"><b>🎓 CBSE Official Sample Papers</b><p>Class 10 और 12 के official sample paper और marking scheme।</p>'
+ +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 10 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html\')">📄 Class 10 Sample Paper खोलो ↗</button> '
+ +'<button class="abtn light" onclick="szOpenInSite(\'CBSE Class 12 Sample Paper\',\'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html\')">📄 Class 12 Sample Paper खोलो ↗</button></div>'
  +adminBooks.map(b=>'<div class="acard"><b>📕 '+esc(b.title)+'</b><p>'+esc(b.desc||'')+'</p><a class="abtn green" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(b.url)+'">Kholo ↗</a></div>').join('')
- +'</div><p>Kitaabein copy karke yahan nahi rakhi gayi hain — official link se seedha sarkari website se milengi, isliye hamesha taaza edition milega.</p>';
+ +'</div><p><span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700">किताबें copy करके यहाँ नहीं रखी गई हैं</span> — official link से सीधा सरकारी website से मिलेंगी, इसलिए हमेशा ताज़ा edition मिलेगा।</p>';
  return h;
 }
 function schPracticeHtml(){
@@ -2194,11 +2194,11 @@ function schVideoHtml(){
 function schPapersHtml(){
  const adminP=schAdminData().papers||[];
  return '<h3>📄 Previous Year Papers</h3>'
- +'<div class="notebox">Neeche <b>practice paper</b> hain jo purane exam pattern par banaye gaye hain — inhe official paper nahi kaha gaya hai. Official sample paper ke liye CBSE/HBSE ke link diye hain.</div>'
+ +'<div class="notebox" style="background:#e8f5e9;border:2px solid #43a047;font-size:17px">⭐ नीचे <span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700"><b>practice paper</b> हैं जो पुराने exam pattern पर बनाए गए हैं — इन्हें official paper नहीं कहा गया है।</span> Official sample paper के लिए CBSE/HBSE के link दिए हैं।</div>'
  +'<div class="grid2">'
  +'<div class="acard"><b>📝 Class '+schClass+' '+schSubject+' Practice Paper</b><p>20 sawal • 30 minute • Board pattern</p><button class="abtn green" onclick="schStartQuiz(\'Class '+schClass+' '+schSubject+' Practice Paper\',schSubjectBank().slice(0,20),30)">▶ Paper Shuru Karo</button></div>'
- +'<div class="acard"><b>🎓 CBSE Official Sample Paper</b><p>Class 10 / 12 — official website se</p><a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html">Class 10 ↗</a> <a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html">Class 12 ↗</a></div>'
- +'<div class="acard"><b>🏫 HBSE Official Website</b><p>Haryana Board ke paper/syllabus ki jaankari</p><a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://bseh.org.in/">HBSE Kholo ↗</a></div>'
+ +'<div class="acard"><b>🎓 CBSE Official Sample Paper</b><p>Class 10 / 12 — official website से</p><a class="abtn green" style="text-decoration:none;display:inline-block;padding:13px 20px;margin:4px;font-size:17px;border-radius:12px" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html">📄 Class 10 Sample Paper ↗</a> <a class="abtn green" style="text-decoration:none;display:inline-block;padding:13px 20px;margin:4px;font-size:17px;border-radius:12px" target="_blank" rel="noopener" href="https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html">📄 Class 12 Sample Paper ↗</a></div>'
+ +'<div class="acard"><b>🏫 HBSE Official Website</b><p>Haryana Board के paper/syllabus की जानकारी</p><a class="abtn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://bseh.org.in/">HBSE Kholo ↗</a></div>'
  +adminP.map(p=>'<div class="acard"><b>📄 '+esc(p.title)+'</b><p>'+esc(p.desc||'')+'</p><a class="abtn" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(p.url)+'">Paper Kholo ↗</a></div>').join('')
  +'</div>';
 }
@@ -2835,7 +2835,8 @@ function ceCurrent(){
  $('examApp').innerHTML=h;
 }
 function cePyq(){
- let h=ceHead('📄 Previous Year Papers — Practice','Neeche purane pattern par bane practice paper hain, inhe official paper nahi kaha gaya hai. Official paper ke liye HSSC/Police site dekho.');
+ let h=ceHead('📄 Previous Year Papers — Practice','नीचे पुराने pattern पर बने practice paper हैं।');
+ h+='<div class="notebox" style="background:#e8f5e9;border:2px solid #43a047;font-size:17px">⭐ <span style="background:#c8e6c9;padding:2px 6px;border-radius:6px;font-weight:700">ये practice paper हैं, इन्हें official paper नहीं कहा गया है।</span> Official paper के लिए HSSC/Police की official site देखो।</div>';
  h+='<div class="grid2">'+CE_EXAMS.map((e,i)=>'<div class="acard"><b>'+e.icon+' '+e.n+' Practice Paper</b><p>50 sawal • 50 minute • purane pattern par • jawab test ke baad solution ke saath</p><button class="abtn green" onclick="ce.exam='+i+';ceStartMock(\'full\')">▶ Paper Do</button> <a class="abtn light" style="text-decoration:none" href="'+e.link+'" target="_blank" rel="noopener">Official Site ↗</a></div>').join('')+'</div>';
  const adm=ceAdminData().papers;
  if(adm.length)h+='<h3>Admin ke jode hue paper</h3>'+adm.map(p=>'<div class="jobrow"><div><b>'+esc(p.title)+'</b><p>'+esc(p.year||'')+'</p></div><a class="abtn" style="text-decoration:none" href="'+esc(p.url)+'" target="_blank" rel="noopener">Kholo ↗</a></div>').join('');
@@ -3146,7 +3147,7 @@ function libDetail(id){
  +'<div style="margin-top:10px">'
  +(r.pdf?'<button class="abtn green" onclick="libReadPdf(\''+r.id+'\')">📖 Read Online (yahin padho)</button>':'')
  +(r.body?'<button class="abtn green" onclick="libReadText(\''+r.id+'\')">📖 Read Online</button>':'')
- +(r.id==='off-ncert'?'<button class="abtn green" onclick="szOpenNcert(libF.cls||10,libF.subject||\'Maths\',\'Hindi\')">📖 NCERT Kitaab Yahin Kholo</button>':r.external?'<button class="abtn green" onclick="szOpenInSite(\''+esc(r.t).replace(/'/g,'')+'\',\''+esc(r.href)+'\')">📖 Yahin Kholo / Padho</button><div class="notebox">ℹ️ <b>'+esc(r.t)+'</b><br>'+esc(r.desc||'')+'<br>Upar wala button dabao — book ya official website seedha khulegi, khaali page nahi aayega.</div>':'')
+ +(r.id==='off-ncert'?'<button class="abtn green" onclick="szOpenNcert(libF.cls||10,libF.subject||\'Maths\',\'Hindi\')">📖 NCERT किताब यहीं खोलो</button>':r.external?'<button class="abtn green" onclick="szOpenInSite(\''+esc(r.t).replace(/'/g,'')+'\',\''+esc(r.href)+'\')">📖 Yahin Kholo / Padho</button><div class="notebox">ℹ️ <b>'+esc(r.t)+'</b><br>'+esc(r.desc||'')+'<br>Upar wala button dabao — book ya official website seedha khulegi, khaali page nahi aayega.</div>':'')
  +(r.paper!=null?'<button class="abtn green" onclick="startPaper('+r.paper+')">▶ Practice Paper Do</button>':'')
  +(r.download&&r.href?'<a class="abtn" style="text-decoration:none" href="'+esc(r.href)+'" download onclick="libCountDl(\''+r.id+'\')">⬇ Download PDF'+(r.size?' ('+esc(r.size)+')':'')+'</a>':'<span class="tag">Download allowed nahi hai</span>')
  +'<button class="abtn yellow" onclick="libToggleBookmark(\''+r.id+'\')">'+(u.bookmarks.includes(r.id)?'🔖 Saved':'🔖 Bookmark / Favorite')+'</button>'
@@ -9544,7 +9545,7 @@ function notesHtml(ch){
  if(notePage>=pages.length)notePage=pages.length-1;
  var page=pages[notePage],s=stateX(),k=schKey(ch),c=content(ch);
  var tabs=[['notes','Notes'],['formula','Formula'],['important','Important Points']];
- return '<div class="schi-card">'+head('📘','Chapter Notes',chapterSub(ch))
+ return '<div class="schi-card">'+head('📘','Chapter Notes',chapterSub(ch))+(window.szNotesButtons?szNotesButtons(ch):'')
  +'<div class="schi-tabs" style="padding-top:0">'+tabs.map(function(x){
    return '<button type="button" class="schi-tab'+(noteTab===x[0]?' on':'')+'" onclick="schNoteTab(\''+x[0]+'\')">'+x[1]+'</button>';
   }).join('')+'</div>'
@@ -10328,4 +10329,32 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+
+<script id="sz-chapter-notes-pdf-js">
+/* Chapter Notes PDF (apne notes, handwritten design) — medium ke hisaab se Hindi/English PDF.
+   Class 10 Maths (13) + Computer (5) taiyaar. Baaki chapter aane par yahin number badhao. */
+window.szNotesPdfPath=function(){
+ try{
+  if(+schClass!==10)return null;
+  var subj=(schSubject==='Maths')?'maths':(schSubject==='Computer'?'computer':null);
+  if(!subj)return null;
+  var max=(subj==='maths')?13:5;
+  var chs=schChapters(),i=chs.indexOf(schChapter);
+  if(i<0||i>=max)return null;
+  var lang=(schMedium==='English')?'en':'hi';
+  var base=(location.pathname.indexOf('/student-zone/')>=0)?'../books/notes/':'books/notes/';
+  return base+'class10-'+subj+'-ch'+(i+1)+'-'+lang+'.pdf';
+ }catch(e){return null;}
+};
+window.szNotesButtons=function(ch){
+ var p=window.szNotesPdfPath();if(!p)return '';
+ var en=(schMedium==='English');
+ var title='Class 10 '+schSubject+' — '+ch+' Notes ('+(en?'English':'Hindi')+')';
+ return '<div class="schi-actions" style="margin:0 0 14px">'
+ +'<button type="button" class="schi-small green" style="font-size:16px;padding:12px 18px" onclick="szOpenInSite(\''+title.replace(/'/g,'')+'\',\''+p+'\')">📄 '+(en?'Open Notes PDF':'Notes PDF खोलो')+'</button>'
+ +'<a class="schi-small" style="font-size:16px;padding:12px 18px;text-decoration:none" href="'+p+'" download>⬇ Download</a>'
+ +'<a class="schi-small" style="font-size:16px;padding:12px 18px;text-decoration:none" target="_blank" rel="noopener" href="'+p+'">🖨️ Print</a>'
+ +'</div>';
+};
+</script>
 </body></html>
