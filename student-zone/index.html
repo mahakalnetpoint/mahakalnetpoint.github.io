@@ -2922,7 +2922,8 @@ function libBookPage(id){var b=libById(id);if(!b)return libHome();
 function libReadPage(a){var b=libById(a.id);if(!b)return libHome();var href=libHref(b);
  var back=b.ch.length?'<button class="abtn red" data-no-translate="1" onclick="libGo(\'book\',\''+b.id+'\')">⬅ Back</button>':'<button class="abtn red" data-no-translate="1" onclick="libGo(\'home\')">⬅ Back</button>';
  return back+'<h3 style="font-size:22px;margin:12px 0 4px">'+esc(a.title)+'</h3><p style="margin:0 0 10px">'+esc(b.t)+'</p>'
- +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><a class="abtn green" style="text-decoration:none" href="'+esc(href)+'" download>⬇ '+szL('किताब डाउनलोड करो','Download Book')+'</a>'
+ +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><a class="abtn green" style="text-decoration:none" href="'+esc(href)+'" download>⬇ '+szL('डाउनलोड करो','Download')+'</a>'
+ +'<button class="abtn" onclick="libGo(\'read\',{id:\''+b.id+'\',page:1,title:\''+esc(b.t).replace(/'/g,"\\'")+'\'})">📖 '+szL('किताब','Book')+'</button>'
  +'<button class="abtn" onclick="libShare(\''+b.id+'\')">🔗 '+szL('शेयर करो','Share')+'</button></div>'
  +'<iframe title="'+esc(b.t)+'" src="'+esc(href)+'#page='+a.page+'" style="width:100%;height:74vh;border:2px solid #bfdbfe;border-radius:12px;background:#fff"></iframe>';}
 function renderLibrary(){var box=$('libraryApp');if(!box)return;var body='';
@@ -8312,7 +8313,7 @@ var HELP={
  'panel-dashboard':['available','यहाँ सिर्फ़ तुम्हारे असली test, score, गलत सवाल और target दिखते हैं। कोई fake rank या progress नहीं है।'],
  'panel-school':['beta','पहले class, फिर subject और chapter चुनो। कुछ chapter के notes अभी बाकी हैं — वहाँ साफ़ लिखा मिलेगा; official NCERT book का link वहीं है।'],
  'panel-exam':['beta','अपनी परीक्षा चुनो, फिर विषय और chapter पढ़कर practice करो। ये MNP practice सवाल हैं, official paper नहीं।'],
- 'panel-library':['available','किताब चुनो, अध्याय पर दबाओ — किताब वहीं से खुलेगी। Download Book और Share भी वहीं मिलेगा।'],
+ 'panel-library':['available','किताब चुनो, अध्याय पर दबाओ — किताब वहीं से खुलेगी। Download, Book और Share भी वहीं मिलेगा।'],
  'panel-notes':['beta','तैयार notes पढ़ो या अपने notes लिखकर save करो। AI से बने notes को पढ़कर जाँचो — वे अपने-आप Verified नहीं होते।'],
  'panel-test':['available','Test चुनो, समय देखकर सवाल हल करो और अंत में result व सही जवाब देखो।'],
  'panel-quiz':['available','रोज़ का quiz शुरू करो, हर सवाल का जवाब चुनो। एक दिन का score और streak तुम्हारे असली जवाबों से बनता है।'],
