@@ -5265,7 +5265,7 @@ onAuthStateChanged(auth,function(user){
   const forms=document.getElementById('authForms');
   const state=document.getElementById('loginState');
   if(user){
-    const nm=user.displayName||user.email;
+    var savedNm='';try{savedNm=(JSON.parse(localStorage.getItem('mnp_user')||'{}').name||'');}catch(e){} const nm=user.displayName||savedNm||'Student';
     if(btn)btn.textContent='👤 '+nm;
     if(logout)logout.style.display='';
     if(forms)forms.style.display='none';
@@ -5278,7 +5278,7 @@ onAuthStateChanged(auth,function(user){
         window.szProfileData=data.profile||{};
         if(data.name||data.mobile){
           var mm={};try{mm=JSON.parse(localStorage.getItem('mnp_user')||'{}');}catch(x){}
-          mm.name=data.name||mm.name||user.displayName||'';mm.email=user.email||'';mm.mobile=data.mobile||mm.mobile||'';mm.uid=user.uid||'';
+          mm.name=data.name||mm.name||user.displayName||'';if(mm.name){if(btn)btn.textContent='👤 '+mm.name;if(state)state.innerHTML='✅ Tum <b>'+String(mm.name).replace(/[<>&]/g,'')+'</b> ke naam se login ho. Tumhari progress account se judi hai.';try{progress.name=mm.name;}catch(e){}}mm.email=user.email||'';mm.mobile=data.mobile||mm.mobile||'';mm.uid=user.uid||'';
           try{localStorage.setItem('mnp_user',JSON.stringify(mm));}catch(x){}
         }
         if(data.profile&&typeof progress!=='undefined'){progress.profile=Object.assign({},data.profile,progress.profile||{});if(data.name)progress.name=data.name;}
@@ -8260,7 +8260,7 @@ function buildHome(){
  var wrap=document.createElement('div');
  wrap.id='features';wrap.className='sz-home';
  var search=document.createElement('div');search.className='sz-tool-search';
- search.innerHTML='<label for="szToolSearch">🔍 Tool खोजो</label><input id="szToolSearch" type="search" autocomplete="off" placeholder="जैसे: Maths, Mock Test, Resume, किताब"><p id="szToolCount"></p>';
+ search.innerHTML='<label for="szToolSearch">🔍 Tool खोजो</label><input id="szToolSearch" type="search" name="sz-tool-search-x" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')" placeholder="जैसे: Maths, Mock Test, Resume, किताब"><p id="szToolCount"></p>';
  wrap.appendChild(search);
  var no=document.createElement('div');no.className='sz-no-tool';no.id='szNoTool';
  no.textContent='इस नाम का tool नहीं मिला। ऊपर खोज खाली करके सारे tools देखो।';
@@ -8291,7 +8291,7 @@ function buildHome(){
  document.querySelectorAll('.wrap > h2.sec').forEach(function(h){
   if((h.textContent||'').indexOf('नौकरी और Document')>=0)h.remove();
  });
- var input=document.getElementById('szToolSearch'),count=document.getElementById('szToolCount');
+ var input=document.getElementById('szToolSearch'),count=document.getElementById('szToolCount'); [0,300,1000,2500].forEach(function(ms){setTimeout(function(){var v=(input.value||'').trim();if(/^[0-9+\s-]{7,}$/.test(v)||/@/.test(v)){input.value='';filter();}},ms);});
  function filter(){
   var q=(input.value||'').trim().toLowerCase(),shown=0;
   wrap.querySelectorAll('a.card').forEach(function(a){
