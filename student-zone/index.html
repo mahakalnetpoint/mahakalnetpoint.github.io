@@ -1604,10 +1604,10 @@ function renderTest(){
  clearInterval(timerInt);
  timerInt=setInterval(()=>{const c=$('tClock');if(!c){clearInterval(timerInt);return;}const left=T.endsAt-Date.now();c.textContent=fmtTime(left);if(left<=0){clearInterval(timerInt);submitTest();}},1000);
 }
-function answerQ(o){if(!T)return;T.answers[T.idx]=o;saveAttempt();renderTest();}
-function moveQ(d){if(!T)return;T.idx=Math.min(T.items.length-1,Math.max(0,T.idx+d));saveAttempt();renderTest();}
-function gotoQ(i){if(!T)return;T.idx=i;saveAttempt();renderTest();}
-function markQ(){if(!T)return;T.marked[T.idx]=!T.marked[T.idx];saveAttempt();renderTest();}
+function answerQ(o){if(!T)return;var y=window.scrollY;T.answers[T.idx]=o;saveAttempt();renderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
+function moveQ(d){if(!T)return;var y=window.scrollY;T.idx=Math.min(T.items.length-1,Math.max(0,T.idx+d));saveAttempt();renderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
+function gotoQ(i){if(!T)return;var y=window.scrollY;T.idx=i;saveAttempt();renderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
+function markQ(){if(!T)return;var y=window.scrollY;T.marked[T.idx]=!T.marked[T.idx];saveAttempt();renderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
 function submitTest(){
  if(!T)return;clearInterval(timerInt);
  let correct=0,wrong=0;
@@ -2707,7 +2707,7 @@ function ceRenderTest(){
  +'<button class="abtn yellow" onclick="ceMarkTest()">🚩 Review Mark</button>'
  +'<button class="abtn" onclick="ceMoveTest(1)">Agla ➡</button>'
  +'<button class="abtn green" onclick="if(confirm(\'Test submit kar dein?\'))ceSubmitTest()">✅ Submit Karo</button></div>'
- +'<div class="palette">'+ceTest.items.map((x,i)=>'<button class="'+(i===ceTest.idx?'cur ':'')+(ceTest.marked[i]?'mark':(ceTest.answers[i]!=null?'done':''))+'" onclick="if(ceTest){ceTest.idx='+i+';ceSaveAttempt();ceRenderTest()}">'+(i+1)+'</button>').join('')+'</div>'
+ +'<div class="palette">'+ceTest.items.map((x,i)=>'<button class="'+(i===ceTest.idx?'cur ':'')+(ceTest.marked[i]?'mark':(ceTest.answers[i]!=null?'done':''))+'" onclick="if(ceTest){var y=window.scrollY;ceTest.idx='+i+';ceSaveAttempt();ceRenderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}">'+(i+1)+'</button>').join('')+'</div>'
  +'<p>🟩 Jawab diya &nbsp; 🟧 Review ke liye mark &nbsp; Jawab dete hi save ho jata hai.</p>';
  $('examApp').innerHTML=h;
  clearInterval(ceTestInt);
@@ -2715,9 +2715,9 @@ function ceRenderTest(){
   const left=ceTest.endsAt-Date.now();c.textContent=fmtTime(left);
   if(left<=0){clearInterval(ceTestInt);alert('⏰ Samay khatm! Test apne aap submit ho gaya.');ceSubmitTest();}},1000);
 }
-function ceAnswerTest(o){ceTest.answers[ceTest.idx]=o;ceSaveAttempt();ceRenderTest();}
-function ceMoveTest(d){ceTest.idx=Math.min(ceTest.items.length-1,Math.max(0,ceTest.idx+d));ceSaveAttempt();ceRenderTest();}
-function ceMarkTest(){ceTest.marked[ceTest.idx]=!ceTest.marked[ceTest.idx];ceSaveAttempt();ceRenderTest();}
+function ceAnswerTest(o){var y=window.scrollY;ceTest.answers[ceTest.idx]=o;ceSaveAttempt();ceRenderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
+function ceMoveTest(d){var y=window.scrollY;ceTest.idx=Math.min(ceTest.items.length-1,Math.max(0,ceTest.idx+d));ceSaveAttempt();ceRenderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
+function ceMarkTest(){var y=window.scrollY;ceTest.marked[ceTest.idx]=!ceTest.marked[ceTest.idx];ceSaveAttempt();ceRenderTest();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});}
 function ceSubmitTest(){
  if(!ceTest)return;clearInterval(ceTestInt);
  let correct=0,wrong=0;const bySub={};
@@ -5074,8 +5074,8 @@ window.engStartSelected=function(){var mode=V.gmode||'basic';
   beginTest('Bookmarks Practice',shuffle(pool).slice(0,10),'grammar',true,0);return;}
  if(mode==='mixed'){var all=[];GRAMMAR.forEach(function(g,i){all=all.concat(engChapterPool(i));});beginTest('Mixed Grammar Practice',shuffle(all).slice(0,10),'grammar',true,0);return;}
  engStartChapter(V.selGrammar,mode);};
-window.engAnswer=function(i){if(!V.test||V.test.done)return;V.test.answers[V.test.idx]=i;render();startTimer();};
-window.engNav=function(d){if(!V.test)return;V.test.idx=Math.min(V.test.qs.length-1,Math.max(0,V.test.idx+d));render();startTimer();scrollTop();};
+window.engAnswer=function(i){if(!V.test||V.test.done)return;var y=window.scrollY;V.test.answers[V.test.idx]=i;render();startTimer();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});};
+window.engNav=function(d){if(!V.test)return;var y=window.scrollY;V.test.idx=Math.min(V.test.qs.length-1,Math.max(0,V.test.idx+d));render();startTimer();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});};
 window.engSubmit=function(){finishTest(false);};
 window.engAiSet=function(t){var el=$('engAiQ');if(el)el.value=t;};
 window.engAiAsk=function(){var q=($('engAiQ')||{}).value||'';q=q.trim();if(!q){V.msg='पहले सवाल लिखो।';render();return;}
@@ -11499,7 +11499,7 @@ function curHSSC(){return HSSC.filter(function(f){return f.id===P.hssc;})[0]||HS
 function curRail(){return RAIL.filter(function(f){return f.id===P.rail;})[0]||RAIL[0];}
 function examName(){return P.kind==='army'?curForce().n+' — '+P.exam:(P.kind==='hssc'?'HSSC — '+curHSSC().n:(P.kind==='railway'?curRail().n:curSSC().n));}
 function subs(){return P.kind==='army'?curForce().subs:(P.kind==='hssc'?curHSSC().subs:(P.kind==='railway'?curRail().subs:curSSC().subs));}
-function render(h){$('examApp').innerHTML=h+'</div></div>';var el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});}
+function render(h,keepScroll){var y=window.scrollY;$('examApp').innerHTML=h+'</div></div>';if(keepScroll){window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y);});return;}var el=$('panel-exam');if(el)window.scrollTo({top:Math.max(0,el.offsetTop-70),behavior:'smooth'});}
 function bottomTools(){
  var items=P.kind==='hssc'
   ?[['📅',L('ताज़ा HSSC अपडेट','Latest HSSC Updates'),L('आधिकारिक hssc.gov.in देखो','Check official hssc.gov.in'),'portalOfficial()'],['💡',L('तैयारी टिप्स','Preparation Tips'),L('स्मार्ट स्टडी गाइड','Smart Study Guide'),'portalTips()'],['❓',L('मदद चाहिए?','Need Help?'),L('हमसे संपर्क करो','Contact Us'),'portalHelp()']]
@@ -11650,7 +11650,7 @@ window.portalMockStart=function(){
  portalMockQ();
  P.mock.timer=setInterval(function(){if(!P.mock)return;P.mock.left--;var t=$('ptTimer');if(t)t.textContent=Math.floor(P.mock.left/60)+':'+('0'+(P.mock.left%60)).slice(-2);if(P.mock.left<=0)portalMockSubmit();},1000);
 };
-window.portalMockQ=function(){
+window.portalMockQ=function(keepScroll){
  var m=P.mock;if(!m){portalMockSetup();return;}
  var it=m.items[m.idx],q=it.q;
  var h=ceHead('📝 '+examName()+' — '+L('मॉक टेस्ट','Mock Test'),L('सवाल','Question')+' '+(m.idx+1)+' / '+m.items.length+' • ⏰ <span id="ptTimer">'+Math.floor(m.left/60)+':'+('0'+(m.left%60)).slice(-2)+'</span>');
@@ -11661,11 +11661,11 @@ window.portalMockQ=function(){
   +'<button class="cez-btn blue" onclick="portalMockGo('+(m.idx+1)+')" '+(m.idx>=m.items.length-1?'disabled':'')+'>'+L('अगला','Next')+' ➡</button>'
   +'<button class="cez-btn green" onclick="portalMockSubmit()">✅ '+L('टेस्ट जमा करो','Submit Test')+'</button></div>'
   +'<div class="pt-nav">'+m.items.map(function(x,i){return '<button class="'+(i===m.idx?'cur ':'')+(m.review[i]?'rev':(m.answers[i]!=null?'ans':''))+'" onclick="portalMockGo('+i+')">'+(i+1)+'</button>';}).join('')+'</div></div>';
- render(h);
+ render(h,keepScroll);
 };
-window.portalMockAns=function(i){P.mock.answers[P.mock.idx]=i;portalMockQ();};
-window.portalMockGo=function(i){if(i<0||i>=P.mock.items.length)return;P.mock.idx=i;portalMockQ();};
-window.portalMockReview=function(){P.mock.review[P.mock.idx]=!P.mock.review[P.mock.idx];portalMockQ();};
+window.portalMockAns=function(i){P.mock.answers[P.mock.idx]=i;portalMockQ(true);};
+window.portalMockGo=function(i){if(i<0||i>=P.mock.items.length)return;P.mock.idx=i;portalMockQ(true);};
+window.portalMockReview=function(){P.mock.review[P.mock.idx]=!P.mock.review[P.mock.idx];portalMockQ(true);};
 window.portalMockSubmit=function(){
  var m=P.mock;if(!m)return;if(m.timer)clearInterval(m.timer);
  var cor=0,wrong=0,un=0;
