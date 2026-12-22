@@ -13314,4 +13314,141 @@ function init(){calcTabs();watchLib();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<!-- MNP REDESIGN 2026-12-22 photo design system -->
+<style id="sz-redesign-2026-12-22">
+:root{--sz-blue:#2563EB;--sz-navy:#172554;--sz-bg:#F5F8FF;--sz-text:#172554;--sz-muted:#64748B;--sz-border:#E2E8F0;--sz-study:#DBEAFE;--sz-study-a:#3B82F6;--sz-test:#DCFCE7;--sz-test-a:#16A34A;--sz-tools:#FFEDD5;--sz-tools-a:#EA8A35;--sz-career:#EDE9FE;--sz-career-a:#7C3AED}
+body{background:var(--sz-bg)!important;color:var(--sz-text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;padding-bottom:86px}
+header{background:#fff!important;box-shadow:0 2px 14px rgba(23,37,84,.07);border-bottom:1px solid var(--sz-border);position:sticky;top:0;z-index:55}
+header .brand b{color:var(--sz-navy)}header .brand span{color:var(--sz-muted)}
+header .login{background:var(--sz-blue)!important;color:#fff!important;border-radius:999px;border:0;padding:9px 16px;font-weight:700}
+.switch{background:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
+.hero{background:linear-gradient(120deg,#EFF6FF,#DBEAFE 55%,#EDE9FE)!important;border:1px solid var(--sz-border);border-radius:26px;box-shadow:0 8px 26px rgba(23,37,84,.08);padding:26px 24px!important;min-height:0!important;position:relative;overflow:hidden}
+.hero h1{color:var(--sz-navy);font-size:32px;line-height:1.25;margin:0 0 6px}
+.hero h1 em{color:var(--sz-blue);font-style:normal}
+.hero p{color:var(--sz-muted);font-size:16px}
+.hero .girl{max-height:230px;width:auto}
+.hero .dream{display:none}
+.sz-welcome-search{display:flex;gap:8px;background:#fff;border:1px solid var(--sz-border);border-radius:999px;padding:6px;margin-top:16px;max-width:560px;box-shadow:0 4px 16px rgba(23,37,84,.08)}
+.sz-welcome-search input{flex:1;border:0;outline:0;font-size:16px;padding:8px 14px;background:transparent;color:var(--sz-text);min-width:0}
+.sz-welcome-search button{background:var(--sz-navy);color:#fff;border:0;border-radius:999px;width:46px;height:46px;font-size:20px;cursor:pointer;flex:none}
+.sz-catgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.sz-cat{display:flex;align-items:center;gap:14px;border-radius:22px;padding:20px;text-decoration:none;color:var(--sz-navy);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 20px rgba(23,37,84,.07);transition:transform .15s}
+.sz-cat:active{transform:scale(.98)}
+.sz-cat .ic2{font-size:40px;line-height:1}
+.sz-cat b{font-size:21px;display:block}
+.sz-cat small{color:var(--sz-muted);font-size:14px}
+.sz-cat .arr{margin-left:auto;width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.sz-cat.study{background:var(--sz-study)}.sz-cat.study .arr{background:var(--sz-study-a)}
+.sz-cat.test{background:var(--sz-test)}.sz-cat.test .arr{background:var(--sz-test-a)}
+.sz-cat.tools{background:var(--sz-tools)}.sz-cat.tools .arr{background:var(--sz-tools-a)}
+.sz-cat.career{background:var(--sz-career)}.sz-cat.career .arr{background:var(--sz-career-a)}
+.sz-home-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.sz-hcard{background:#fff;border:1px solid var(--sz-border);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(23,37,84,.06)}
+.sz-hcard h3{margin:0 0 8px;color:var(--sz-navy);font-size:19px}
+.sz-hcard p{color:var(--sz-muted);margin:4px 0 12px;font-size:14.5px}
+.sz-hcard .go{display:inline-block;background:var(--sz-blue);color:#fff;text-decoration:none;border-radius:999px;padding:10px 22px;font-weight:700;border:0;cursor:pointer;font-size:15px}
+.sz-hcard .go.green{background:var(--sz-test-a)}.sz-hcard .go.lav{background:#EDE9FE;color:var(--sz-career-a)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff!important;border:1px solid var(--sz-border);border-radius:20px!important;box-shadow:0 5px 18px rgba(23,37,84,.06);padding:18px 12px;text-decoration:none;color:var(--sz-navy);transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card .ic{font-size:34px}
+.card .nm{font-weight:700;color:var(--sz-navy);font-size:15px;line-height:1.35}
+.apppanel,.sz-sec{background:#fff;border:1px solid var(--sz-border);border-radius:24px;box-shadow:0 6px 22px rgba(23,37,84,.06);padding:20px;margin:16px 0}
+.apppanel h2,.sz-sec h2{color:var(--sz-navy)}
+.acard{background:#fff;border:1px solid var(--sz-border);border-radius:18px;box-shadow:0 4px 14px rgba(23,37,84,.05);padding:16px;margin:10px 0}
+.abtn{background:var(--sz-blue)!important;color:#fff!important;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;font-size:15px;margin:4px 4px 4px 0}
+.abtn.green{background:var(--sz-test-a)!important}.abtn.red{background:#DC2626!important}.abtn.yellow{background:#F59E0B!important}.abtn.light{background:#EFF6FF!important;color:var(--sz-blue)!important}
+.ainput{border:1.5px solid var(--sz-border)!important;border-radius:14px!important;padding:12px 14px!important;font-size:16px;width:100%;box-sizing:border-box;background:#fff;color:var(--sz-text)}
+.ainput:focus{border-color:var(--sz-blue)!important;outline:2px solid #DBEAFE}
+.chips button,.chip,.sz-chips button,.sz-tabs button{border-radius:999px;border:1.5px solid var(--sz-border);background:#fff;color:var(--sz-navy);padding:8px 16px;font-weight:700;cursor:pointer}
+.chips button.on,.chip.on,.sz-chips button.on,.sz-tabs button.on{background:var(--sz-blue);color:#fff;border-color:var(--sz-blue)}
+.bottomnav{background:#fff!important;border-top:1px solid var(--sz-border);box-shadow:0 -4px 18px rgba(23,37,84,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav a{color:var(--sz-muted)!important;font-size:12.5px;font-weight:600;text-decoration:none;border-radius:14px;padding:6px 0 4px}
+.bottomnav a span{font-size:23px;display:block}
+.bottomnav a.on{color:var(--sz-blue)!important}
+.bottomnav a.on span{transform:translateY(-1px)}
+.panel.special,.panel{background:#fff;border:1px solid var(--sz-border);border-radius:22px;box-shadow:0 6px 20px rgba(23,37,84,.06)}
+h2.sec{color:var(--sz-navy)}
+.sz-banner{border-radius:22px;padding:20px;margin-bottom:16px}
+.sz-banner.study{background:var(--sz-study)}.sz-banner.test{background:var(--sz-test)}.sz-banner.tools{background:var(--sz-tools)}.sz-banner.career{background:var(--sz-career)}
+.sz-banner b{font-size:22px;color:var(--sz-navy);display:block}
+.sz-banner small{color:var(--sz-muted)}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:26px}.hero .girl{display:none}.sz-cat{padding:16px}.sz-cat b{font-size:18px}.sz-cat .ic2{font-size:32px}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}.sz-home-cards{grid-template-columns:1fr}.wrap{padding:10px 12px 26px}.hero{padding:20px 16px!important}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(5,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script id="sz-redesign-js-2026-12-22">
+(function(){
+"use strict";
+function ready(fn){if(document.readyState!=='loading')fn();else document.addEventListener('DOMContentLoaded',fn);}
+ready(function(){
+ try{
+  var hero=document.querySelector('.hero');
+  if(hero&&!document.getElementById('szCatGrid')){
+    var h1=hero.querySelector('h1'),p=hero.querySelector('p');
+    if(h1)h1.innerHTML='नमस्ते, विद्यार्थी! 👋';
+    if(p)p.innerHTML='क्या आज क्या सीखना चाहते हो?';
+    hero.querySelectorAll('a.btn').forEach(function(a){a.style.display='none';});
+    var srch=document.createElement('div');srch.className='sz-welcome-search';
+    srch.innerHTML='<input id="szWelcomeSearch" type="search" autocomplete="off" placeholder="किताब, टेस्ट या टूल खोजें..."><button type="button" aria-label="खोजें">→</button>';
+    hero.appendChild(srch);
+    var cats=document.createElement('div');cats.className='sz-catgrid';cats.id='szCatGrid';
+    cats.innerHTML=
+     '<a class="sz-cat study" href="#study"><span class="ic2">📖</span><span><b>Study Zone</b><small>Books, Notes, Formulas</small></span><span class="arr">→</span></a>'
+    +'<a class="sz-cat test" href="#tests"><span class="ic2">📋</span><span><b>Test Zone</b><small>Mock Test, Daily Quiz</small></span><span class="arr">→</span></a>'
+    +'<a class="sz-cat tools" href="#tools"><span class="ic2">🧮</span><span><b>Smart Tools</b><small>Calculator, Timer, PDF</small></span><span class="arr">→</span></a>'
+    +'<a class="sz-cat career" href="#jobs-sec"><span class="ic2">💼</span><span><b>Career Zone</b><small>Jobs, Results, Guidance</small></span><span class="arr">→</span></a>';
+    hero.parentNode.insertBefore(cats,hero.nextSibling);
+    /* Continue Learning (asal data) + Today's Quiz + Latest Updates */
+    var cont='<div class="sz-hcard"><h3>🔥 Continue Learning</h3>';
+    var att=null;try{att=(window.progress&&progress.attempt)||null;}catch(e){}
+    if(att&&att.title){cont+='<p><b>'+String(att.title).replace(/</g,'&lt;')+'</b><br>Adhoora test wahi se jaari karo.</p><a class="go" href="#mocktest-sec">▶ Continue</a>';}
+    else{cont+='<p>Abhi koi padhai shuru nahi hui. Pehla chapter ya test shuru karo, yahi se jaari kar sakoge.</p><a class="go" href="#study">▶ Shuru Karo</a>';}
+    cont+='</div>';
+    var row=document.createElement('div');row.className='sz-home-cards';row.id='szHomeCards';
+    row.innerHTML=cont
+     +'<div class="sz-hcard"><h3>❓ Today\'s Quiz</h3><p>Roz 10 sawal — apni taiyaari jaancho.</p><a class="go lav" href="#quiz">Start Quiz →</a></div>'
+     +'<div class="sz-hcard"><h3>🔔 Latest Updates</h3><p>Jobs, Admit Card, Results — asal list dekho.</p><a class="go green" href="#jobs-sec">View Updates →</a></div>'
+     +'<div class="sz-hcard"><h3>📚 Featured Books</h3><p>11 kitabein bilkul FREE — chapter-wise padho ya download karo.</p><a class="go" href="#library">Books Dekho →</a></div>';
+    cats.parentNode.insertBefore(row,cats.nextSibling);
+    /* search: tool cards filter + pehle match par scroll */
+    var inp=document.getElementById('szWelcomeSearch');
+    function doSearch(){
+      var q=(inp.value||'').trim().toLowerCase();if(!q)return;
+      var cards=document.querySelectorAll('.wrap .grid a.card');var first=null;
+      cards.forEach(function(c){var t=c.textContent.toLowerCase();var show=t.indexOf(q)>=0;c.style.display=show?'':'none';if(show&&!first)first=c;});
+      if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    srch.querySelector('button').addEventListener('click',doSearch);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')doSearch();});
+    inp.addEventListener('input',function(){if(!inp.value.trim()){document.querySelectorAll('.wrap .grid a.card').forEach(function(c){c.style.display='';});}});
+  }
+  /* section banners photo jaisi */
+  [['panel-study','study','Learn • Practice • Grow','Your Study Partner'],
+   ['panel-tests','test','Take Tests, Be Ahead!','Mock Test • Daily Quiz • Video Quiz'],
+   ['panel-tools','tools','Useful Tools for Smart Students','Calculator • Timer • Flashcards']].forEach(function(x){
+    var el=document.getElementById(x[0]);
+    if(el&&!el.querySelector('.sz-banner')){
+      var b=document.createElement('div');b.className='sz-banner '+x[1];
+      b.innerHTML='<b>'+x[2]+'</b><small>'+x[3]+'</small>';
+      el.insertBefore(b,el.firstChild);
+    }
+  });
+  /* bottom nav active state hash se */
+  function navState(){
+    var h=(location.hash||'').replace('#','');
+    var map={'':'./','study':'#study','school':'#study','exam':'#study','library':'#study','notes':'#study','maths':'#study','reasoning':'#study','papers':'#study','current':'#study','english':'#study','tests':'#tests','quiz':'#tests','video':'#tests','mocktest-sec':'#tests','tools':'#tools','doctools-sec':'#tools','profile':'#profile','dashboard':'#profile','login':'#profile'};
+    var want=map[h]||null;
+    document.querySelectorAll('.bottomnav a').forEach(function(a){
+      var href=a.getAttribute('href');
+      a.classList.toggle('on',want!==null&&href===want);
+    });
+  }
+  window.addEventListener('hashchange',navState);navState();
+ }catch(e){try{console.warn('redesign layer',e);}catch(_){}}
+});
+})();
+</script>
 </body></html>
