@@ -5147,6 +5147,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  MAP['jobs']='jobs-sec';MAP['vgquiz']='panel-video';MAP['mocktest']='mocktest-sec';MAP['docs']='doctools-sec';MAP['doctools']='doctools-sec';
  // homepage elements
  document.querySelectorAll('.hero,.grid,.row,h2.sec').forEach(function(el){
+   if(el.closest&&el.closest('.apppanel,.sz-sec'))return; /* tool ke andar ka grid kabhi mat chhupao */
    if(el.id==='library'){el.classList.add('sz-books-hide');}
    else el.classList.add('sz-home');
  });
@@ -13349,6 +13350,13 @@ header .login{background:var(--sz-blue)!important;color:#fff!important;border-ra
 .sz-hcard p{color:var(--sz-muted);margin:4px 0 12px;font-size:14.5px}
 .sz-hcard .go{display:inline-block;background:var(--sz-blue);color:#fff;text-decoration:none;border-radius:999px;padding:10px 22px;font-weight:700;border:0;cursor:pointer;font-size:15px}
 .sz-hcard .go.green{background:var(--sz-test-a)}.sz-hcard .go.lav{background:#EDE9FE;color:var(--sz-career-a)}
+.sz-continue{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#EFF6FF,#DBEAFE);border:1px solid var(--sz-border);border-radius:22px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 20px rgba(23,37,84,.06)}
+.sz-cont-ic{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 12px rgba(23,37,84,.10)}
+.sz-cont-txt{flex:1;min-width:0}.sz-cont-txt b{display:block;color:var(--sz-navy);font-size:19px}
+.sz-cont-txt small{color:var(--sz-muted);font-size:14.5px;line-height:1.45;display:block;margin-top:2px}
+.sz-cont-go{flex:none;background:var(--sz-blue);color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px}
+.sz-cont-go:active{transform:scale(.97)}
+@media(max-width:520px){.sz-continue{flex-wrap:wrap}.sz-cont-go{width:100%;text-align:center}}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff!important;border:1px solid var(--sz-border);border-radius:20px!important;box-shadow:0 5px 18px rgba(23,37,84,.06);padding:18px 12px;text-decoration:none;color:var(--sz-navy);transition:transform .15s}
 .card:active{transform:scale(.98)}
@@ -13394,36 +13402,33 @@ ready(function(){
     var srch=document.createElement('div');srch.className='sz-welcome-search';
     srch.innerHTML='<input id="szWelcomeSearch" type="search" autocomplete="off" placeholder="किताब, टेस्ट या टूल खोजें..."><button type="button" aria-label="खोजें">→</button>';
     hero.appendChild(srch);
-    var cats=document.createElement('div');cats.className='sz-catgrid';cats.id='szCatGrid';
+    var cats=document.createElement('div');cats.className='sz-catgrid sz-home';cats.id='szCatGrid';
     cats.innerHTML=
      '<a class="sz-cat study" href="#study"><span class="ic2">📖</span><span><b>Study Zone</b><small>Books, Notes, Formulas</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat test" href="#tests"><span class="ic2">📋</span><span><b>Test Zone</b><small>Mock Test, Daily Quiz</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat tools" href="#tools"><span class="ic2">🧮</span><span><b>Smart Tools</b><small>Calculator, Timer, PDF</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat career" href="#jobs-sec"><span class="ic2">💼</span><span><b>Career Zone</b><small>Jobs, Results, Guidance</small></span><span class="arr">→</span></a>';
     hero.parentNode.insertBefore(cats,hero.nextSibling);
-    /* Continue Learning (asal data) + Today's Quiz + Latest Updates */
-    var cont='<div class="sz-hcard"><h3>🔥 Continue Learning</h3>';
+    /* Continue Learning — sirf yehi home card, asal data se */
     var att=null;try{att=(window.progress&&progress.attempt)||null;}catch(e){}
-    if(att&&att.title){cont+='<p><b>'+String(att.title).replace(/</g,'&lt;')+'</b><br>Adhoora test wahi se jaari karo.</p><a class="go" href="#mocktest-sec">▶ Continue</a>';}
-    else{cont+='<p>Abhi koi padhai shuru nahi hui. Pehla chapter ya test shuru karo, yahi se jaari kar sakoge.</p><a class="go" href="#study">▶ Shuru Karo</a>';}
-    cont+='</div>';
-    var row=document.createElement('div');row.className='sz-home-cards';row.id='szHomeCards';
-    row.innerHTML=cont
-     +'<div class="sz-hcard"><h3>❓ Today\'s Quiz</h3><p>Roz 10 sawal — apni taiyaari jaancho.</p><a class="go lav" href="#quiz">Start Quiz →</a></div>'
-     +'<div class="sz-hcard"><h3>🔔 Latest Updates</h3><p>Jobs, Admit Card, Results — asal list dekho.</p><a class="go green" href="#jobs-sec">View Updates →</a></div>'
-     +'<div class="sz-hcard"><h3>📚 Featured Books</h3><p>11 kitabein bilkul FREE — chapter-wise padho ya download karo.</p><a class="go" href="#library">Books Dekho →</a></div>';
-    cats.parentNode.insertBefore(row,cats.nextSibling);
+    var cont=document.createElement('div');cont.className='sz-continue sz-home';cont.id='szContinue';
+    if(att&&att.title){
+      cont.innerHTML='<span class="sz-cont-ic">🔥</span><span class="sz-cont-txt"><b>Continue Learning</b><small>'+String(att.title).replace(/</g,'&lt;')+' — adhoora test wahi se jaari karo.</small></span><a class="sz-cont-go" href="#mocktest-sec">▶ Continue</a>';
+    }else{
+      cont.innerHTML='<span class="sz-cont-ic">🔥</span><span class="sz-cont-txt"><b>Continue Learning</b><small>Abhi koi padhai shuru nahi hui. Pehla chapter ya test shuru karo, yahi se jaari kar sakoge.</small></span><a class="sz-cont-go" href="#study">▶ Shuru Karo</a>';
+    }
+    cats.parentNode.insertBefore(cont,cats.nextSibling);
     /* search: tool cards filter + pehle match par scroll */
     var inp=document.getElementById('szWelcomeSearch');
     function doSearch(){
       var q=(inp.value||'').trim().toLowerCase();if(!q)return;
-      var cards=document.querySelectorAll('.wrap .grid a.card');var first=null;
-      cards.forEach(function(c){var t=c.textContent.toLowerCase();var show=t.indexOf(q)>=0;c.style.display=show?'':'none';if(show&&!first)first=c;});
+      var cards=document.querySelectorAll('#features a.card');var first=null;
+      cards.forEach(function(c){var t=(c.dataset.search||c.textContent).toLowerCase();var show=t.indexOf(q)>=0;c.style.display=show?'':'none';if(show&&!first)first=c;});
       if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
     }
     srch.querySelector('button').addEventListener('click',doSearch);
     inp.addEventListener('keydown',function(e){if(e.key==='Enter')doSearch();});
-    inp.addEventListener('input',function(){if(!inp.value.trim()){document.querySelectorAll('.wrap .grid a.card').forEach(function(c){c.style.display='';});}});
+    inp.addEventListener('input',function(){if(!inp.value.trim()){document.querySelectorAll('#features a.card').forEach(function(c){c.style.display='';});}});
   }
   /* section banners photo jaisi */
   [['panel-study','study','Learn • Practice • Grow','Your Study Partner'],
