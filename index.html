@@ -13294,11 +13294,11 @@ ready(function(){
     hero.appendChild(srch);
     var cats=document.createElement('div');cats.className='sz-catgrid sz-home';cats.id='szCatGrid';
     cats.innerHTML=
-     '<a class="sz-cat study" href="#study"><span class="ic2">📖</span><span><b>Study Zone</b><small>Books, Notes, Formulas</small></span><span class="arr">→</span></a>'
+     '<a class="sz-cat notes" href="#allnotes"><span class="ic2">📝</span><span><b>Notes</b><small>Exam Notes + Class 6–12</small></span><span class="arr">→</span></a>'
+    +'<a class="sz-cat study" href="#study"><span class="ic2">📖</span><span><b>Study Zone</b><small>Books, Notes, Formulas</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat test" href="#tests"><span class="ic2">📋</span><span><b>Test Zone</b><small>Mock Test, Daily Quiz</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat tools" href="#tools"><span class="ic2">🧮</span><span><b>Smart Tools</b><small>Calculator, Timer, PDF</small></span><span class="arr">→</span></a>'
-    +'<a class="sz-cat career" href="#jobs-sec"><span class="ic2">💼</span><span><b>Career Zone</b><small>Jobs, Results, Guidance</small></span><span class="arr">→</span></a>'
-    +'<a class="sz-cat notes" href="#allnotes"><span class="ic2">📝</span><span><b>Notes</b><small>Class 6–12 + Exam Notes</small></span><span class="arr">→</span></a>';
+    +'<a class="sz-cat career" href="#jobs-sec"><span class="ic2">💼</span><span><b>Career Zone</b><small>Jobs, Results, Guidance</small></span><span class="arr">→</span></a>';
     hero.parentNode.insertBefore(cats,hero.nextSibling);
     /* Continue Learning — sirf yehi home card, asal data se */
     var att=null;try{att=((typeof progress!=='undefined'&&progress.attempt)||(window.progress&&window.progress.attempt))||null;}catch(e){}
@@ -13382,7 +13382,7 @@ var MAPS={
 11:{'Physics':['physics',14],'Chemistry':['chemistry',9],'Biology':['biology',19],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',10],'Economics':['economics',14],'History':['history',7],'Geography':['geography',14],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]},
 12:{'Physics':['physics',14],'Chemistry':['chemistry',11],'Biology':['biology',13],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',11],'Economics':['economics',11],'History':['history',13],'Geography':['geography',9],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]}};
 var PORTAL=[['maths','Maths','गणित'],['reasoning','Reasoning','रीजनिंग'],['science','Science','विज्ञान'],['physics','Physics','भौतिकी'],['technical','Technical','तकनीकी'],['indiagk','Indian GK','भारत GK'],['haryanagk','Haryana GK','हरियाणा GK'],['history','History','इतिहास'],['geography','Geography','भूगोल'],['polity','Polity','राजनीति'],['hindi','Hindi','हिंदी'],['english','English','अंग्रेज़ी'],['computer','Computer','कंप्यूटर'],['current','Current Affairs','करंट अफेयर्स'],['banking','Banking','बैंकिंग']];
-var st={tab:'school',cls:10,sub:'Maths'};
+var st={tab:'portal',cls:10,sub:'Maths'};
 function lang(){try{return window.szNoteLang&&window.szNoteLang()==='hi'?'hi':'en';}catch(e){return 'en';}}
 function T(hi,en){return lang()==='hi'?hi:en;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -13396,8 +13396,8 @@ window.szAllNotesSet=function(k,v){st[k]=v;if(k==='cls'){var subs=Object.keys(MA
 function render(){
  var el=document.getElementById('allNotesApp');if(!el)return;
  var h='<h2>📝 '+T('सारे Notes','All Notes')+'</h2><p>'+T('नये handwritten style notes — chapter चुनो, PDF यहीं खुलेगा।','New handwritten-style notes — choose a chapter, the PDF opens here.')+'</p>';
- h+='<div class="an-tabs"><button type="button" class="an-tab'+(st.tab==='school'?' on':'')+'" onclick="szAllNotesSet(\'tab\',\'school\')">🎓 '+T('School Notes (Class 6–12)','School Notes (Class 6–12)')+'</button>'
-   +'<button type="button" class="an-tab'+(st.tab==='portal'?' on':'')+'" onclick="szAllNotesSet(\'tab\',\'portal\')">🏆 '+T('Exam Notes','Exam Notes')+'</button></div>';
+ h+='<div class="an-tabs"><button type="button" class="an-tab'+(st.tab==='portal'?' on':'')+'" onclick="szAllNotesSet(\'tab\',\'portal\')">🏆 '+T('Exam Notes','Exam Notes')+'</button>'
+   +'<button type="button" class="an-tab'+(st.tab==='school'?' on':'')+'" onclick="szAllNotesSet(\'tab\',\'school\')">🎓 '+T('School Notes (Class 6–12)','School Notes (Class 6–12)')+'</button></div>';
  if(st.tab==='portal'){
    h+='<div class="an-grid">'+PORTAL.map(function(p){
      var title=(lang()==='hi'?p[2]:p[1])+' Notes';
@@ -13421,7 +13421,7 @@ function render(){
  el.innerHTML=h;
 }
 window.szRenderAllNotes=render;
-function fresh(){st={tab:'school',cls:10,sub:'Maths'};render();}
+function fresh(){st={tab:'portal',cls:10,sub:'Maths'};render();}
 window.addEventListener('hashchange',function(){if(location.hash==='#allnotes')fresh();});
 document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a'):null;if(a&&(a.getAttribute('href')||'')==='#allnotes')setTimeout(fresh,30);});
 var origSet=window.setNoteLang;
