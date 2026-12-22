@@ -270,7 +270,7 @@ mark{background:#ffd9a8;color:inherit;padding:1px 4px;border-radius:4px}
 <div class="switch">
 <a class="pill green" href="./">🎓 Student Zone ✓</a>
 <a class="pill red" href="main.html">🌐 Main Website</a>
-<select id="szLangSelect" class="szLangSelect" aria-label="Language" onchange="setNoteLang(this.value)"><option value="hi">हिंदी</option><option value="en">English</option></select>
+<select id="szLangSelect" class="szLangSelect" aria-label="Language" onchange="setNoteLang(this.value)"><option value="en" selected>English</option><option value="hi">हिंदी</option></select>
 </div>
 
 <div class="wrap">
@@ -312,6 +312,8 @@ mark{background:#ffd9a8;color:inherit;padding:1px 4px;border-radius:4px}
 <section class="apppanel" id="panel-library"><div id="libraryApp"></div></section>
 
 <section class="apppanel" id="panel-notes"><div id="notesApp"></div></section>
+<section class="apppanel" id="panel-allnotes"><div id="allNotesApp"></div></section>
+
 
 <section class="apppanel" id="panel-test"><h2>📋 Mock Test Series</h2><div id="testHome"></div><div id="testBox"></div></section>
 
@@ -1704,7 +1706,7 @@ const SCH_TOPICS=[
 ];
 
 /* ===== Notes bhasha: Hindi (Devanagari) / English choice, yaad rehti hai ===== */
-window.szNoteLang=function(){try{return localStorage.getItem('sz_noteLang')==='en'?'en':'hi';}catch(e){return 'hi';}};
+window.szNoteLang=function(){try{return localStorage.getItem('sz_noteLang')==='hi'?'hi':'en';}catch(e){return 'en';}};
 window.szL=function(hi,en){return window.szNoteLang()==='en'?en:hi;};
 function szLangButtons(){var l=window.szNoteLang();document.querySelectorAll('.szLangBtn').forEach(function(b){var on=b.getAttribute('data-lang')===l;b.style.background=on?'#0b3d91':'#fff';b.style.color=on?'#fff':'#0b3d91';b.style.fontWeight='800';});}
 window.setNoteLang=function(l){try{localStorage.setItem('sz_noteLang',l);}catch(e){} try{libLang=l;store.set('libLang',l);}catch(e){} szLangButtons(); if(typeof renderSchool==='function')renderSchool(); if(typeof renderLibrary==='function')renderLibrary(); if(typeof renderMaths==='function')renderMaths(); if(typeof renderReasoning==='function')renderReasoning(); if(window.snRender)window.snRender();szLangButtons();};
@@ -2891,7 +2893,7 @@ function ceAdminImport(inp){
 }
 
 /* ---------- Library: only books ---------- */
-let libView={name:'home'},libLang=store.get('libLang','hi'),libSearchQ='';
+let libView={name:'home'},libLang=store.get('libLang','en'),libSearchQ='';
 const LIB_BOOKS=[{"id":"book-master","t":"गणित मास्टर बुक","icon":"🧮","href":"BOOK2","pages":365,"ch":[["संख्या पद्धति",3],["मूल संक्रियाएँ",11],["BODMAS नियम",19],["विभाज्यता के नियम",26],["गुणनखंड और गुणज",34],["HCF और LCM",42],["भिन्न",50],["दशमलव संख्याएँ",57],["वर्ग और वर्गमूल",64],["घन और घनमूल",71],["सरलीकरण",78],["अनुपात और समानुपात",91],["प्रतिशत",101],["औसत",111],["लाभ और हानि",121],["छूट",131],["साधारण ब्याज",141],["चक्रवृद्धि ब्याज",151],["साझेदारी",161],["आयु संबंधी प्रश्न",171],["मिश्रण और मिश्रानुपात",181],["समय और कार्य",191],["नल और टंकी",201],["चाल, समय और दूरी",211],["रेलगाड़ी",221],["नाव और धारा",231],["बीजगणित",246],["बीजीय सर्वसमिकाएँ",255],["रैखिक समीकरण",264],["ज्यामिति — आधार",273],["रेखाएँ और कोण",282],["त्रिभुज",291],["चतुर्भुज",300],["वृत्त",309],["क्षेत्रमिति 2D",318],["क्षेत्रमिति 3D",327],["त्रिकोणमिति",336],["सांख्यिकी",345],["आँकड़ों की व्याख्या",354]]},{"id":"book-reasoning","t":"रीजनिंग मास्टर बुक","icon":"🧠","href":"BOOK6","pages":267,"ch":[["कोडिंग-डिकोडिंग",4],["संख्या श्रृंखला",13],["अक्षर श्रृंखला",22],["सादृश्यता",31],["वर्गीकरण",40],["रक्त संबंध",49],["दिशा ज्ञान",58],["क्रम और स्थान",67],["गणितीय संक्रियाएँ",76],["पासा",85],["घन और घनाभ",94],["घड़ी",103],["कैलेंडर",112],["वेन आरेख",121],["शब्द निर्माण और तार्किक क्रम",130],["न्याय निगमन",145],["कथन और निष्कर्ष",153],["कथन और पूर्वधारणा",161],["बैठक व्यवस्था",169],["पहेलियाँ",177],["लुप्त संख्या और आव्यूह",185],["आँकड़ों की पर्याप्तता",193],["कारण, प्रभाव और कार्यवाही",201],["कागज मोड़ना और काटना",209],["दर्पण और जल प्रतिबिंब",217],["अंतर्निहित आकृतियाँ",225],["आकृति श्रृंखला",233],["आकृति सादृश्य और वर्गीकरण",241],["आकृतियों की गिनती",249],["आकृति निर्माण और बिंदु स्थिति",257]]},{"id":"book-formula","t":"गणित फॉर्मूला बुक","icon":"📐","href":"BOOK4","pages":47,"ch":[["संख्या पद्धति",4],["मूल संक्रियाएँ",5],["BODMAS नियम",6],["विभाज्यता के नियम",7],["गुणनखंड और गुणज",9],["HCF और LCM",10],["भिन्न",11],["दशमलव संख्याएँ",12],["वर्ग और वर्गमूल",13],["घन और घनमूल",14],["सरलीकरण",15],["अनुपात और समानुपात",16],["प्रतिशत",17],["औसत",18],["लाभ और हानि",19],["छूट",20],["साधारण ब्याज",21],["चक्रवृद्धि ब्याज",22],["साझेदारी",23],["आयु संबंधी प्रश्न",24],["मिश्रण और मिश्रानुपात",25],["समय और कार्य",26],["नल और टंकी",27],["चाल, समय और दूरी",28],["रेलगाड़ी",29],["नाव और धारा",30],["बीजगणित",31],["बीजीय सर्वसमिकाएँ",32],["रैखिक समीकरण",34],["ज्यामिति — आधार",35],["रेखाएँ और कोण",36],["त्रिभुज",37],["चतुर्भुज",38],["वृत्त",39],["क्षेत्रमिति 2D",40],["क्षेत्रमिति 3D",42],["त्रिकोणमिति",44],["सांख्यिकी",46],["आँकड़ों की व्याख्या",47]]},{"id":"book-gk","t":"GK मास्टर बुक","icon":"🌍","href":"BOOK7","pages":320,"ch":[["हरियाणा का सामान्य परिचय",4],["हरियाणा का इतिहास",14],["हरियाणा का भूगोल",24],["हरियाणा की कृषि और सिंचाई",34],["हरियाणा के जिले",44],["हरियाणा की राजनीति और प्रशासन",54],["हरियाणा की संस्कृति",64],["हरियाणा के प्रसिद्ध व्यक्ति और खिलाड़ी",74],["हरियाणा के पर्यटन स्थल और मंदिर",84],["हरियाणा की सरकारी योजनाएँ",94],["हरियाणा में शिक्षा",104],["हरियाणा विविध",114],["भारत का इतिहास — प्राचीन काल",137],["भारत का इतिहास — मध्यकाल",150],["भारत का इतिहास — आधुनिक काल",163],["भारत का भूगोल",176],["भारतीय संविधान और राजव्यवस्था",189],["भारतीय अर्थव्यवस्था",202],["सामान्य विज्ञान — भौतिकी",215],["सामान्य विज्ञान — रसायन विज्ञान",228],["सामान्य विज्ञान — जीव विज्ञान",241],["पर्यावरण और पारिस्थितिकी",254],["कंप्यूटर सामान्य ज्ञान",267],["खेल, पुरस्कार और महत्वपूर्ण दिवस",280],["भारत विविध",293]]},{"id":"book-political-science","t":"राजनीति विज्ञान बुक","icon":"⚖️","href":"POLITY","pages":25,"ch":[["संविधान निर्माण",2],["मौलिक अधिकार",5],["राज्य के नीति निदेशक तत्व",8],["राष्ट्रपति और संसद",11],["प्रधानमंत्री और मंत्रिपरिषद",14],["न्यायपालिका",17],["पंचायती राज और नगरपालिका",20],["चुनाव और संवैधानिक संस्थाएँ",23]]},{"id":"book-english","t":"English Grammar बुक","icon":"🔤","href":"BOOK8","pages":126,"ch":[["शब्द के प्रकार",3],["संज्ञा",8],["सर्वनाम",13],["क्रिया",18],["वर्तमान काल",23],["भूतकाल",28],["भविष्य काल",33],["कर्ता-क्रिया का मेल",38],["A, An, The का प्रयोग",43],["संबंध बताने वाले शब्द",48],["जोड़ने वाले शब्द",53],["विशेषण और क्रिया-विशेषण",58],["कर्तृवाच्य और कर्मवाच्य",63],["प्रत्यक्ष और अप्रत्यक्ष कथन",69],["वाक्य के अंत का छोटा सवाल",75],["वाक्य सुधार",80],["समानार्थक शब्द",86],["विलोम शब्द",91],["एक शब्द में कहना",96],["मुहावरे",101],["वर्तनी",106],["शब्द याद करने की तरकीब",111],["गद्यांश समझने की तरकीब",116],["वाक्यों का सही क्रम",121]]},{"id":"book-hindi","t":"हिंदी व्याकरण बुक","icon":"📖","href":"BOOK3","pages":296,"ch":[["भाषा, लिपि और वर्णमाला",3],["शब्द विचार",13],["संज्ञा",23],["सर्वनाम",33],["विशेषण",43],["क्रिया",53],["अव्यय",63],["लिंग",73],["वचन",83],["कारक",93],["काल",103],["वाच्य",113],["विराम चिह्न",123],["संधि",137],["समास",149],["उपसर्ग और प्रत्यय",161],["पर्यायवाची शब्द",173],["विलोम शब्द",185],["अनेकार्थक शब्द और शब्द युग्म",197],["वाक्यांश के लिए एक शब्द",209],["मुहावरे",221],["लोकोक्तियाँ",233],["वर्तनी और वाक्य शुद्धि",245],["वाक्य भेद और वाक्य परिवर्तन",257],["रस, छंद और अलंकार",269],["अपठित गद्यांश और रिक्त स्थान",281]]},{"id":"book-tricks","t":"गणित की जादुई ट्रिक्स","icon":"✨","href":"BOOK1","pages":278,"ch":[]},{"id":"book-haryana-gk","t":"हरियाणा GK मास्टर बुक","icon":"🗺️","href":"BOOK9","pages":127,"ch":[]},{"id":"book-computer","t":"कंप्यूटर मास्टर बुक","icon":"💻","href":"BOOK10","pages":128,"ch":[]},{"id":"book-science","t":"विज्ञान मास्टर बुक","icon":"🔬","href":"BOOK5","pages":21,"ch":[]}];
 function libHref(b){if(b.href==='POLITY')return (window.BOOK1||'books/x.pdf').replace(/[^/]+$/,'')+'portal-notes/polity-handwritten-notes.pdf';return window[b.href]||'';}
 function libById(id){return LIB_BOOKS.find(function(b){return b.id===id;})||null;}
@@ -4756,7 +4758,7 @@ function stats(){var att=0,cor=0,skip=0;S.attempts.forEach(function(a){att+=a.to
  return{learned:S.learned.length,grammar:S.grammarDone.length,att:att,cor:cor,skipped:skip,acc:att?Math.round(cor*100/att):0,vacc:va?Math.round(vc*100/va):0,streak:streak()};}
 function recommend(){var st=stats();if(st.att>=20&&st.acc>=75)return'Advanced';if(st.att>=10&&st.acc>=55)return'Intermediate';return'Beginner';}
 
-function engL(hi,en){try{return localStorage.getItem('sz_noteLang')==='en'?en:hi;}catch(e){return hi;}}
+function engL(hi,en){try{return localStorage.getItem('sz_noteLang')==='hi'?hi:en;}catch(e){return en;}}
 function engMakeQ(text,correct,wrongs,expl,g,pos){var opts=wrongs.slice(0,3);opts.splice(Math.max(0,Math.min(3,pos||0)),0,correct);return[text,opts,opts.indexOf(correct),expl,'grammar',g[1]];}
 function engChapterPool(i){var g=GRAMMAR[i];if(!g)return[];
  var keys={'Noun':/noun|child/i,'Pronoun':/pronoun|neither|each of/i,'Verb':/verb|can ___|is playing/i,'Adjective':/adjective|comparative|good/i,'Adverb':/adverb|hardly|no sooner/i,'Preposition':/preposition|book is ___|afraid|prefer|divide|died|since|for|in mathematics/i,'Conjunction':/conjunction|hardly|no sooner|too weak/i,'Articles':/honest man|article/i,'Tenses':/tense|daily|yesterday|playing now|has been/i,'Subject-Verb Agreement':/they ___|each of|neither|news/i,'Active and Passive Voice':/letter ___ yesterday|passive/i,'Direct and Indirect Speech':/he said/i,'Modals':/can ___|must|may/i,'Determiners':/water|each|many/i,'Question Tags':/student, ___/i,'Conditional Sentences':/if i/i,'Degrees of Comparison':/comparative|more better/i,'Error Detection':/correct sentence/i,'Fill in the Blanks':/___/,'Sentence Improvement':/correct sentence/i};
@@ -7608,7 +7610,7 @@ var ADMIN='pklhu007@gmail.com';
 var V={range:'all',histType:'all',histSub:'all',histSort:'new',ai:'',aiBusy:false,calDay:'',msg:''};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];});}
-function lang(){try{if(window.szNoteLang)return window.szNoteLang()==='en'?'en':'hi';}catch(e){}try{return localStorage.getItem('sz_noteLang')==='en'?'en':'hi';}catch(e){return'hi';}}
+function lang(){try{if(window.szNoteLang)return window.szNoteLang()==='en'?'en':'hi';}catch(e){}try{return localStorage.getItem('sz_noteLang')==='hi'?'hi':'en';}catch(e){return'en';}}
 function L(hi,en){return lang()==='en'?en:hi;}
 function user(){try{return window.szUser||JSON.parse(localStorage.getItem('mnp_user')||'null')||{};}catch(e){return{};}}
 function ukey(){var u=user();return String(u.email||u.uid||'guest').toLowerCase();}
@@ -10058,8 +10060,8 @@ function tr(t,lang){
 }
 var applying=false,observer=null;
 function apply(){
- var lang='hi';try{lang=localStorage.getItem('sz_noteLang')||'hi';}catch(e){}
- if(lang!=='en')lang='hi';
+ var lang='en';try{lang=localStorage.getItem('sz_noteLang')||'en';}catch(e){}
+ if(lang!=='hi')lang='en';
  document.documentElement.lang=lang;
  document.querySelectorAll('#szLangSelect,.szth-lang').forEach(function(sel){if(sel.value!==lang)sel.value=lang;});
  if(applying)return;
@@ -13215,6 +13217,23 @@ header .login{background:var(--sz-blue)!important;color:#fff!important;border-ra
 .sz-cat.test{background:var(--sz-test)}.sz-cat.test .arr{background:var(--sz-test-a)}
 .sz-cat.tools{background:var(--sz-tools)}.sz-cat.tools .arr{background:var(--sz-tools-a)}
 .sz-cat.career{background:var(--sz-career)}.sz-cat.career .arr{background:var(--sz-career-a)}
+.sz-cat.notes{background:#fff1f2;grid-column:1/-1}.sz-cat.notes .arr{background:#e11d48}
+#panel-allnotes .an-tabs{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+#panel-allnotes .an-tab{border:2px solid #fecdd3;background:#fff;color:#881337;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px}
+#panel-allnotes .an-tab.on{background:#e11d48;color:#fff;border-color:#e11d48}
+#panel-allnotes .an-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#panel-allnotes .an-chip{border:1.5px solid #dbeafe;background:#f5f8ff;color:#172554;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+#panel-allnotes .an-chip.on{background:#2563eb;color:#fff;border-color:#2563eb}
+#panel-allnotes .an-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin:8px 0;box-shadow:0 4px 14px rgba(23,37,84,.05)}
+#panel-allnotes .an-row b{flex:1;color:#172554;font-size:15px;line-height:1.4}
+#panel-allnotes .an-pdf{border:0;border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;flex:none}
+#panel-allnotes .an-hi{background:#fff1f2;color:#be123c}#panel-allnotes .an-en{background:#dbeafe;color:#1d4ed8}
+#panel-allnotes .an-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+#panel-allnotes .an-card{background:#fff7ed;border:1px solid #ffedd5;border-radius:18px;padding:18px;text-align:left;cursor:pointer;font-family:inherit}
+#panel-allnotes .an-card b{display:block;color:#172554;font-size:17px;margin:6px 0 4px}
+#panel-allnotes .an-card small{color:#64748b;font-size:14px}
+@media(max-width:560px){#panel-allnotes .an-row{flex-wrap:wrap}#panel-allnotes .an-row b{flex:1 1 100%}}
+
 .sz-home-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
 .sz-hcard{background:#fff;border:1px solid var(--sz-border);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(23,37,84,.06)}
 .sz-hcard h3{margin:0 0 8px;color:var(--sz-navy);font-size:19px}
@@ -13278,7 +13297,8 @@ ready(function(){
      '<a class="sz-cat study" href="#study"><span class="ic2">📖</span><span><b>Study Zone</b><small>Books, Notes, Formulas</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat test" href="#tests"><span class="ic2">📋</span><span><b>Test Zone</b><small>Mock Test, Daily Quiz</small></span><span class="arr">→</span></a>'
     +'<a class="sz-cat tools" href="#tools"><span class="ic2">🧮</span><span><b>Smart Tools</b><small>Calculator, Timer, PDF</small></span><span class="arr">→</span></a>'
-    +'<a class="sz-cat career" href="#jobs-sec"><span class="ic2">💼</span><span><b>Career Zone</b><small>Jobs, Results, Guidance</small></span><span class="arr">→</span></a>';
+    +'<a class="sz-cat career" href="#jobs-sec"><span class="ic2">💼</span><span><b>Career Zone</b><small>Jobs, Results, Guidance</small></span><span class="arr">→</span></a>'
+    +'<a class="sz-cat notes" href="#allnotes"><span class="ic2">📝</span><span><b>Notes</b><small>Class 6–12 + Exam Notes</small></span><span class="arr">→</span></a>';
     hero.parentNode.insertBefore(cats,hero.nextSibling);
     /* Continue Learning — sirf yehi home card, asal data se */
     var att=null;try{att=((typeof progress!=='undefined'&&progress.attempt)||(window.progress&&window.progress.attempt))||null;}catch(e){}
@@ -13294,6 +13314,7 @@ ready(function(){
      ['📚 Digital Library — किताबें','#library','library book books kitab किताब पुस्तक pdf free books'],
      ['🎓 School Learning Class 6–12','#school','school class chapter ncert स्कूल कक्षा'],
      ['🏆 Competitive Exams','#exam','competitive exam cet police ssc hssc railway army परीक्षा'],
+     ['📝 All Notes — Class 6–12 + Exam','#allnotes','all notes chapter notes class exam नोट्स अध्याय'],
      ['📝 Study Notes','#notes','notes study नोट्स'],
      ['📐 Maths Formulas','#maths','maths formula गणित सूत्र'],
      ['🧠 Practice Sets — Maths & Reasoning','#reasoning','practice reasoning maths अभ्यास तर्क'],
@@ -13336,7 +13357,7 @@ ready(function(){
   /* bottom nav active state hash se */
   function navState(){
     var h=(location.hash||'').replace('#','');
-    var map={'':'./','study':'#study','school':'#study','exam':'#study','library':'#study','notes':'#study','maths':'#study','reasoning':'#study','papers':'#study','current':'#study','english':'#study','tests':'#tests','quiz':'#tests','video':'#tests','mocktest-sec':'#tests','tools':'#tools','doctools-sec':'#tools','profile':'#profile','dashboard':'#profile','login':'#profile'};
+    var map={'':'./','study':'#study','school':'#study','exam':'#study','library':'#study','notes':'#study','allnotes':'#study','maths':'#study','reasoning':'#study','papers':'#study','current':'#study','english':'#study','tests':'#tests','quiz':'#tests','video':'#tests','mocktest-sec':'#tests','tools':'#tools','doctools-sec':'#tools','profile':'#profile','dashboard':'#profile','login':'#profile'};
     var want=map[h]||null;
     document.querySelectorAll('.bottomnav a').forEach(function(a){
       var href=a.getAttribute('href');
@@ -13346,6 +13367,66 @@ ready(function(){
   window.addEventListener('hashchange',navState);navState();
  }catch(e){try{console.warn('redesign layer',e);}catch(_){}}
 });
+})();
+</script>
+
+<script id="sz-allnotes-js-2026-12-22">
+(function(){
+"use strict";
+var MAPS={
+6:{'Maths':['maths',12],'Science':['science',13],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',7],'Sanskrit':['sanskrit',5],'Computer':['computer',5]},
+7:{'Maths':['maths',11],'Science':['science',16],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',6],'Sanskrit':['sanskrit',5],'Computer':['computer',5]},
+8:{'Maths':['maths',12],'Science':['science',13],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',6],'Sanskrit':['sanskrit',5],'Computer':['computer',5]},
+9:{'Maths':['maths',12],'Science':['science',12],'English':['english',8],'Hindi':['hindi',8],'Social Science':['social-science',6],'Sanskrit':['sanskrit',5],'Computer':['computer',5]},
+10:{'Maths':['maths',13],'Computer':['computer',5],'Science':['science',13],'Social Science':['social-science',6],'Hindi':['hindi',8],'English':['english',8],'Sanskrit':['sanskrit',5]},
+11:{'Physics':['physics',14],'Chemistry':['chemistry',9],'Biology':['biology',19],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',10],'Economics':['economics',14],'History':['history',7],'Geography':['geography',14],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]},
+12:{'Physics':['physics',14],'Chemistry':['chemistry',11],'Biology':['biology',13],'Maths':['maths',13],'Accountancy':['accountancy',8],'Business Studies':['business-studies',11],'Economics':['economics',11],'History':['history',13],'Geography':['geography',9],'Political Science':['political-science',17],'Hindi':['hindi',6],'English':['english',6]}};
+var PORTAL=[['maths','Maths','गणित'],['reasoning','Reasoning','रीजनिंग'],['science','Science','विज्ञान'],['physics','Physics','भौतिकी'],['technical','Technical','तकनीकी'],['indiagk','Indian GK','भारत GK'],['haryanagk','Haryana GK','हरियाणा GK'],['history','History','इतिहास'],['geography','Geography','भूगोल'],['polity','Polity','राजनीति'],['hindi','Hindi','हिंदी'],['english','English','अंग्रेज़ी'],['computer','Computer','कंप्यूटर'],['current','Current Affairs','करंट अफेयर्स'],['banking','Banking','बैंकिंग']];
+var st={tab:'school',cls:10,sub:'Maths'};
+function lang(){try{return window.szNoteLang&&window.szNoteLang()==='hi'?'hi':'en';}catch(e){return 'en';}}
+function T(hi,en){return lang()==='hi'?hi:en;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function base(){return location.pathname.indexOf('/student-zone/')>=0?'../books/':'books/';}
+function chName(sub,cls,i){
+ try{var a=(typeof SCH_CHAPTERS!=='undefined'&&SCH_CHAPTERS[sub]&&SCH_CHAPTERS[sub][cls])||[];if(a[i])return a[i];}catch(e){}
+ return 'Chapter '+(i+1);
+}
+window.szAllNotesOpen=function(title,url){if(window.szOpenInSite)szOpenInSite(title,url);else window.open(url,'_blank');};
+window.szAllNotesSet=function(k,v){st[k]=v;if(k==='cls'){var subs=Object.keys(MAPS[st.cls]);if(subs.indexOf(st.sub)<0)st.sub=subs[0];}render();};
+function render(){
+ var el=document.getElementById('allNotesApp');if(!el)return;
+ var h='<h2>📝 '+T('सारे Notes','All Notes')+'</h2><p>'+T('नये handwritten style notes — chapter चुनो, PDF यहीं खुलेगा।','New handwritten-style notes — choose a chapter, the PDF opens here.')+'</p>';
+ h+='<div class="an-tabs"><button type="button" class="an-tab'+(st.tab==='school'?' on':'')+'" onclick="szAllNotesSet(\'tab\',\'school\')">🎓 '+T('School Notes (Class 6–12)','School Notes (Class 6–12)')+'</button>'
+   +'<button type="button" class="an-tab'+(st.tab==='portal'?' on':'')+'" onclick="szAllNotesSet(\'tab\',\'portal\')">🏆 '+T('Exam Notes','Exam Notes')+'</button></div>';
+ if(st.tab==='portal'){
+   h+='<div class="an-grid">'+PORTAL.map(function(p){
+     var title=(lang()==='hi'?p[2]:p[1])+' Notes';
+     return '<button type="button" class="an-card" onclick="szAllNotesOpen(\''+esc(title)+'\',\''+base()+'portal-notes/'+p[0]+'-handwritten-notes.pdf\')"><span style="font-size:30px">📘</span><b>'+esc(lang()==='hi'?p[2]:p[1])+'</b><small>'+T('Chapter-wise notes PDF खोलो','Open chapter-wise notes PDF')+' →</small></button>';
+   }).join('')+'</div>';
+ }else{
+   h+='<div class="an-chips">'+[6,7,8,9,10,11,12].map(function(c){return '<button type="button" class="an-chip'+(st.cls===c?' on':'')+'" onclick="szAllNotesSet(\'cls\','+c+')">Class '+c+'</button>';}).join('')+'</div>';
+   var subs=Object.keys(MAPS[st.cls]);
+   h+='<div class="an-chips">'+subs.map(function(s){return '<button type="button" class="an-chip'+(st.sub===s?' on':'')+'" onclick="szAllNotesSet(\'sub\',\''+esc(s)+'\')">'+esc(s)+'</button>';}).join('')+'</div>';
+   var m=MAPS[st.cls][st.sub],rows='';
+   for(var i=0;i<m[1];i++){
+     var name=chName(st.sub,st.cls,i);
+     var pre=base()+'notes/class'+st.cls+'-'+m[0]+'-ch'+(i+1)+'-';
+     var ttl='Class '+st.cls+' '+st.sub+' — '+name+' Notes';
+     rows+='<div class="an-row"><b>'+(i+1)+'. '+esc(name)+'</b>'
+       +'<button type="button" class="an-pdf an-hi" onclick="szAllNotesOpen(\''+esc(ttl)+' (Hindi)\',\''+pre+'hi.pdf\')">हिंदी PDF</button>'
+       +'<button type="button" class="an-pdf an-en" onclick="szAllNotesOpen(\''+esc(ttl)+' (English)\',\''+pre+'en.pdf\')">English PDF</button></div>';
+   }
+   h+=rows;
+ }
+ el.innerHTML=h;
+}
+window.szRenderAllNotes=render;
+function fresh(){st={tab:'school',cls:10,sub:'Maths'};render();}
+window.addEventListener('hashchange',function(){if(location.hash==='#allnotes')fresh();});
+document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a'):null;if(a&&(a.getAttribute('href')||'')==='#allnotes')setTimeout(fresh,30);});
+var origSet=window.setNoteLang;
+if(typeof origSet==='function'){window.setNoteLang=function(l){origSet(l);render();};}
+if(location.hash==='#allnotes')fresh();else render();
 })();
 </script>
 </body></html>
