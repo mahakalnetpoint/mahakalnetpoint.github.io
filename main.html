@@ -846,7 +846,7 @@ header.top{background:rgba(255,255,255,.96);border-bottom:1px solid #d7e8fa;box-
         <h2>Loharu में Cyber Cafe और CSC Services — महाकाल नेट पॉइंट</h2>
         <p><b>महाकाल नेट पॉइंट (Mahakal Net Point)</b> Loharu, जिला Bhiwani (Haryana) की अपनी digital सेवा दुकान है — मेन मार्केट, भगत सिंह चौक के पास, शर्मा डेंटल हॉस्पिटल के पास स्थित। यहाँ गाँव-शहर के रोज़ के सारे online और print काम एक ही छत के नीचे हो जाते हैं: सरकारी form भरना हो, Aadhaar/PAN का काम हो, photo-print चाहिए हो या नौकरी के लिए resume बनवाना हो — लंबी लाइन और शहर के चक्कर खत्म। दुकान रोज़ सुबह 8 बजे से रात 9 बजे तक खुली रहती है, और इस website के tools से कई काम आप घर बैठे अपने phone से भी कर सकते हो।</p>
         <h2>Online Form Filling — सरकारी नौकरी और योजना के Form</h2>
-        <p>SSC, HSSC, Railway, Bank, Army, Police भर्ती और सरकारी योजनाओं के online form सही-सही भरवाना सबसे ज़रूरी काम है — एक ग़लती और form reject। हमारी website की <b>Latest Jobs</b> list में SarkariNetwork के नए form योग्यता (10वीं / 12वीं / Graduate / Diploma-ITI) के हिसाब से छाँटकर देख सकते हो, और जिनकी आखिरी तारीख़ पास है वो ऊपर चेतावनी के साथ दिखते हैं। Form भरवाने, admit card, result और document print के लिए दुकान पर आओ या WhatsApp पर बात करो।</p>
+        <p>SSC, HSSC, Railway, Bank, Army, Police भर्ती और सरकारी योजनाओं के online form सही-सही भरवाना सबसे ज़रूरी काम है — एक ग़लती और form reject। हमारी website की <b>Latest Jobs</b> list में नए form योग्यता (10वीं / 12वीं / Graduate / Diploma-ITI) के हिसाब से छाँटकर देख सकते हो, और जिनकी आखिरी तारीख़ पास है वो ऊपर चेतावनी के साथ दिखते हैं। Form भरवाने, admit card, result और document print के लिए दुकान पर आओ या WhatsApp पर बात करो।</p>
         <h2>Photo Print और PVC Card Printing</h2>
         <p>Passport size photo (सफ़ेद/नीले background और suit के साथ), 4×6 photo print, Aadhaar/PAN/voter ID की PVC card printing, lamination और document scan — सब print काम साफ़ quality में। Website के Passport Photo, Photo Crop, A4 Photo Print और Remove BG tools से photo घर पर तैयार करो और दुकान से print निकलवाओ।</p>
         <h2>Resume Maker — नौकरी के लिए Professional Resume</h2>
@@ -1300,7 +1300,7 @@ window.MNP = (function () {
       {id:"pdftools",name:"Smart PDF & Image Tools",hi:"PDF और Image Tools"},
     ];
     const TOOLS=[
-      {id:"jobs",cat:"essential",name:"Latest Jobs",hi:"SarkariNetwork के नए सरकारी फॉर्म + Admit Card, Result, Answer Key — योग्यता filter के साथ",icon:"job",badge:"hot"},
+      {id:"jobs",cat:"essential",name:"Latest Jobs",hi:"नए सरकारी फॉर्म + Admit Card, Result, Answer Key — योग्यता filter के साथ, detail यहीं",icon:"job",badge:"hot"},
       {id:"mocktest",cat:"essential",name:"Mock Test",hi:"State-wise GK • Latest Vacancy pattern • Subjects चुनकर timer वाला practice test",icon:"quiz"},
       {id:"doccrop",cat:"essential",name:"AI Document Crop",hi:"Auto AI Crop + Enhance — CamScanner जैसा document scan",icon:"crop",badge:"ai"},
       {id:"idprint",cat:"essential",name:"ID Card Print",hi:"Auto crop + enhance के साथ A4 print sheet",icon:"id"},
@@ -2500,70 +2500,69 @@ window.MNP = (function () {
     "use strict";
     const BUILDERS={};
 
-    /* ================= Latest Jobs (SarkariNetwork) ================= */
+    /* ================= Latest Jobs (detail website ke andar, bahar sirf official apply) ================= */
     BUILDERS.jobs=function(el){
-      const SN="https://www.sarkarinetwork.com";
+      const SN="";
       const FORMS=[
-        {t:"ICAR 1393 Technical Assistant, STA Online Form",q:["grad","diploma"],ql:"Graduate / Diploma",d:"Last Date: 17/12/2026",s:"🔴 Aaj Last Date — आज ही भरो!",u:"https://sarkarinetwork.com/asrb-icar-recruitment-2026/"},
-        {t:"Haryana PWD Trade Apprentice, Fatehabad — 22 Post",q:["10th","diploma"],ql:"10th + ITI",d:"Last Date: 18/12/2026",u:"https://sarkarinetwork.com/haryana-pwd-apprentice-recruitment-2026/"},
-        {t:"Hisar DHBVN Apprentice (Electrician / Wireman)",q:["10th","diploma"],ql:"10th + ITI",d:"Last Date: 18/12/2026",u:"https://sarkarinetwork.com/hisar-dhbvn-apprentice-recruitment-2026/"},
-        {t:"Indian Air Force AFCAT 01/2027 Online Form",q:["grad"],ql:"Graduate",d:"Last Date: 18/12/2026 (Extended)",u:"https://sarkarinetwork.com/air-force-afcat-1-2027/"},
-        {t:"HKRN Computer Operator, Hisar — 2 Post",q:["12th"],ql:"12th + 1 साल अनुभव",d:"Last Date: 19/12/2026 (Extended)",u:"https://sarkarinetwork.com/hkrn-enterprises-recruitment-2026/"},
-        {t:"HKRN Site Engineer (Electrical), Hisar — 2 Post",q:["grad","diploma"],ql:"Graduate / Diploma (Electrical)",d:"Last Date: 19/12/2026 (Extended)",u:"https://sarkarinetwork.com/hkrn-enterprises-vacancy-2026/"},
-        {t:"IOCL Panipat Refinery Apprentice — 324 Post",q:["12th","diploma","grad"],ql:"12th / ITI / Diploma / Graduate (Trade-wise)",d:"Last Date: 20/12/2026 (05:00 PM)",u:"https://sarkarinetwork.com/iocl-panipat-refinery-apprenticeship-2026/"},
-        {t:"SBI Bank Rajbhasha Adhikari — 21 Post",q:["grad"],ql:"Post Graduate (MA Hindi / English)",d:"Last Date: 20/12/2026",u:"https://sarkarinetwork.com/sbi-bank-rajbhasha-adhikari-recruitment-2026/"},
-        {t:"Haryana Special HTET January 2027",q:["grad"],ql:"सिर्फ़ in-service सरकारी Teachers",d:"Last Date: 21/12/2026",s:"🟢 18 Dec से शुरू",u:"https://sarkarinetwork.com/haryana-special-htet-2027/"},
-        {t:"Haryana Fisheries Dept Clerk — 20 Post",q:["12th"],ql:"12th + अनुभव (सिर्फ़ सरकारी Clerk, Deputation)",d:"Last Date: 21/12/2026 (Extended)",u:"https://sarkarinetwork.com/haryana-fisheries-department-clerk-recruitment-2026/"},
-        {t:"CSIR MTS, Driver, JHT — 29 Post",q:["10th","grad"],ql:"10th (MTS / Driver) / Graduate",d:"Last Date: 21/12/2026",u:"https://sarkarinetwork.com/csir-recruitment-2026/"},
-        {t:"Haryana HRC Assistant, Chandigarh — 2 Post",q:["grad"],ql:"Graduate + अनुभव",d:"Last Date: 22/12/2026",u:"https://sarkarinetwork.com/haryana-hrc-assistant-recruitment-2026/"},
-        {t:"UPSC NDA & NA I 2027 — 394 Post",q:["12th"],ql:"12th Pass",d:"Last Date: 22/12/2026",u:"https://sarkarinetwork.com/upsc-nda-i-2027/"},
-        {t:"UPSC CDS (I) 2027 — 451 Post",q:["grad"],ql:"Graduate",d:"Last Date: 22/12/2026",u:"https://sarkarinetwork.com/upsc-cds-i-2027/"},
-        {t:"Delhi CSIR-NPL MTS (Offline Form) — 25 Post",q:["10th"],ql:"10th Pass",d:"Last Date: 23/12/2026",u:"https://sarkarinetwork.com/new-delhi-csir-npl-mts-recruitment-2026/"},
-        {t:"RBI Bank Officers Grade A — 40 Post",q:["grad"],ql:"Graduate",d:"Last Date: 24/12/2026",u:"https://sarkarinetwork.com/rbi-officers-grade-a-recruitment-2026/"},
-        {t:"NHPC 205 Trainee Engineer Online Form",q:["grad"],ql:"Graduate (Engineering)",d:"Last Date: 26/12/2026",u:"https://sarkarinetwork.com/nhpc-trainee-engineer-recruitment-2026/"},
-        {t:"A&N Forest Mazdoor — 64 Post",q:["10th"],ql:"10th Pass",d:"Last Date: 26/12/2026",u:"https://sarkarinetwork.com/an-forest-mazdoor-recruitment-2026/"},
-        {t:"Jhajjar Roadways Apprentice — 50 Post",q:["10th","diploma"],ql:"10th + ITI",d:"Last Date: 28/12/2026",u:"https://sarkarinetwork.com/haryana-roadways-apprentice-recruitment-2026/"},
-        {t:"NPC Technical Assistant — 15 Post",q:["grad"],ql:"Graduate + 5 साल अनुभव",d:"Last Date: 28/12/2026",u:"https://sarkarinetwork.com/npc-technical-assistant-recruitment-2026/"},
-        {t:"PSPCL 2500 Apprentice (Lineman) Online Form",q:["diploma"],ql:"ITI (Wireman / Electrician)",d:"Last Date: 29/12/2026",u:"https://sarkarinetwork.com/pspcl-apprentice-recruitment-2026/"},
-        {t:"JKSSB 458 Junior Engineer (Civil) Online Form",q:["diploma","grad"],ql:"Diploma / Graduate (Civil)",d:"Last Date: 29/12/2026",u:"https://sarkarinetwork.com/jkssb-je-civil-recruitment-2026/"},
-        {t:"Railway RRC NR Sports Quota — 21 Post",q:["12th","grad"],ql:"12th / Graduate (Sports Quota)",d:"Last Date: 30/12/2026",u:"https://sarkarinetwork.com/rrc-nr-sports-quota-recruitment-2026/"},
-        {t:"BPSC 935 AEDO Vacancy Online Form 2026",q:["grad"],ql:"Graduate",d:"Last Date: 31/12/2026",u:"https://sarkarinetwork.com/bpsc-aedo-recruitment-2026/"},
-        {t:"Army Havaldar, Naib Subedar (Sports Quota, Offline)",q:["10th"],ql:"10th Pass (Sports Quota)",d:"Last Date: 31/12/2026",u:"https://sarkarinetwork.com/indian-army-sports-quota-recruitment-2026/"},
-        {t:"UKSSSC Surveyor, Draftsman — 186 Post",q:["diploma"],ql:"Diploma / ITI",d:"Last Date: 07/01/2027",u:"https://sarkarinetwork.com/uksssc-draftsman-recruitment-2026/"},
-        {t:"Chandigarh PGI Group B, C Posts — 47 Post",q:["10th","12th","grad","diploma"],ql:"10th / 12th / Graduate / Diploma (Post-wise)",d:"Last Date: 30/01/2027",u:"https://sarkarinetwork.com/chandigarh-pgi-group-b-c-recruitment-2026/"}
+        {t:"ICAR 1393 Technical Assistant, STA Online Form",q:["grad","diploma"],ql:"Graduate / Diploma",d:"Last Date: 17/12/2026",s:"🔴 Aaj Last Date — आज ही भरो!",u:""},
+        {t:"Haryana PWD Trade Apprentice, Fatehabad — 22 Post",q:["10th","diploma"],ql:"10th + ITI",d:"Last Date: 18/12/2026",u:""},
+        {t:"Hisar DHBVN Apprentice (Electrician / Wireman)",q:["10th","diploma"],ql:"10th + ITI",d:"Last Date: 18/12/2026",u:""},
+        {t:"Indian Air Force AFCAT 01/2027 Online Form",q:["grad"],ql:"Graduate",d:"Last Date: 18/12/2026 (Extended)",u:"https://afcat.cdac.in"},
+        {t:"HKRN Computer Operator, Hisar — 2 Post",q:["12th"],ql:"12th + 1 साल अनुभव",d:"Last Date: 19/12/2026 (Extended)",u:""},
+        {t:"HKRN Site Engineer (Electrical), Hisar — 2 Post",q:["grad","diploma"],ql:"Graduate / Diploma (Electrical)",d:"Last Date: 19/12/2026 (Extended)",u:""},
+        {t:"IOCL Panipat Refinery Apprentice — 324 Post",q:["12th","diploma","grad"],ql:"12th / ITI / Diploma / Graduate (Trade-wise)",d:"Last Date: 20/12/2026 (05:00 PM)",u:""},
+        {t:"SBI Bank Rajbhasha Adhikari — 21 Post",q:["grad"],ql:"Post Graduate (MA Hindi / English)",d:"Last Date: 20/12/2026",u:""},
+        {t:"Haryana Special HTET January 2027",q:["grad"],ql:"सिर्फ़ in-service सरकारी Teachers",d:"Last Date: 21/12/2026",s:"🟢 18 Dec से शुरू",u:""},
+        {t:"Haryana Fisheries Dept Clerk — 20 Post",q:["12th"],ql:"12th + अनुभव (सिर्फ़ सरकारी Clerk, Deputation)",d:"Last Date: 21/12/2026 (Extended)",u:""},
+        {t:"CSIR MTS, Driver, JHT — 29 Post",q:["10th","grad"],ql:"10th (MTS / Driver) / Graduate",d:"Last Date: 21/12/2026",u:""},
+        {t:"Haryana HRC Assistant, Chandigarh — 2 Post",q:["grad"],ql:"Graduate + अनुभव",d:"Last Date: 22/12/2026",u:""},
+        {t:"UPSC NDA & NA I 2027 — 394 Post",q:["12th"],ql:"12th Pass",d:"Last Date: 22/12/2026",u:""},
+        {t:"UPSC CDS (I) 2027 — 451 Post",q:["grad"],ql:"Graduate",d:"Last Date: 22/12/2026",u:""},
+        {t:"Delhi CSIR-NPL MTS (Offline Form) — 25 Post",q:["10th"],ql:"10th Pass",d:"Last Date: 23/12/2026",u:"https://www.nplindia.in/"},
+        {t:"RBI Bank Officers Grade A — 40 Post",q:["grad"],ql:"Graduate",d:"Last Date: 24/12/2026",u:"https://ibpsreg.ibps.in/rbiocsgaug26/"},
+        {t:"NHPC 205 Trainee Engineer Online Form",q:["grad"],ql:"Graduate (Engineering)",d:"Last Date: 26/12/2026",u:"https://intranet.nhpc.in/recruitapp2026/"},
+        {t:"A&N Forest Mazdoor — 64 Post",q:["10th"],ql:"10th Pass",d:"Last Date: 26/12/2026",u:"https://erecruitment.andamannicobar.gov.in"},
+        {t:"Jhajjar Roadways Apprentice — 50 Post",q:["10th","diploma"],ql:"10th + ITI",d:"Last Date: 28/12/2026",u:"https://www.apprenticeshipindia.gov.in/"},
+        {t:"NPC Technical Assistant — 15 Post",q:["grad"],ql:"Graduate + 5 साल अनुभव",d:"Last Date: 28/12/2026",u:"https://npcrecruitments.in"},
+        {t:"PSPCL 2500 Apprentice (Lineman) Online Form",q:["diploma"],ql:"ITI (Wireman / Electrician)",d:"Last Date: 29/12/2026",u:"https://recruitment.pspcl.in/"},
+        {t:"JKSSB 458 Junior Engineer (Civil) Online Form",q:["diploma","grad"],ql:"Diploma / Graduate (Civil)",d:"Last Date: 29/12/2026",u:"https://jkssb.nic.in/dynamic-jkssb-test/pages/login.aspx"},
+        {t:"Railway RRC NR Sports Quota — 21 Post",q:["12th","grad"],ql:"12th / Graduate (Sports Quota)",d:"Last Date: 30/12/2026",u:"https://sq.rrcnr.org/"},
+        {t:"BPSC 935 AEDO Vacancy Online Form 2026",q:["grad"],ql:"Graduate",d:"Last Date: 31/12/2026",u:"https://bpsconline.bihar.gov.in"},
+        {t:"Army Havaldar, Naib Subedar (Sports Quota, Offline)",q:["10th"],ql:"10th Pass (Sports Quota)",d:"Last Date: 31/12/2026",u:"https://joinindianarmy.nic.in"},
+        {t:"UKSSSC Surveyor, Draftsman — 186 Post",q:["diploma"],ql:"Diploma / ITI",d:"Last Date: 07/01/2027",u:"https://ukssscrecruitment.in/"},
+        {t:"Chandigarh PGI Group B, C Posts — 47 Post",q:["10th","12th","grad","diploma"],ql:"10th / 12th / Graduate / Diploma (Post-wise)",d:"Last Date: 30/01/2027",u:"https://pgimer.edu.in"}
       ];
-      /* Admit Card / Result / Answer Key — SarkariNetwork की ही snapshot list (17 Dec 2026)।
-         हर entry SarkariNetwork पर ही खुलती है — कोई अलग portal link नहीं। */
+      /* Admit Card / Result / Answer Key — detail यहीं, बाहर सिर्फ official website */
       const ADMIT=[
-        {t:"Haryana Police Constable (Male) PMT Admit Card",d:"Admit Card जारी (15/12/2026) • PMT: 18–24 Dec 2026",u:"https://sarkarinetwork.com/hssc-police-constable-vacancy-2026/"},
-        {t:"Haryana HARTRON 110 DEO Exam Admit Card",d:"Admit Card जारी (01/12/2026)",u:"https://sarkarinetwork.com/hartron-deo-recruitment-2026/"},
-        {t:"HSSC CET Group-D Exam Date",d:"Exam: 05–07 Feb 2027 (Tentative) • Admit Card जल्द",u:"https://sarkarinetwork.com/hssc-cet-group-d-2026/"},
-        {t:"SSC CHSL Tier-I Admit Card",d:"Admit Card जारी",u:"https://sarkarinetwork.com/ssc-chsl-2025/"},
-        {t:"UPSC NDA & NA II Admit Card",d:"Admit Card जारी",u:"https://sarkarinetwork.com/upsc-nda-ii-2026/"},
-        {t:"HSSC CET Group-C Admit Card",d:"Admit Card जारी",u:"https://sarkarinetwork.com/hssc-cet-group-c-2025/"},
-        {t:"HSSC Group-C (Advt 02/2026) PST Admit Card",d:"Admit Card जारी",u:"https://sarkarinetwork.com/hssc-group-c-recruitment-2026/"},
-        {t:"CTET September 2026 — Exam City / Admit Card",d:"Exam City जारी • Admit Card जल्द",u:"https://sarkarinetwork.com/ctet-september-2026/"},
-        {t:"RRB NTPC (12th Level) Admit Card",d:"Admit Card जल्द आएगा",u:"https://sarkarinetwork.com/rrb-ntpc-ug-recruitment-2026/"},
-        {t:"RRB NTPC (Graduate Level) Admit Card",d:"Admit Card जल्द आएगा",u:"https://sarkarinetwork.com/railway-rrb-ntpc-graduate-level-recruitment-2026/"},
-        {t:"Indian Air Force AFCAT 01/2027 Admit Card",d:"Admit Card जल्द आएगा",u:"https://sarkarinetwork.com/air-force-afcat-1-2027/"}
+        {t:"Haryana Police Constable (Male) PMT Admit Card",d:"Admit Card जारी (15/12/2026) • PMT: 18–24 Dec 2026",u:"https://adv012026.hryssc.com"},
+        {t:"Haryana HARTRON 110 DEO Exam Admit Card",d:"Admit Card जारी (01/12/2026)",u:"https://hartron.org.in"},
+        {t:"HSSC CET Group-D Exam Date",d:"Exam: 05–07 Feb 2027 (Tentative) • Admit Card जल्द",u:"https://hssc.gov.in"},
+        {t:"SSC CHSL Tier-I Admit Card",d:"Admit Card जारी",u:"https://ssc.gov.in"},
+        {t:"UPSC NDA & NA II Admit Card",d:"Admit Card जारी",u:"https://upsc.gov.in"},
+        {t:"HSSC CET Group-C Admit Card",d:"Admit Card जारी",u:"https://hssc.gov.in"},
+        {t:"HSSC Group-C (Advt 02/2026) PST Admit Card",d:"Admit Card जारी",u:"https://hssc.gov.in"},
+        {t:"CTET September 2026 — Exam City / Admit Card",d:"Exam City जारी • Admit Card जल्द",u:"https://ctet.nic.in"},
+        {t:"RRB NTPC (12th Level) Admit Card",d:"Admit Card जल्द आएगा",u:"https://www.rrbapply.gov.in"},
+        {t:"RRB NTPC (Graduate Level) Admit Card",d:"Admit Card जल्द आएगा",u:"https://www.rrbapply.gov.in"},
+        {t:"Indian Air Force AFCAT 01/2027 Admit Card",d:"Admit Card जल्द आएगा",u:"https://afcat.cdac.in"}
       ];
       const RESULTS=[
-        {t:"HSSC Police Constable PMT Provisional Candidates List",d:"List जारी — PMT के लिए चुने गए उम्मीदवार",u:"https://sarkarinetwork.com/haryana-police-constable-recruitment-2026/"},
-        {t:"SSC GD Constable Final Result",d:"Final Result घोषित",u:"https://sarkarinetwork.com/ssc-gd-recruitment-2025/"},
-        {t:"UPSC NDA & NA II Exam Result",d:"Result घोषित",u:"https://sarkarinetwork.com/upsc-nda-ii-2026/"},
-        {t:"SSC CHSL Final Result",d:"Result घोषित",u:"https://sarkarinetwork.com/ssc-chsl-2025/"},
-        {t:"HSSC CET Group-C Result / Score Card",d:"Result घोषित",u:"https://sarkarinetwork.com/hssc-cet-group-c-2025/"},
-        {t:"NTA NEET UG Result / Score Card",d:"Result घोषित",u:"https://sarkarinetwork.com/nta-neet-ug-2026/"},
-        {t:"HSSC Group-C (Advt 02/2026) PMT Result",d:"Result घोषित",u:"https://sarkarinetwork.com/hssc-group-c-recruitment-2026/"}
+        {t:"HSSC Police Constable PMT Provisional Candidates List",d:"List जारी — PMT के लिए चुने गए उम्मीदवार",u:"https://hssc.gov.in"},
+        {t:"SSC GD Constable Final Result",d:"Final Result घोषित",u:"https://ssc.gov.in"},
+        {t:"UPSC NDA & NA II Exam Result",d:"Result घोषित",u:"https://upsc.gov.in"},
+        {t:"SSC CHSL Final Result",d:"Result घोषित",u:"https://ssc.gov.in"},
+        {t:"HSSC CET Group-C Result / Score Card",d:"Result घोषित",u:"https://hssc.gov.in"},
+        {t:"NTA NEET UG Result / Score Card",d:"Result घोषित",u:"https://neet.nta.nic.in"},
+        {t:"HSSC Group-C (Advt 02/2026) PMT Result",d:"Result घोषित",u:"https://hssc.gov.in"}
       ];
       const KEYS=[
-        {t:"SSC CHSL Answer Key व Marks",d:"Answer Key जारी",u:"https://sarkarinetwork.com/ssc-chsl-2025/"},
-        {t:"HSSC CET Group-C Answer Key",d:"Answer Key जारी",u:"https://sarkarinetwork.com/hssc-cet-group-c-2025/"},
-        {t:"UPSC NDA & NA II Answer Key",d:"Answer Key जारी",u:"https://sarkarinetwork.com/upsc-nda-ii-2026/"},
-        {t:"SSC GD Constable Answer Key",d:"Answer Key जारी",u:"https://sarkarinetwork.com/ssc-gd-recruitment-2025/"},
-        {t:"NTA NEET UG Answer Key",d:"Answer Key जारी",u:"https://sarkarinetwork.com/nta-neet-ug-2026/"}
+        {t:"SSC CHSL Answer Key व Marks",d:"Answer Key जारी",u:"https://ssc.gov.in"},
+        {t:"HSSC CET Group-C Answer Key",d:"Answer Key जारी",u:"https://hssc.gov.in"},
+        {t:"UPSC NDA & NA II Answer Key",d:"Answer Key जारी",u:"https://upsc.gov.in"},
+        {t:"SSC GD Constable Answer Key",d:"Answer Key जारी",u:"https://ssc.gov.in"},
+        {t:"NTA NEET UG Answer Key",d:"Answer Key जारी",u:"https://neet.nta.nic.in"}
       ];
-      el.innerHTML='<div class="note" style="margin-bottom:10px">📌 ये सारी lists <b>SarkariNetwork.com</b> से ली गई हैं — <b>17 Dec 2026</b> की snapshot। किसी भी entry की पूरी जानकारी के लिए <b>"विवरण देखें"</b> दबाओ — SarkariNetwork की वही post खुलेगी, जिसमें उस exam की पूरी जानकारी और Admit Card / Result / Answer Key के download links मिलेंगे।</div>'
+      el.innerHTML='<div class="note" style="margin-bottom:10px">📌 हर form की <b>पूरी detail यहीं website पर</b> है — post, योग्यता, last date और documents। <b>Apply Online</b> दबाने पर ही सीधा official website खुलेगी।</div>'
       +'<div class="seg" id="jobTabs" role="tablist" aria-label="Jobs के हिस्से" style="margin-bottom:12px">'
       +'<button type="button" data-v="forms" class="on">📋 New Forms</button>'
       +'<button type="button" data-v="admit">🎫 Admit Card</button>'
@@ -2575,8 +2574,7 @@ window.MNP = (function () {
       +'<div id="jobPaneAdmit" style="display:none"></div>'
       +'<div id="jobPaneResult" style="display:none"></div>'
       +'<div id="jobPaneKey" style="display:none"></div>'
-      +'<div class="actions"><a class="btn grad" href="'+SN+'" target="_blank" rel="noopener">🌐 SarkariNetwork.com खोलो ↗</a></div>'
-      +'<div class="note">ℹ️ रोज़ के नए फॉर्म, admit card, result और answer key के लिए SarkariNetwork.com देखें — list समय-समय पर update होती है। Form भरवाना, admit card या result निकलवाना हो तो shop (महाकाल नेट पॉइंट, Loharu) पर आओ या WhatsApp करो: 80595 09480।</div>';
+      +'<div class="note">ℹ️ Form भरवाना, admit card या result निकलवाना हो तो shop (महाकाल नेट पॉइंट, Loharu) पर आओ या WhatsApp करो: 80595 09480।</div>';
       function render(){
         const list=$("#jobList");if(!list)return;
         const q=segVal("jobQ")||"all";
@@ -2586,14 +2584,13 @@ window.MNP = (function () {
         const soon=FORMS.filter(f=>{const dl=daysLeft(f);return dl!==null&&dl>=0&&dl<=7;}).sort((a,b)=>daysLeft(a)-daysLeft(b));
         const soonEl=$("#jobSoon");
         if(soonEl)soonEl.innerHTML=soon.length?'<div class="soonstrip"><b>⚠️ Closing Soon — इन फॉर्मों की आखिरी तारीख़ पास है:</b>'+soon.map(f=>'<div class="soonrow">🔴 <span>'+esc(f.t)+'</span><b>'+esc(fmtD(f))+'</b></div>').join("")+'</div>':"";
-        const items=FORMS.filter(f=>q==="all"||f.q.indexOf(q)>=0);
-        list.innerHTML=items.map(f=>{const dl=daysLeft(f);const closing=dl!==null&&dl>=0&&dl<=7;return '<div class="joblink"><div class="ji">'+icon("job",22)+'</div><div><b>'+esc(f.t)+'</b><span class="qtag">'+esc(f.ql)+'</span>'+(f.s?'<span class="soonbadge">'+esc(f.s)+'</span>':(closing?'<span class="soonbadge">🔴 आखिरी तारीख़ पास है — '+esc(fmtD(f))+'</span>':""))+'<p><span class="dt">'+esc(f.d)+'</span> • SarkariNetwork</p></div><a class="btn sm grad" href="'+esc(f.u||SN)+'" target="_blank" rel="noopener">विवरण देखें ↗</a></div>';}).join("")||'<div class="err">इस योग्यता के लिए अभी कोई फॉर्म नहीं है — "सभी फॉर्म" चुनकर देखो।</div>';
+        const items=FORMS.filter(f=>{const dl=daysLeft(f);return dl!==null&&dl>=0&&(q==="all"||f.q.indexOf(q)>=0);});
+        list.innerHTML=items.map(f=>{const dl=daysLeft(f);const closing=dl<=7;return '<div class="joblink"><div class="ji">'+icon("job",22)+'</div><div style="flex:1"><b>'+esc(f.t)+'</b><span class="qtag">'+esc(f.ql)+'</span>'+(closing?'<span class="soonbadge">🔴 सिर्फ़ '+dl+' दिन बाकी</span>':"")+'<p><span class="dt">'+esc(f.d)+'</span></p><details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;color:var(--blue)">📋 पूरी detail यहीं देखो</summary><p>🎓 योग्यता: '+esc(f.ql)+'<br>📅 '+esc(f.d)+'<br>🗂️ Documents: Photo, Signature, Aadhaar Card, Qualification Marksheet/Certificate, Category Certificate (अगर लागू हो)।<br>ℹ️ Age limit और fees apply करने से पहले official website पर confirm करो।</p></details></div>'+(f.u?'<a class="btn sm grad" href="'+esc(f.u)+'" target="_blank" rel="noopener">➤ Apply Online (Official) ↗</a>':"")+'</div>';}).join("")||'<div class="err">इस योग्यता के लिए अभी कोई खुला फॉर्म नहीं है।</div>';
       }
-      /* Admit Card / Result / Answer Key lists — New Forms वाली ही style,
-         हर entry SarkariNetwork पर खुलती है */
+      /* Admit Card / Result / Answer Key — detail यहीं, बाहर सिर्फ official website */
       function renderList(id,arr,ic){
         const w=$("#"+id);if(!w)return;
-        w.innerHTML=arr.map(f=>'<div class="joblink"><div class="ji">'+icon(ic,22)+'</div><div><b>'+esc(f.t)+'</b><p><span class="dt">'+esc(f.d)+'</span> • SarkariNetwork</p></div><a class="btn sm grad" href="'+esc(f.u||SN)+'" target="_blank" rel="noopener">विवरण देखें ↗</a></div>').join("");
+        w.innerHTML=arr.map(f=>'<div class="joblink"><div class="ji">'+icon(ic,22)+'</div><div style="flex:1"><b>'+esc(f.t)+'</b><p><span class="dt">'+esc(f.d)+'</span></p><p>Detail यहीं है — download/check के लिए official website का button दबाओ, registration number / date of birth से login करो।</p></div>'+(f.u?'<a class="btn sm grad" href="'+esc(f.u)+'" target="_blank" rel="noopener">Official Website ↗</a>':"")+'</div>').join("");
       }
       renderList("jobPaneAdmit",ADMIT,"id");
       renderList("jobPaneResult",RESULTS,"doc");
@@ -8619,7 +8616,7 @@ var TOOLS_AST=[
  {id:"png2jpg",n:"PNG To JPG",k:["png to jpg","png से jpg"],h:"PNG photo को JPG में convert करो।"},
  {id:"delpage",n:"Delete PDF Page",k:["delete page","पेज हटाना","pdf page delete"],h:"PDF से बेकार pages हटाओ — जो page नहीं चाहिए वो delete करके नई PDF download करो।"},
  {id:"mergepdf",n:"Merge PDF",k:["merge pdf","pdf जोड़ना","pdf मर्ज"],h:"कई PDFs चुनो — सब जुड़कर एक PDF बन जाएगी।"},
- {id:"jobs",n:"Latest Jobs",k:["latest jobs","सरकारी नौकरी","नौकरी","भर्ती","vacancy","फॉर्म निकले","new form","sarkari"],h:"SarkariNetwork के सबसे नए सरकारी form यहाँ मिलते हैं — साथ में Admit Card, Result और Answer Key भी। योग्यता (10th/12th/Graduate) से filter करके सिर्फ़ अपने काम के form देख सकते हो।"},
+ {id:"jobs",n:"Latest Jobs",k:["latest jobs","सरकारी नौकरी","नौकरी","भर्ती","vacancy","फॉर्म निकले","new form","sarkari"],h:"सबसे नए सरकारी form यहाँ मिलते हैं — साथ में Admit Card, Result और Answer Key भी। योग्यता (10th/12th/Graduate) से filter करके सिर्फ़ अपने काम के form देख सकते हो।"},
  {id:"mocktest",n:"Mock Test",k:["mock test","मॉक टेस्ट","practice test","टेस्ट देना"],h:"State-wise GK और latest vacancy pattern पर timer वाला practice test — subject चुनो और तैयारी शुरू करो।"},
  {id:"idmaker",n:"Pro ID Maker",k:["id maker","id card बनाना","आईडी बनाना"],h:"School/Business/Event के लिए ID card बनता है (sample design के साथ)।"}
 ];
@@ -8692,7 +8689,7 @@ function answer(raw){
     return {text:"🛒 Order ऐसे करो: दायीं ओर 'ORDER करो' वाला button दबाओ, अपना काम और details भरो — order सीधे दुकान के WhatsApp पर पहुँच जाएगा। या यहाँ से WhatsApp पर बता दो, काम हो जाएगा।",actions:[waAct("💬 WhatsApp पर Order करो","Namaste 🙏 मुझे काम करवाना है — "),{t:"📞 Call करो",tel:1}]};
   /* jobs (documents वाला हिस्सा ऊपर निपट गया) */
   if(has(q,"नौकरी","job","भर्ती","vacancy","sarkari","सरकारी","फॉर्म निकले","new form","latest form","अधिसूचना"))
-    return {text:"💼 Latest Jobs section में SarkariNetwork के सबसे नए सरकारी form मिलते हैं — New Forms, Admit Card, Result और Answer Key, सब tabs में। योग्यता (10th / 12th / Graduate / Diploma-ITI) से filter भी कर सकते हो। सारे tools की तरह यह भी बिल्कुल FREE है!",actions:[toolAct("jobs","💼 Latest Jobs खोलो")]};
+    return {text:"💼 Latest Jobs section में सबसे नए सरकारी form मिलते हैं — New Forms, Admit Card, Result और Answer Key, सब tabs में। योग्यता (10th / 12th / Graduate / Diploma-ITI) से filter भी कर सकते हो। सारे tools की तरह यह भी बिल्कुल FREE है!",actions:[toolAct("jobs","💼 Latest Jobs खोलो")]};
   /* quiz */
   if(has(q,"quiz","क्विज़","gk","जीके","mock","मॉक","टेस्ट देना","practice"))
     return {text:"📝 Mock Test से GK practice करो — State-wise GK और latest vacancy pattern पर timer वाला test मिलेगा। Video GK Quiz अब Student Zone के Video Quiz tool में है।",actions:[toolAct("mocktest","📝 Mock Test खोलो")]};
