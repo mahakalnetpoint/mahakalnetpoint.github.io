@@ -5598,7 +5598,7 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       let poolOrder=[],poolPos=0,lastData=null;
       el.innerHTML=
       '<div id="r2DraftBar" style="display:none;background:#e9f7ee;border:1.5px solid #bfe6cb;border-radius:11px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.55;color:#14532d"><b>💾 पिछला भरा हुआ form अपने-आप वापस आ गया है</b> — सारी details वैसी की वैसी मिल गई हैं, काम वहीं से जारी करो। Photo/Signature file save नहीं होती — वो ख़ाली हों तो फिर से डाल दो।<div style="margin-top:8px"><button type="button" class="btn ghost sm" id="r2DraftClear">🗑️ Form साफ़ करो (नया शुरू करो)</button></div></div>'
-      +'<div class="secttl">👤 Personal Details</div>'
+      +'<div class="secttl">👤 Personal Information</div>'
       +'<div class="row">'+fld("नाम (Name) *",inp("r2Name","","text","placeholder='जैसे: Ankit Kumar'"))+fld("पद / Job Title (अगर हो)",inp("r2Title","","text","placeholder='जैसे: Computer Operator'"))+'</div>'
       +'<div class="row">'+fld("मोबाइल नंबर (Mobile)",inp("r2Mobile","","tel","placeholder='10-digit mobile'"))+fld("Mail ID (Email)",inp("r2Email","","email","placeholder='name@gmail.com'"))+'</div>'
       +'<div class="row">'+fld("Father Name",inp("r2Father","","text","placeholder='पिता का नाम'"))+fld("Mother Name",inp("r2Mother","","text","placeholder='माता का नाम'"))+'</div>'
@@ -5607,9 +5607,9 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       +fld("Address (पूरा पता)",inp("r2Addr","","text","placeholder='मकान / गली / गाँव / शहर'"))
       +'<div class="row">'+fld("District Name (जिला)",inp("r2Dist","","text","placeholder='जैसे: Bhiwani'"))+fld("State Name (राज्य)",inp("r2State","","text","placeholder='जैसे: Haryana'"))+'</div>'
       +'<div class="secttl">🎓 Education / Qualifications</div><div id="r2Quals"></div>'
-      +'<button type="button" class="btn ghost" id="r2AddQual">➕ Add Qualification</button>'
+      +'<button type="button" class="btn ghost" id="r2AddQual">⊕ Add More Qualification</button>'
       +'<div class="secttl">💼 Experience</div><div id="r2Exps"></div>'
-      +'<button type="button" class="btn ghost" id="r2AddExp">➕ Add More Experience</button>'
+      +'<button type="button" class="btn ghost" id="r2AddExp">⊕ Add Experience</button>'
       +'<div class="secttl">⭐ Skills</div>'
       +'<div class="row"><div class="fld" style="flex:2"><label>Skill लिखो और Add दबाओ (या comma लगाकर कई एक साथ)</label><input id="r2SkillIn" type="text" placeholder="जैसे: Typing, MS Excel, CSC Work" /></div>'
       +'<div class="fld" style="flex:0 0 auto"><label>&nbsp;</label><button type="button" class="btn grad" id="r2AddSkill">➕ Add Skill</button></div></div>'
@@ -5621,7 +5621,7 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       +'<div class="secttl">🖼️ Photo और Signature</div>'
       +'<div class="row">'+fld("Photo डालो (जिन designs में photo slot है, उनमें दिखेगी)",'<input id="r2Photo" type="file" accept="image/*" /><div class="upthumb" id="r2PhotoSt"></div>')
       +fld("Signature डालो (resume के नीचे sign की जगह)",'<input id="r2Sign" type="file" accept="image/*" /><div class="upthumb" id="r2SignSt"></div>')+'</div>'
-      +'<div class="actions"><button type="button" class="btn grad" id="r2Make" style="font-size:15.5px">🎨 Resume बनाओ — 10 Designs देखो</button></div>'
+      +'<div class="actions"><button type="button" class="btn grad" id="r2Make" style="font-size:15.5px">💾 Save Resume — 10 Designs देखो</button></div>'
       +'<div id="r2Msg"></div>'
       +'<div id="r2GalWrap" style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px"><b style="color:var(--navy);font-size:15px">🎨 Designs — <span id="r2GalCount"></span></b><button type="button" class="btn grad sm" id="r2Refresh">🔄 Refresh — और Samples दिखाओ</button></div>'
       +'<p style="font-size:12.5px;color:var(--muted);margin:6px 0 0">जो design पसंद आए उस पर <b>👁 Preview</b> दबाओ — बड़ा preview खुलेगा, वहाँ से PDF / JPG / Word download होगा।</p>'
@@ -9208,6 +9208,39 @@ onAuthStateChanged(auth,function(user){
  if(user){const nm=user.displayName||user.email;btn.textContent='👤 '+nm;lo.style.display='';f.style.display='none';st.innerHTML='✅ Tum <b>'+nm+'</b> ke naam se login ho. Yahi login Student Zone me bhi chalega.';}
  else{btn.textContent='👤 Login / Register';lo.style.display='none';f.style.display='';}
 });
+</script>
+
+<!-- App v16 parity: Welcome + Government Jobs + Resume photo design -->
+<style id="mnp-app-parity-style">
+#mnpWelcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#06245c,#0866e8);color:#fff;text-align:center;animation:mnpWelcomeOut .45s ease 1.55s forwards;font-family:system-ui,sans-serif}
+#mnpWelcome .mnp{font-size:64px;font-weight:900;letter-spacing:2px;animation:mnpPop .7s ease both}#mnpWelcome .name{font-size:28px;font-weight:800;animation:mnpPop .7s .15s ease both}#mnpWelcome .wel{margin-top:14px;font-size:22px;color:#ffe082;animation:mnpPop .7s .3s ease both}
+@keyframes mnpPop{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}@keyframes mnpWelcomeOut{to{opacity:0;visibility:hidden}}
+.mnp-govjobs{background:linear-gradient(135deg,#06245c,#0866e8);color:#fff;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 10px 28px rgba(9,43,96,.22)}
+.mnp-govjobs h3{margin:0;font-size:30px}.mnp-govjobs p{margin:4px 0 16px;color:#dbeafe}.mnp-govjobs .latest{background:#dbeafe;color:#172554;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.mnp-jobcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.mnp-jobcats button{border:0;border-radius:18px;padding:18px 10px;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.10)}
+.mnp-resume-sub{color:#2563eb;font-weight:700;margin-top:-6px}
+</style>
+<script id="mnp-app-parity-script">
+(function(){
+ if(!sessionStorage.getItem('mnpWelcomeShown')){sessionStorage.setItem('mnpWelcomeShown','1');var w=document.createElement('div');w.id='mnpWelcome';w.innerHTML='<div class="mnp">MNP</div><div class="name">Mahakal Net Point</div><div class="wel">Welcome</div>';document.body.appendChild(w);setTimeout(function(){w.remove()},2200)}
+ function govJobs(host){
+  if(!host||host.querySelector('.mnp-govjobs'))return;
+  var d=document.createElement('div');d.className='mnp-govjobs';
+  d.innerHTML='<h3>💼 Government Jobs</h3><p>Your Dream Job Awaits</p><div class="latest"><span>📣 Latest Govt. Jobs<br><small>Apply Today • Official Notification</small></span><span>➜</span></div><h4>Job Categories</h4><div class="mnp-jobcats">'+
+  [['🏛️ Central Govt. Jobs','#dbeafe','Central'],['🗺️ State Govt. Jobs','#e0f2fe','Haryana'],['🚆 Railway Jobs','#ffe4e6','Railway'],['🏦 Bank Jobs','#dcfce7','Bank'],['🛡️ Defence Jobs','#fef3c7','Defence'],['🪪 Admit Cards','#e0f2fe','Admit']].map(function(x){return '<button type="button" style="background:'+x[1]+'" data-mnp-jobcat="'+x[2]+'">'+x[0]+' ›</button>'}).join('')+'</div><button type="button" class="mnp-explore" style="width:100%;border:0;border-radius:999px;padding:14px;background:#06245c;color:#fff;font-weight:800">🔎 Explore More Jobs →</button>';
+  host.insertBefore(d,host.children[1]||null);
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-mnp-jobcat],.mnp-explore');if(!b)return;var q=b.dataset.mnpJobcat||'';var tab=[].slice.call(host.querySelectorAll('button')).find(function(x){return q==='Admit'&&/Admit Card/.test(x.textContent)});if(tab)tab.click();var input=host.querySelector('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]');if(input&&q&&q!=='Admit'){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}host.scrollIntoView({behavior:'smooth'})});
+ }
+ function decorate(){
+  var sec=document.getElementById('jobs-sec');if(sec){var h=sec.querySelector('h2');if(h)h.textContent='💼 Government Jobs';govJobs(sec)}
+  document.querySelectorAll('h1,h2,h3').forEach(function(h){
+   if(/Latest Jobs/.test(h.textContent)&&h.closest('section,main,div'))govJobs(h.parentElement);
+   if(/Resume Maker|Resume \/ CV/.test(h.textContent)&&!h.parentElement.querySelector('.mnp-resume-sub')){var p=document.createElement('p');p.className='mnp-resume-sub';p.textContent='Create Professional Resume Easily';h.insertAdjacentElement('afterend',p)}
+  });
+  document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Add Qualification')b.textContent='⊕ Add More Qualification';if(b.textContent.trim()==='Add Experience')b.textContent='⊕ Add Experience'});
+ }
+ decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>

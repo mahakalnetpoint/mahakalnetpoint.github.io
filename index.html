@@ -1573,7 +1573,40 @@ $("rsMake").addEventListener("click",function(){
 $("rsPrint").addEventListener("click",function(){
  var w=window.open("","_blank");
  if(!w){toastMsg("Popup allow करो, फिर Print दबाओ");return}
- w.document.write("<html><head><title>Resume</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h3{text-align:center;font-size:28px;margin:0}h4{color:#0b3d91;border-bottom:2px solid #ffd21f;margin:18px 0 6px}</style></head><body>"+$("resumePreview").innerHTML+"<script>window.onload=function(){window.print()}<\/script></body></html>");
+ w.document.write("<html><head><title>Resume</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h3{text-align:center;font-size:28px;margin:0}h4{color:#0b3d91;border-bottom:2px solid #ffd21f;margin:18px 0 6px}</style></head><body>"+$("resumePreview").innerHTML+"<script>window.onload=function(){window.print()}<\/script>
+<!-- App v16 parity: Welcome + Government Jobs + Resume photo design -->
+<style id="mnp-app-parity-style">
+#mnpWelcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#06245c,#0866e8);color:#fff;text-align:center;animation:mnpWelcomeOut .45s ease 1.55s forwards;font-family:system-ui,sans-serif}
+#mnpWelcome .mnp{font-size:64px;font-weight:900;letter-spacing:2px;animation:mnpPop .7s ease both}#mnpWelcome .name{font-size:28px;font-weight:800;animation:mnpPop .7s .15s ease both}#mnpWelcome .wel{margin-top:14px;font-size:22px;color:#ffe082;animation:mnpPop .7s .3s ease both}
+@keyframes mnpPop{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}@keyframes mnpWelcomeOut{to{opacity:0;visibility:hidden}}
+.mnp-govjobs{background:linear-gradient(135deg,#06245c,#0866e8);color:#fff;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 10px 28px rgba(9,43,96,.22)}
+.mnp-govjobs h3{margin:0;font-size:30px}.mnp-govjobs p{margin:4px 0 16px;color:#dbeafe}.mnp-govjobs .latest{background:#dbeafe;color:#172554;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.mnp-jobcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.mnp-jobcats button{border:0;border-radius:18px;padding:18px 10px;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.10)}
+.mnp-resume-sub{color:#2563eb;font-weight:700;margin-top:-6px}
+</style>
+<script id="mnp-app-parity-script">
+(function(){
+ if(!sessionStorage.getItem('mnpWelcomeShown')){sessionStorage.setItem('mnpWelcomeShown','1');var w=document.createElement('div');w.id='mnpWelcome';w.innerHTML='<div class="mnp">MNP</div><div class="name">Mahakal Net Point</div><div class="wel">Welcome</div>';document.body.appendChild(w);setTimeout(function(){w.remove()},2200)}
+ function govJobs(host){
+  if(!host||host.querySelector('.mnp-govjobs'))return;
+  var d=document.createElement('div');d.className='mnp-govjobs';
+  d.innerHTML='<h3>💼 Government Jobs</h3><p>Your Dream Job Awaits</p><div class="latest"><span>📣 Latest Govt. Jobs<br><small>Apply Today • Official Notification</small></span><span>➜</span></div><h4>Job Categories</h4><div class="mnp-jobcats">'+
+  [['🏛️ Central Govt. Jobs','#dbeafe','Central'],['🗺️ State Govt. Jobs','#e0f2fe','Haryana'],['🚆 Railway Jobs','#ffe4e6','Railway'],['🏦 Bank Jobs','#dcfce7','Bank'],['🛡️ Defence Jobs','#fef3c7','Defence'],['🪪 Admit Cards','#e0f2fe','Admit']].map(function(x){return '<button type="button" style="background:'+x[1]+'" data-mnp-jobcat="'+x[2]+'">'+x[0]+' ›</button>'}).join('')+'</div><button type="button" class="mnp-explore" style="width:100%;border:0;border-radius:999px;padding:14px;background:#06245c;color:#fff;font-weight:800">🔎 Explore More Jobs →</button>';
+  host.insertBefore(d,host.children[1]||null);
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-mnp-jobcat],.mnp-explore');if(!b)return;var q=b.dataset.mnpJobcat||'';var tab=[].slice.call(host.querySelectorAll('button')).find(function(x){return q==='Admit'&&/Admit Card/.test(x.textContent)});if(tab)tab.click();var input=host.querySelector('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]');if(input&&q&&q!=='Admit'){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}host.scrollIntoView({behavior:'smooth'})});
+ }
+ function decorate(){
+  var sec=document.getElementById('jobs-sec');if(sec){var h=sec.querySelector('h2');if(h)h.textContent='💼 Government Jobs';govJobs(sec)}
+  document.querySelectorAll('h1,h2,h3').forEach(function(h){
+   if(/Latest Jobs/.test(h.textContent)&&h.closest('section,main,div'))govJobs(h.parentElement);
+   if(/Resume Maker|Resume \/ CV/.test(h.textContent)&&!h.parentElement.querySelector('.mnp-resume-sub')){var p=document.createElement('p');p.className='mnp-resume-sub';p.textContent='Create Professional Resume Easily';h.insertAdjacentElement('afterend',p)}
+  });
+  document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Add Qualification')b.textContent='⊕ Add More Qualification';if(b.textContent.trim()==='Add Experience')b.textContent='⊕ Add Experience'});
+ }
+ decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body></html>");
  w.document.close();
 });
 
