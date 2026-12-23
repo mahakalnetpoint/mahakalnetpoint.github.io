@@ -421,7 +421,7 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 <label>Email<input id="rsEmail" inputmode="email"></label>
 <label>पता<input id="rsAddr" placeholder="गाँव/शहर, जिला, राज्य"></label>
 <label>जन्म तिथि<input id="rsDob" placeholder="जैसे: 31/10/2004"></label>
-<label>शिक्षा (हर line में एक)<textarea id="rsEdu" rows="3" placeholder="12th — CBSE Board, 2023&#10;10th — HBSE Board, 2020"></textarea></label>
+<div style="grid-column:1/-1"><b>🎓 Education / Qualifications</b><div id="rsQuals"></div><button class="sz-btn blue" id="rsAddQual" type="button">➕ Add Qualification</button></div>
 <label>अनुभव / Skills<textarea id="rsExp" rows="3" placeholder="Computer Operator — CSC work, 3 साल&#10;MS Word, Excel, Hindi/English Typing"></textarea></label>
 </div>
 <button class="sz-btn blue" id="rsMake" type="button">📄 Resume बनाओ</button>
@@ -1485,6 +1485,22 @@ function setDocTab(v){
 document.querySelectorAll("#docTabs button").forEach(function(b){b.addEventListener("click",function(){setDocTab(b.dataset.v)})});
 document.querySelectorAll("[data-doctab]").forEach(function(a){a.addEventListener("click",function(){setDocTab(a.dataset.doctab)})});
 
+/* Resume qualifications — website jaisa Add Qualification */
+function rsQualBlock(course){
+ var d=document.createElement("div");d.className="rsqual";d.style.cssText="background:#eaf3ff;border:1.5px solid #c7ddff;border-radius:14px;padding:12px;margin:10px 0";
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>🎓 Qualification</b><button type="button" class="rsqRemove" style="color:#d90429;background:none;border:0;font-weight:700;cursor:pointer">✕ Remove</button></div>'
+ +'<label>Class / Course<input class="qCourse" value="'+esc(course)+'"></label>'
+ +'<label>Board / University<input class="qBoard" placeholder="जैसे: HBSE Board / University का नाम"></label>'
+ +'<label>School / College<input class="qSchool" placeholder="School / College का नाम"></label>'
+ +'<label>Passing Year (कब पास किया)<input class="qYear" inputmode="numeric" placeholder="जैसे: 2023"></label>'
+ +'<label>Percentage / Marks<input class="qMarks" placeholder="जैसे: 67.80%"></label>';
+ d.querySelector(".rsqRemove").addEventListener("click",function(){if(document.querySelectorAll("#rsQuals .rsqual").length<=1){toastMsg("कम से कम एक qualification रखो");return}d.remove()});
+ return d;
+}
+(function(){var box=$("rsQuals");if(!box)return;box.appendChild(rsQualBlock("10th"));box.appendChild(rsQualBlock("12th"));
+ var next=["Graduate (BA / BSc / BCom)","Post Graduate (MA / MSc / MCom)","Diploma","ITI","Computer Course","Other Qualification"];
+ $("rsAddQual").addEventListener("click",function(){var n=document.querySelectorAll("#rsQuals .rsqual").length;box.appendChild(rsQualBlock(next[Math.min(Math.max(n-2,0),next.length-1)]));toastMsg("Qualification add हो गई — Board/University, Year, Percentage भरो")});})();
+
 /* Resume */
 $("rsMake").addEventListener("click",function(){
  var name=$("rsName").value.trim();
@@ -1493,7 +1509,8 @@ $("rsMake").addEventListener("click",function(){
  var contact=[$("rsMobile").value.trim(),$("rsEmail").value.trim(),$("rsAddr").value.trim()].filter(Boolean).map(esc).join(" • ");
  var html="<h3>"+esc(name)+"</h3>";
  if(contact)html+='<p style="text-align:center">'+contact+"</p>";
- if($("rsEdu").value.trim())html+="<h4>🎓 शिक्षा (Education)</h4><p>"+lines("rsEdu")+"</p>";
+ var quals=[];document.querySelectorAll("#rsQuals .rsqual").forEach(function(b){var g=function(c){var n=b.querySelector(c);return n?n.value.trim():""};var course=g(".qCourse"),board=g(".qBoard"),school=g(".qSchool"),year=g(".qYear"),marks=g(".qMarks");if(board||school||year||marks)quals.push("• "+esc(course||"Qualification")+(board?" — "+esc(board):"")+(school?", "+esc(school):"")+(year?" ("+esc(year)+")":"")+(marks?" — "+esc(marks):""))});
+ if(quals.length)html+="<h4>🎓 शिक्षा (Education)</h4><p>"+quals.join("<br>")+"</p>";
  if($("rsExp").value.trim())html+="<h4>💼 अनुभव और Skills</h4><p>"+lines("rsExp")+"</p>";
  html+="<h4>👤 Personal Details</h4><p>";
  if($("rsFather").value.trim())html+="पिता का नाम: "+esc($("rsFather").value.trim())+"<br>";
