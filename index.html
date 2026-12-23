@@ -130,6 +130,25 @@ html,body{overflow-x:hidden;max-width:100%}img,canvas,video,iframe{max-width:100
 .palette button.done{background:#159947;color:#fff}.palette button.cur{border-color:#e11d2e;border-width:3px}
 .review{border-bottom:1px solid #eef2f8;padding:12px 2px;line-height:1.6}
 canvas.sheet{max-width:100%;border:2px solid #cfe2f7;border-radius:12px;margin-top:14px;background:#fff}
+
+/* Resume Maker photo design */
+.rs-wrap{background:#f2f7ff;border-radius:22px;padding:14px;max-width:760px;margin:0 auto}
+.rs-card{background:#fff;border:1.5px solid #dce7f7;border-radius:20px;padding:18px;margin:0 0 16px;box-shadow:0 4px 16px rgba(9,43,96,.08)}
+.rs-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rs-ic{width:46px;height:46px;border-radius:50%;background:#0866e8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 46px}
+.rs-head b{font-size:19px;color:#092b60;display:block}
+.rs-head span{font-size:14px;color:#5a6b84}
+.rs-field{width:100%;box-sizing:border-box;background:#f7faff;border:1.5px solid #d6e2f2;border-radius:26px;padding:13px 17px;font-size:15px;margin:5px 0;color:#14233f}
+.rs-row{display:flex;gap:10px}.rs-row .rs-field{flex:1;min-width:0}
+.rs-qual{background:#eaf3ff;border:1.5px solid #c7ddff;border-radius:16px;padding:10px;margin:10px 0}
+.rs-qual .rs-row{align-items:center}
+.rs-x{width:34px;height:34px;border-radius:50%;background:#d6e8ff;color:#0866e8;border:0;font-weight:800;cursor:pointer;flex:0 0 34px}
+.rs-dashed{width:100%;background:#eaf3ff;border:2px dashed #8fb8f5;color:#0866e8;border-radius:16px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px}
+.rs-chip{display:inline-flex;align-items:center;gap:8px;background:#e3edfc;border:1.5px solid #c7ddff;color:#092b60;border-radius:24px;padding:9px 15px;margin:4px;font-weight:700;font-size:14px}
+.rs-chip button{background:none;border:0;color:#092b60;font-weight:800;cursor:pointer}
+.rs-addskill{background:#dceBff;border:0;color:#0866e8;border-radius:24px;padding:12px 16px;font-weight:800;cursor:pointer;white-space:nowrap}
+.rs-save{width:100%;background:linear-gradient(90deg,#0866e8,#0a55c4);color:#fff;border:0;border-radius:30px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(8,102,232,.35)}
+@media(max-width:560px){.rs-row{flex-wrap:wrap}.rs-qual .rs-row{flex-wrap:nowrap}.rs-qual .rs-field{padding:11px 10px;font-size:13px}}
 #resumePreview{background:#fff;border:2px solid #0b2a5b;border-radius:8px;padding:28px;margin-top:16px;line-height:1.65;color:#111}
 #resumePreview h3{text-align:center;font-size:27px}#resumePreview h4{margin:16px 0 6px;color:#0b3d91;border-bottom:2px solid #ffd21f}
 @media(max-width:560px){.sz-sec{padding:15px}.sz-sec h2{font-size:21px}.sz-form{grid-template-columns:1fr}.jobrow{flex-wrap:wrap}.jobrow a{margin-left:38px}.stage .q{font-size:20px}.opt{font-size:16px}}
@@ -414,19 +433,31 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 </div>
 
 <div id="doc-resume">
-<div class="sz-form">
-<label>नाम *<input id="rsName" placeholder="जैसे: Ankit"></label>
-<label>पिता का नाम<input id="rsFather"></label>
-<label>Mobile<input id="rsMobile" inputmode="tel"></label>
-<label>Email<input id="rsEmail" inputmode="email"></label>
-<label>पता<input id="rsAddr" placeholder="गाँव/शहर, जिला, राज्य"></label>
-<label>जन्म तिथि<input id="rsDob" placeholder="जैसे: 31/10/2004"></label>
-<div style="grid-column:1/-1"><b>🎓 Education / Qualifications</b><div id="rsQuals"></div><button class="sz-btn blue" id="rsAddQual" type="button">➕ Add Qualification</button></div>
-<label>अनुभव / Skills<textarea id="rsExp" rows="3" placeholder="Computer Operator — CSC work, 3 साल&#10;MS Word, Excel, Hindi/English Typing"></textarea></label>
+<div class="rs-wrap">
+<div class="rs-card"><div class="rs-head"><div class="rs-ic">👤</div><div><b>Personal Information</b><span>Enter your basic details</span></div></div>
+<input class="rs-field" id="rsName" placeholder="👤   Full Name *">
+<input class="rs-field" id="rsMobile" inputmode="tel" placeholder="📞   Mobile Number *">
+<input class="rs-field" id="rsEmail" inputmode="email" placeholder="✉️   Email Address *">
+<div class="rs-row"><input class="rs-field" id="rsAddr" placeholder="📍   Address (Short) *" style="flex:1.6"><input class="rs-field" id="rsState" placeholder="📍   State  ▾"></div>
+<input class="rs-field" id="rsDistrict" placeholder="🏛️   District *  ▾">
+<div class="rs-row"><input class="rs-field" id="rsFather" placeholder="Father's Name"><input class="rs-field" id="rsDob" placeholder="Date of Birth (e.g. 31/10/2004)"></div>
 </div>
-<button class="sz-btn blue" id="rsMake" type="button">📄 Resume बनाओ</button>
-<button class="sz-btn" id="rsPrint" type="button" style="display:none">🖨️ Print / PDF Save करो</button>
+<div class="rs-card"><div class="rs-head"><div class="rs-ic">🎓</div><div><b>Education</b><span>Add your educational qualifications</span></div></div>
+<div id="rsQuals"></div>
+<button class="rs-dashed" id="rsAddQual" type="button">⊕&nbsp;&nbsp;Add More Qualification</button>
+</div>
+<div class="rs-card"><div class="rs-head"><div class="rs-ic">💼</div><div><b>Experience</b><span>Add your work experience (if any)</span></div></div>
+<div id="rsExps"></div>
+<button class="rs-dashed" id="rsAddExp" type="button">⊕&nbsp;&nbsp;Add Experience</button>
+</div>
+<div class="rs-card"><div class="rs-head"><div class="rs-ic">⚙️</div><div><b>Skills</b><span>Add your skills (Optional)</span></div></div>
+<div id="rsSkills"></div>
+<div class="rs-row" style="align-items:center"><input class="rs-field" id="rsSkillIn" placeholder="Type a skill"><button class="rs-addskill" id="rsAddSkill" type="button">+ Add Skill</button></div>
+</div>
+<button class="rs-save" id="rsMake" type="button">💾&nbsp;&nbsp;Save Resume</button>
+<button class="sz-btn" id="rsPrint" type="button" style="display:none;margin-top:10px">🖨️ Print / PDF Save करो</button>
 <div id="resumePreview" style="display:none"></div>
+</div>
 </div>
 
 <div id="doc-passport" style="display:none">
@@ -1487,31 +1518,51 @@ document.querySelectorAll("[data-doctab]").forEach(function(a){a.addEventListene
 
 /* Resume qualifications — website jaisa Add Qualification */
 function rsQualBlock(course){
- var d=document.createElement("div");d.className="rsqual";d.style.cssText="background:#eaf3ff;border:1.5px solid #c7ddff;border-radius:14px;padding:12px;margin:10px 0";
- d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>🎓 Qualification</b><button type="button" class="rsqRemove" style="color:#d90429;background:none;border:0;font-weight:700;cursor:pointer">✕ Remove</button></div>'
- +'<label>Class / Course<input class="qCourse" value="'+esc(course)+'"></label>'
- +'<label>Board / University<input class="qBoard" placeholder="जैसे: HBSE Board / University का नाम"></label>'
- +'<label>School / College<input class="qSchool" placeholder="School / College का नाम"></label>'
- +'<label>Passing Year (कब पास किया)<input class="qYear" inputmode="numeric" placeholder="जैसे: 2023"></label>'
- +'<label>Percentage / Marks<input class="qMarks" placeholder="जैसे: 67.80%"></label>';
- d.querySelector(".rsqRemove").addEventListener("click",function(){if(document.querySelectorAll("#rsQuals .rsqual").length<=1){toastMsg("कम से कम एक qualification रखो");return}d.remove()});
+ var d=document.createElement("div");d.className="rsqual rs-qual";
+ d.innerHTML='<div class="rs-row"><input class="rs-field qCourse" value="'+esc(course)+'" style="flex:1.25"><input class="rs-field qYear" inputmode="numeric" placeholder="📅 Year" style="flex:.8"><input class="rs-field qMarks" placeholder="★ Percentage"><button type="button" class="rs-x rsqRemove">✕</button></div>'
+ +'<input class="rs-field qBoard" placeholder="Board / University (e.g. HBSE, CBSE)">'
+ +'<input class="rs-field qSchool" placeholder="School / College Name">';
+ d.querySelector(".rsqRemove").addEventListener("click",function(){if(document.querySelectorAll("#rsQuals .rsqual").length<=1){toastMsg("At least one qualification is required");return}d.remove()});
  return d;
 }
-(function(){var box=$("rsQuals");if(!box)return;box.appendChild(rsQualBlock("10th"));box.appendChild(rsQualBlock("12th"));
- var next=["Graduate (BA / BSc / BCom)","Post Graduate (MA / MSc / MCom)","Diploma","ITI","Computer Course","Other Qualification"];
- $("rsAddQual").addEventListener("click",function(){var n=document.querySelectorAll("#rsQuals .rsqual").length;box.appendChild(rsQualBlock(next[Math.min(Math.max(n-2,0),next.length-1)]));toastMsg("Qualification add हो गई — Board/University, Year, Percentage भरो")});})();
+function rsExpBlock(){
+ var d=document.createElement("div");d.className="rsexp rs-qual";d.style.background="#f7faff";
+ d.innerHTML='<div class="rs-row" style="align-items:center"><b style="flex:1;color:#092b60">💼 Experience</b><button type="button" class="rs-x rseRemove">✕</button></div>'
+ +'<input class="rs-field eTitle" placeholder="Job Title (e.g. Computer Operator)">'
+ +'<input class="rs-field eCompany" placeholder="Company / Shop Name">'
+ +'<input class="rs-field eYears" placeholder="Years (e.g. 3 Years)">';
+ d.querySelector(".rseRemove").addEventListener("click",function(){d.remove()});
+ return d;
+}
+var rsSkillList=["Communication","MS Office","Typing"];
+function rsRenderSkills(){
+ var box=$("rsSkills");if(!box)return;box.innerHTML="";
+ rsSkillList.forEach(function(sk,i){var c=document.createElement("span");c.className="rs-chip";c.textContent=sk;
+  var b=document.createElement("button");b.type="button";b.textContent="✕";
+  b.addEventListener("click",function(){rsSkillList.splice(i,1);rsRenderSkills()});c.appendChild(b);box.appendChild(c)});
+}
+(function(){var box=$("rsQuals");if(!box)return;box.appendChild(rsQualBlock("12th Pass"));
+ var next=["10th Pass","Graduate","Post Graduate","Diploma","ITI","Computer Course","Other Qualification"];
+ $("rsAddQual").addEventListener("click",function(){var n=document.querySelectorAll("#rsQuals .rsqual").length;box.appendChild(rsQualBlock(next[Math.min(Math.max(n-1,0),next.length-1)]));toastMsg("Qualification added — fill Year and Percentage")});
+ $("rsAddExp").addEventListener("click",function(){$("rsExps").appendChild(rsExpBlock());toastMsg("Experience added")});
+ rsRenderSkills();
+ $("rsAddSkill").addEventListener("click",function(){var v=$("rsSkillIn").value.trim();if(!v){toastMsg("Type a skill first");return}if(rsSkillList.indexOf(v)<0)rsSkillList.push(v);$("rsSkillIn").value="";rsRenderSkills()});
+})();
 
 /* Resume */
 $("rsMake").addEventListener("click",function(){
  var name=$("rsName").value.trim();
  if(!name){toastMsg("पहले अपना नाम लिखो");$("rsName").focus();return}
  function lines(id){return esc($(id).value.trim()).replace(/\n/g,"<br>")}
- var contact=[$("rsMobile").value.trim(),$("rsEmail").value.trim(),$("rsAddr").value.trim()].filter(Boolean).map(esc).join(" • ");
+ var addrFull=[$("rsAddr").value.trim(),$("rsDistrict").value.trim(),$("rsState").value.trim()].filter(Boolean).join(", ");
+ var contact=[$("rsMobile").value.trim(),$("rsEmail").value.trim(),addrFull].filter(Boolean).map(esc).join(" • ");
  var html="<h3>"+esc(name)+"</h3>";
  if(contact)html+='<p style="text-align:center">'+contact+"</p>";
  var quals=[];document.querySelectorAll("#rsQuals .rsqual").forEach(function(b){var g=function(c){var n=b.querySelector(c);return n?n.value.trim():""};var course=g(".qCourse"),board=g(".qBoard"),school=g(".qSchool"),year=g(".qYear"),marks=g(".qMarks");if(board||school||year||marks)quals.push("• "+esc(course||"Qualification")+(board?" — "+esc(board):"")+(school?", "+esc(school):"")+(year?" ("+esc(year)+")":"")+(marks?" — "+esc(marks):""))});
  if(quals.length)html+="<h4>🎓 शिक्षा (Education)</h4><p>"+quals.join("<br>")+"</p>";
- if($("rsExp").value.trim())html+="<h4>💼 अनुभव और Skills</h4><p>"+lines("rsExp")+"</p>";
+ var exps=[];document.querySelectorAll("#rsExps .rsexp").forEach(function(b){var g=function(c){var n=b.querySelector(c);return n?n.value.trim():""};var t=g(".eTitle"),co=g(".eCompany"),y=g(".eYears");if(t||co||y)exps.push("• "+esc(t||"Experience")+(co?" — "+esc(co):"")+(y?" ("+esc(y)+")":""))});
+ if(exps.length)html+="<h4>💼 Experience</h4><p>"+exps.join("<br>")+"</p>";
+ if(rsSkillList.length)html+="<h4>⚙️ Skills</h4><p>"+rsSkillList.map(esc).join(", ")+"</p>";
  html+="<h4>👤 Personal Details</h4><p>";
  if($("rsFather").value.trim())html+="पिता का नाम: "+esc($("rsFather").value.trim())+"<br>";
  if($("rsDob").value.trim())html+="जन्म तिथि: "+esc($("rsDob").value.trim())+"<br>";
@@ -3257,14 +3308,23 @@ function renderDocs(){
  $('docChips').innerHTML=tabs.map(t=>'<button class="chip'+(docTab===t[0]?' on':'')+'" onclick="docTab=\''+t[0]+'\';renderDocs()">'+t[1]+'</button>').join('');
  const v=$('docView');
  if(docTab==='resume'){
-  v.innerHTML='<label class="alabel">Poora Naam</label><input class="ainput" id="rName" placeholder="Naam">'
-  +'<label class="alabel">Mobile</label><input class="ainput" id="rMobile" placeholder="Mobile number">'
-  +'<label class="alabel">Email</label><input class="ainput" id="rEmail" placeholder="Email">'
-  +'<label class="alabel">Pata</label><input class="ainput" id="rAddr" placeholder="Gaon, Jila, Rajya">'
-  +'<label class="alabel">Padhai (Qualification)</label><textarea class="atext" id="rQual" rows="3" placeholder="10th — HBSE, 2020&#10;12th — CBSE, 2023"></textarea>'
-  +'<label class="alabel">Anubhav / Kaam</label><textarea class="atext" id="rExp" rows="3" placeholder="Computer Operator — 3 saal"></textarea>'
-  +'<label class="alabel">Skills</label><input class="ainput" id="rSkill" placeholder="Computer, Typing, Online Form">'
-  +'<button class="abtn green" onclick="makeResume()">📄 Resume Banao</button><div id="resumeOut"></div>';
+  v.innerHTML='<div class="rs-wrap">'
+  +'<div class="rs-card"><div class="rs-head"><div class="rs-ic">👤</div><div><b>Personal Information</b><span>Enter your basic details</span></div></div>'
+  +'<input class="rs-field" id="rName" placeholder="👤   Full Name *">'
+  +'<input class="rs-field" id="rMobile" placeholder="📞   Mobile Number *">'
+  +'<input class="rs-field" id="rEmail" placeholder="✉️   Email Address *">'
+  +'<div class="rs-row"><input class="rs-field" id="rAddr" placeholder="📍   Address (Short) *" style="flex:1.6"><input class="rs-field" id="rState" placeholder="📍   State  ▾"></div>'
+  +'<input class="rs-field" id="rDistrict" placeholder="🏛️   District *  ▾"></div>'
+  +'<div class="rs-card"><div class="rs-head"><div class="rs-ic">🎓</div><div><b>Education</b><span>Add your educational qualifications</span></div></div>'
+  +'<div id="rQuals"></div><button class="rs-dashed" type="button" onclick="rAddQual()">⊕&nbsp;&nbsp;Add More Qualification</button></div>'
+  +'<div class="rs-card"><div class="rs-head"><div class="rs-ic">💼</div><div><b>Experience</b><span>Add your work experience (if any)</span></div></div>'
+  +'<div id="rExps"></div><button class="rs-dashed" type="button" onclick="rAddExp()">⊕&nbsp;&nbsp;Add Experience</button></div>'
+  +'<div class="rs-card"><div class="rs-head"><div class="rs-ic">⚙️</div><div><b>Skills</b><span>Add your skills (Optional)</span></div></div>'
+  +'<div id="rSkills"></div><div class="rs-row" style="align-items:center"><input class="rs-field" id="rSkillIn" placeholder="Type a skill"><button class="rs-addskill" type="button" onclick="rAddSkill()">+ Add Skill</button></div></div>'
+  +'<button class="rs-save" type="button" onclick="makeResume()">💾&nbsp;&nbsp;Save Resume</button><div id="resumeOut"></div></div>';
+  rSkillList=["Communication","MS Office","Typing"];
+  document.getElementById('rQuals').appendChild(rQualBlock('12th Pass'));
+  rRenderSkills();
  }else if(docTab==='passport'){
   v.innerHTML='<p>Photo chuno, passport size ki 8 copy wali sheet yahin banegi. Photo kahin upload nahi hoti.</p>'
   +'<input class="ainput" type="file" accept="image/*" id="ppFile2" onchange="makePassport(this)">'
@@ -3294,14 +3354,47 @@ function renderDocs(){
   +'<button class="abtn green" onclick="makeBill()">🧾 Bill Banao</button><div id="billOut"></div>';
  }
 }
+let rSkillList=["Communication","MS Office","Typing"];
+function rQualBlock(course){
+ const d=document.createElement('div');d.className='rqual rs-qual';
+ d.innerHTML='<div class="rs-row"><input class="rs-field qCourse" value="'+esc(course)+'" style="flex:1.25"><input class="rs-field qYear" inputmode="numeric" placeholder="📅 Year" style="flex:.8"><input class="rs-field qMarks" placeholder="★ Percentage"><button type="button" class="rs-x">✕</button></div>'
+ +'<input class="rs-field qBoard" placeholder="Board / University (e.g. HBSE, CBSE)">'
+ +'<input class="rs-field qSchool" placeholder="School / College Name">';
+ d.querySelector('.rs-x').addEventListener('click',function(){if(document.querySelectorAll('#rQuals .rqual').length<=1)return;d.remove()});
+ return d;
+}
+function rAddQual(){const next=["10th Pass","Graduate","Post Graduate","Diploma","ITI","Computer Course","Other Qualification"];
+ const n=document.querySelectorAll('#rQuals .rqual').length;
+ document.getElementById('rQuals').appendChild(rQualBlock(next[Math.min(Math.max(n-1,0),next.length-1)]));}
+function rAddExp(){const d=document.createElement('div');d.className='rexp rs-qual';d.style.background='#f7faff';
+ d.innerHTML='<div class="rs-row" style="align-items:center"><b style="flex:1;color:#092b60">💼 Experience</b><button type="button" class="rs-x">✕</button></div>'
+ +'<input class="rs-field eTitle" placeholder="Job Title (e.g. Computer Operator)">'
+ +'<input class="rs-field eCompany" placeholder="Company / Shop Name">'
+ +'<input class="rs-field eYears" placeholder="Years (e.g. 3 Years)">';
+ d.querySelector('.rs-x').addEventListener('click',function(){d.remove()});
+ document.getElementById('rExps').appendChild(d);}
+function rRenderSkills(){const box=document.getElementById('rSkills');if(!box)return;box.innerHTML='';
+ rSkillList.forEach(function(sk,i){const c=document.createElement('span');c.className='rs-chip';c.textContent=sk;
+ const b=document.createElement('button');b.type='button';b.textContent='✕';
+ b.addEventListener('click',function(){rSkillList.splice(i,1);rRenderSkills()});c.appendChild(b);box.appendChild(c)});}
+function rAddSkill(){const inp=document.getElementById('rSkillIn');const v=inp.value.trim();if(!v)return;
+ if(rSkillList.indexOf(v)<0)rSkillList.push(v);inp.value='';rRenderSkills();}
 function makeResume(){
- const g=id=>esc($(id).value);
- $('resumeOut').innerHTML='<div class="acard" id="resumeCard" style="font-family:Georgia,serif">'
+ const g=id=>esc($(id).value.trim());
+ if(!$('rName').value.trim()){alert('Enter your full name');return;}
+ const addr=[$('rAddr').value.trim(),$('rDistrict').value.trim(),$('rState').value.trim()].filter(Boolean).join(', ');
+ const quals=[];document.querySelectorAll('#rQuals .rqual').forEach(function(b){const q=c=>{const n=b.querySelector(c);return n?n.value.trim():''};
+  const course=q('.qCourse'),board=q('.qBoard'),school=q('.qSchool'),year=q('.qYear'),marks=q('.qMarks');
+  if(board||school||year||marks)quals.push('• '+esc(course||'Qualification')+(board?' — '+esc(board):'')+(school?', '+esc(school):'')+(year?' ('+esc(year)+')':'')+(marks?' — '+esc(marks):''));});
+ const exps=[];document.querySelectorAll('#rExps .rexp').forEach(function(b){const q=c=>{const n=b.querySelector(c);return n?n.value.trim():''};
+  const t=q('.eTitle'),co=q('.eCompany'),y=q('.eYears');
+  if(t||co||y)exps.push('• '+esc(t||'Experience')+(co?' — '+esc(co):'')+(y?' ('+esc(y)+')':''));});
+ $('resumeOut').innerHTML='<div class="acard" id="resumeCard" style="font-family:Georgia,serif;margin-top:14px">'
  +'<h2 style="text-align:center;margin:4px">'+g('rName')+'</h2>'
- +'<p style="text-align:center">'+g('rMobile')+( $('rEmail').value?' | '+g('rEmail'):'')+'<br>'+g('rAddr')+'</p><hr>'
- +'<h3>Padhai</h3><p>'+g('rQual').replace(/\n/g,'<br>')+'</p>'
- +'<h3>Anubhav</h3><p>'+g('rExp').replace(/\n/g,'<br>')+'</p>'
- +'<h3>Skills</h3><p>'+g('rSkill')+'</p></div>'
+ +'<p style="text-align:center">'+g('rMobile')+($('rEmail').value?' | '+g('rEmail'):'')+'<br>'+esc(addr)+'</p><hr>'
+ +(quals.length?'<h3>Education</h3><p>'+quals.join('<br>')+'</p>':'')
+ +(exps.length?'<h3>Experience</h3><p>'+exps.join('<br>')+'</p>':'')
+ +(rSkillList.length?'<h3>Skills</h3><p>'+rSkillList.map(esc).join(', ')+'</p>':'')+'</div>'
  +'<button class="abtn" onclick="printHtml(document.getElementById(\'resumeCard\').outerHTML)">🖨️ Print / PDF Save Karo</button>';
 }
 function printHtml(html){
