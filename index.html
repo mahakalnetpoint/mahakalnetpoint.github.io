@@ -1573,40 +1573,7 @@ $("rsMake").addEventListener("click",function(){
 $("rsPrint").addEventListener("click",function(){
  var w=window.open("","_blank");
  if(!w){toastMsg("Popup allow करो, फिर Print दबाओ");return}
- w.document.write("<html><head><title>Resume</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h3{text-align:center;font-size:28px;margin:0}h4{color:#0b3d91;border-bottom:2px solid #ffd21f;margin:18px 0 6px}</style></head><body>"+$("resumePreview").innerHTML+"<script>window.onload=function(){window.print()}<\/script>
-<!-- App v16 parity: Welcome + Government Jobs + Resume photo design -->
-<style id="mnp-app-parity-style">
-#mnpWelcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#06245c,#0866e8);color:#fff;text-align:center;animation:mnpWelcomeOut .45s ease 1.55s forwards;font-family:system-ui,sans-serif}
-#mnpWelcome .mnp{font-size:64px;font-weight:900;letter-spacing:2px;animation:mnpPop .7s ease both}#mnpWelcome .name{font-size:28px;font-weight:800;animation:mnpPop .7s .15s ease both}#mnpWelcome .wel{margin-top:14px;font-size:22px;color:#ffe082;animation:mnpPop .7s .3s ease both}
-@keyframes mnpPop{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}@keyframes mnpWelcomeOut{to{opacity:0;visibility:hidden}}
-.mnp-govjobs{background:linear-gradient(135deg,#06245c,#0866e8);color:#fff;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 10px 28px rgba(9,43,96,.22)}
-.mnp-govjobs h3{margin:0;font-size:30px}.mnp-govjobs p{margin:4px 0 16px;color:#dbeafe}.mnp-govjobs .latest{background:#dbeafe;color:#172554;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.mnp-jobcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.mnp-jobcats button{border:0;border-radius:18px;padding:18px 10px;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.10)}
-.mnp-resume-sub{color:#2563eb;font-weight:700;margin-top:-6px}
-</style>
-<script id="mnp-app-parity-script">
-(function(){
- if(!sessionStorage.getItem('mnpWelcomeShown')){sessionStorage.setItem('mnpWelcomeShown','1');var w=document.createElement('div');w.id='mnpWelcome';w.innerHTML='<div class="mnp">MNP</div><div class="name">Mahakal Net Point</div><div class="wel">Welcome</div>';document.body.appendChild(w);setTimeout(function(){w.remove()},2200)}
- function govJobs(host){
-  if(!host||host.querySelector('.mnp-govjobs'))return;
-  var d=document.createElement('div');d.className='mnp-govjobs';
-  d.innerHTML='<h3>💼 Government Jobs</h3><p>Your Dream Job Awaits</p><div class="latest"><span>📣 Latest Govt. Jobs<br><small>Apply Today • Official Notification</small></span><span>➜</span></div><h4>Job Categories</h4><div class="mnp-jobcats">'+
-  [['🏛️ Central Govt. Jobs','#dbeafe','Central'],['🗺️ State Govt. Jobs','#e0f2fe','Haryana'],['🚆 Railway Jobs','#ffe4e6','Railway'],['🏦 Bank Jobs','#dcfce7','Bank'],['🛡️ Defence Jobs','#fef3c7','Defence'],['🪪 Admit Cards','#e0f2fe','Admit']].map(function(x){return '<button type="button" style="background:'+x[1]+'" data-mnp-jobcat="'+x[2]+'">'+x[0]+' ›</button>'}).join('')+'</div><button type="button" class="mnp-explore" style="width:100%;border:0;border-radius:999px;padding:14px;background:#06245c;color:#fff;font-weight:800">🔎 Explore More Jobs →</button>';
-  host.insertBefore(d,host.children[1]||null);
-  d.addEventListener('click',function(e){var b=e.target.closest('[data-mnp-jobcat],.mnp-explore');if(!b)return;var q=b.dataset.mnpJobcat||'';var tab=[].slice.call(host.querySelectorAll('button')).find(function(x){return q==='Admit'&&/Admit Card/.test(x.textContent)});if(tab)tab.click();var input=host.querySelector('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]');if(input&&q&&q!=='Admit'){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}host.scrollIntoView({behavior:'smooth'})});
- }
- function decorate(){
-  var sec=document.getElementById('jobs-sec');if(sec){var h=sec.querySelector('h2');if(h)h.textContent='💼 Government Jobs';govJobs(sec)}
-  document.querySelectorAll('h1,h2,h3').forEach(function(h){
-   if(/Latest Jobs/.test(h.textContent)&&h.closest('section,main,div'))govJobs(h.parentElement);
-   if(/Resume Maker|Resume \/ CV/.test(h.textContent)&&!h.parentElement.querySelector('.mnp-resume-sub')){var p=document.createElement('p');p.className='mnp-resume-sub';p.textContent='Create Professional Resume Easily';h.insertAdjacentElement('afterend',p)}
-  });
-  document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Add Qualification')b.textContent='⊕ Add More Qualification';if(b.textContent.trim()==='Add Experience')b.textContent='⊕ Add Experience'});
- }
- decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-</body></html>");
+ w.document.write("<html><head><title>Resume</title><style>body{font-family:system-ui,sans-serif;padding:34px;line-height:1.65;color:#111}h3{text-align:center;font-size:28px;margin:0}h4{color:#0b3d91;border-bottom:2px solid #ffd21f;margin:18px 0 6px}</style></head><body>"+$("resumePreview").innerHTML+"<script>window.onload=function(){window.print()}<\/script></body></html>");
  w.document.close();
 });
 
@@ -1704,6 +1671,39 @@ $("jpMake").addEventListener("click",function(){
 })();
 
 </script>
+<!-- App v16 parity: Welcome + Government Jobs + Resume photo design -->
+<style id="mnp-app-parity-style">
+#mnpWelcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#06245c,#0866e8);color:#fff;text-align:center;animation:mnpWelcomeOut .45s ease 1.55s forwards;font-family:system-ui,sans-serif}
+#mnpWelcome .mnp{font-size:64px;font-weight:900;letter-spacing:2px;animation:mnpPop .7s ease both}#mnpWelcome .name{font-size:28px;font-weight:800;animation:mnpPop .7s .15s ease both}#mnpWelcome .wel{margin-top:14px;font-size:22px;color:#ffe082;animation:mnpPop .7s .3s ease both}
+@keyframes mnpPop{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}@keyframes mnpWelcomeOut{to{opacity:0;visibility:hidden}}
+.mnp-govjobs{background:linear-gradient(135deg,#06245c,#0866e8);color:#fff;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 10px 28px rgba(9,43,96,.22)}
+.mnp-govjobs h3{margin:0;font-size:30px}.mnp-govjobs p{margin:4px 0 16px;color:#dbeafe}.mnp-govjobs .latest{background:#dbeafe;color:#172554;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.mnp-jobcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.mnp-jobcats button{border:0;border-radius:18px;padding:18px 10px;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.10)}
+.mnp-resume-sub{color:#2563eb;font-weight:700;margin-top:-6px}
+</style>
+<script id="mnp-app-parity-script">
+(function(){
+ if(!sessionStorage.getItem('mnpWelcomeShown')){sessionStorage.setItem('mnpWelcomeShown','1');var w=document.createElement('div');w.id='mnpWelcome';w.innerHTML='<div class="mnp">MNP</div><div class="name">Mahakal Net Point</div><div class="wel">Welcome</div>';document.body.appendChild(w);setTimeout(function(){w.remove()},2200)}
+ function govJobs(host){
+  if(!host||host.querySelector('.mnp-govjobs'))return;
+  var d=document.createElement('div');d.className='mnp-govjobs';
+  d.innerHTML='<h3>💼 Government Jobs</h3><p>Your Dream Job Awaits</p><div class="latest"><span>📣 Latest Govt. Jobs<br><small>Apply Today • Official Notification</small></span><span>➜</span></div><h4>Job Categories</h4><div class="mnp-jobcats">'+
+  [['🏛️ Central Govt. Jobs','#dbeafe','Central'],['🗺️ State Govt. Jobs','#e0f2fe','Haryana'],['🚆 Railway Jobs','#ffe4e6','Railway'],['🏦 Bank Jobs','#dcfce7','Bank'],['🛡️ Defence Jobs','#fef3c7','Defence'],['🪪 Admit Cards','#e0f2fe','Admit']].map(function(x){return '<button type="button" style="background:'+x[1]+'" data-mnp-jobcat="'+x[2]+'">'+x[0]+' ›</button>'}).join('')+'</div><button type="button" class="mnp-explore" style="width:100%;border:0;border-radius:999px;padding:14px;background:#06245c;color:#fff;font-weight:800">🔎 Explore More Jobs →</button>';
+  host.insertBefore(d,host.children[1]||null);
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-mnp-jobcat],.mnp-explore');if(!b)return;var q=b.dataset.mnpJobcat||'';var tab=[].slice.call(host.querySelectorAll('button')).find(function(x){return q==='Admit'&&/Admit Card/.test(x.textContent)});if(tab)tab.click();var input=host.querySelector('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]');if(input&&q&&q!=='Admit'){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}host.scrollIntoView({behavior:'smooth'})});
+ }
+ function decorate(){
+  var sec=document.getElementById('jobs-sec');if(sec){var h=sec.querySelector('h2');if(h)h.textContent='💼 Government Jobs';govJobs(sec)}
+  document.querySelectorAll('h1,h2,h3').forEach(function(h){
+   if(/Latest Jobs/.test(h.textContent)&&h.closest('section,main,div'))govJobs(h.parentElement);
+   if(/Resume Maker|Resume \/ CV/.test(h.textContent)&&!h.parentElement.querySelector('.mnp-resume-sub')){var p=document.createElement('p');p.className='mnp-resume-sub';p.textContent='Create Professional Resume Easily';h.insertAdjacentElement('afterend',p)}
+  });
+  document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Add Qualification')b.textContent='⊕ Add More Qualification';if(b.textContent.trim()==='Add Experience')b.textContent='⊕ Add Experience'});
+ }
+ decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 <script>window.BOOK1="books/ganit-ki-jadui-tricks.pdf";window.BOOK2="books/mathematics-master-book.pdf";window.BOOK3="books/hindi-master-book.pdf";window.BOOK4="books/maths-formula-revision.pdf";window.BOOK5="books/science-master-book.pdf";window.BOOK6="books/reasoning-master-book.pdf";window.BOOK7="books/gk-master-book.pdf";window.BOOK8="books/english-master-book.pdf";window.BOOK9="books/haryana-gk-master-book.pdf";window.BOOK10="books/computer-master-book.pdf";</script>
 <script>
 
@@ -13731,4 +13731,76 @@ ready(function(){
 });
 })();
 </script>
+<!-- MNP App Promotion Popup -->
+<style id="mnp-app-promo-style">
+#mnpAppPromo{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,12,35,.72);backdrop-filter:blur(5px);font-family:Arial,Helvetica,sans-serif}
+#mnpAppPromo.on{display:flex}
+#mnpAppPromo .map-card{position:relative;width:min(430px,100%);max-height:94vh;overflow:auto;border-radius:28px;background:linear-gradient(160deg,#071a4d 0%,#0b3b9e 58%,#0ea5e9 130%);color:#fff;box-shadow:0 28px 80px rgba(0,0,0,.45);padding:28px 24px 24px;text-align:center;animation:mnpPromoIn .35s ease both}
+@keyframes mnpPromoIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+#mnpAppPromo .map-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+#mnpAppPromo .map-logo{width:82px;height:82px;margin:2px auto 14px;border-radius:24px;background:linear-gradient(145deg,#fff,#dbeafe);color:#0b2f7d;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(0,0,0,.28);font-weight:900}
+#mnpAppPromo .map-logo b{font-size:28px;letter-spacing:.5px;line-height:1}
+#mnpAppPromo .map-logo span{font-size:11px;color:#dc2626;margin-top:5px;letter-spacing:1.4px}
+#mnpAppPromo .map-badge{display:inline-block;background:#facc15;color:#713f12;font-weight:900;font-size:13px;border-radius:999px;padding:6px 13px;margin-bottom:12px}
+#mnpAppPromo h2{margin:0;font-size:clamp(27px,7vw,36px);line-height:1.15}
+#mnpAppPromo h2 span{color:#fde047}
+#mnpAppPromo p{margin:12px auto 18px;font-size:16px;line-height:1.55;color:#e0f2fe;max-width:350px}
+#mnpAppPromo .map-features{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:left;margin:0 auto 20px;max-width:370px}
+#mnpAppPromo .map-features div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:11px 12px;font-size:14px;font-weight:700}
+#mnpAppPromo .map-install{display:block;width:100%;box-sizing:border-box;border:0;border-radius:17px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;text-decoration:none;font-size:20px;font-weight:900;padding:16px 18px;box-shadow:0 14px 30px rgba(22,163,74,.38);cursor:pointer}
+#mnpAppPromo .map-install:active{transform:scale(.985)}
+#mnpAppPromo .map-later{margin-top:12px;border:0;background:transparent;color:#dbeafe;font-size:15px;font-weight:700;padding:8px 16px;cursor:pointer}
+#mnpAppPromo .map-note{margin:8px 0 0;font-size:12.5px;color:#bfdbfe}
+@media(max-width:380px){#mnpAppPromo .map-features{grid-template-columns:1fr}#mnpAppPromo .map-card{padding:24px 18px 20px}}
+</style>
+<div id="mnpAppPromo" role="dialog" aria-modal="true" aria-labelledby="mnpAppPromoTitle">
+  <div class="map-card">
+    <button type="button" class="map-close" id="mnpAppPromoClose" aria-label="Close">×</button>
+    <div class="map-logo"><b>MNP</b><span>STUDENT ZONE</span></div>
+    <div class="map-badge">📱 FREE ANDROID APP</div>
+    <h2 id="mnpAppPromoTitle">MNP Student Zone<br><span>App Install Karo</span></h2>
+    <p>Notes, Mock Test, Government Jobs aur saare tools ab seedha apne phone par — bina baar-baar website khole.</p>
+    <div class="map-features">
+      <div>📚 Free Notes &amp; Books</div>
+      <div>📝 Mock Test</div>
+      <div>💼 Government Jobs</div>
+      <div>🔔 Form Last-Date Alert</div>
+    </div>
+    <a class="map-install" id="mnpAppPromoInstall" href="https://mahakalnetpoint.github.io/mnp-app/mahakal-net-point.apk" download>⬇️ Abhi Install Karo — FREE</a>
+    <button type="button" class="map-later" id="mnpAppPromoLater">Baad Me</button>
+    <p class="map-note">Android phone ke liye • Install ke samay “Allow” dabana pad sakta hai</p>
+  </div>
+</div>
+<script id="mnp-app-promo-script">
+(function(){
+  var KEY='mnpAppPromoHideUntil';
+  function hideFor(days){
+    try{localStorage.setItem(KEY,String(Date.now()+days*24*60*60*1000));}catch(e){}
+    var box=document.getElementById('mnpAppPromo');
+    if(box)box.classList.remove('on');
+  }
+  function shouldShow(){
+    if(/[?&]noapppromo=1/.test(location.search))return false;
+    if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return false;
+    try{
+      var until=parseInt(localStorage.getItem(KEY)||'0',10);
+      if(until&&Date.now()<until)return false;
+    }catch(e){}
+    return true;
+  }
+  function init(){
+    var box=document.getElementById('mnpAppPromo');
+    if(!box||!shouldShow())return;
+    document.getElementById('mnpAppPromoClose').addEventListener('click',function(){hideFor(3);});
+    document.getElementById('mnpAppPromoLater').addEventListener('click',function(){hideFor(3);});
+    document.getElementById('mnpAppPromoInstall').addEventListener('click',function(){hideFor(30);});
+    box.addEventListener('click',function(e){if(e.target===box)hideFor(3);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on'))hideFor(3);});
+    setTimeout(function(){box.classList.add('on');},2500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();
+</script>
+<!-- /MNP App Promotion Popup -->
 </body></html>

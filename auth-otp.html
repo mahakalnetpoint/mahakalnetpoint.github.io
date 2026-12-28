@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MNP OTP</title><style>body{font-family:system-ui;margin:0;padding:8px;color:#5A6B84;font-size:13px;text-align:center}#recaptcha{transform:scale(.86);transform-origin:top center}</style></head>
+<body><div id="status">Security check load ho raha hai...</div><div id="recaptcha"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",
+  authDomain: "mahakal-net-point.firebaseapp.com",
+  projectId: "mahakal-net-point",
+  storageBucket: "mahakal-net-point.firebasestorage.app",
+  messagingSenderId: "693343644308",
+  appId: "1:693343644308:web:ce917a2519f80031652281"
+};
+const auth=getAuth(app); auth.languageCode='en';
+let verifier=null, confirmation=null;
+function bridge(name,a,b){ try{ if(window.AndroidOtp&&window.AndroidOtp[name])window.AndroidOtp[name](a||'',b||''); }catch(e){} }
+function status(s){document.getElementById('status').textContent=s;}
+window.sendOtp=async function(phone){
+  try{
+    status('Security check ho raha hai...');
+    if(!verifier){ verifier=new RecaptchaVerifier(auth,'recaptcha',{size:'invisible',callback:function(){},'expired-callback':function(){verifier=null;}}); }
+    confirmation=await signInWithPhoneNumber(auth,'+91'+phone,verifier);
+    status('OTP bhej diya gaya hai.');
+    bridge('onSent',phone,'');
+  }catch(e){
+    try{if(verifier)verifier.clear();}catch(x){} verifier=null;
+    status('OTP nahi bheja ja saka.');
+    bridge('onError',(e&&e.code)||'otp-send-failed',(e&&e.message)||'');
+  }
+};
+window.verifyOtp=async function(code){
+  try{
+    if(!confirmation)throw {code:'auth/no-otp-session'};
+    const r=await confirmation.confirm(code);
+    bridge('onVerified',r.user.uid,r.user.phoneNumber||'');
+  }catch(e){ bridge('onError',(e&&e.code)||'otp-verify-failed',(e&&e.message)||''); }
+};
+status('Security check taiyaar hai.');
+bridge('onReady','','');
+</script></body></html>
