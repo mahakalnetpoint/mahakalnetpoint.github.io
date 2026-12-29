@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MNP OTP</title><style>body{font-family:system-ui;margin:0;padding:8px;color:#5A6B84;font-size:13px;text-align:center}#recaptcha{transform:scale(.86);transform-origin:top center}</style></head>
+<title>MNP OTP</title><style>body{font-family:system-ui;margin:0;padding:4px;color:#5A6B84;font-size:13px;text-align:center}#recaptcha{min-height:1px}</style></head>
 <body><div id="status">Security check load ho raha hai...</div><div id="recaptcha"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -15,14 +15,54 @@ const firebaseConfig = {
 };
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app); auth.languageCode='en';
-let verifier=null, confirmation=null;
+let verifier=null, confirmation=null, captchaShown=false;
 function bridge(name,a,b){ try{ if(window.AndroidOtp&&window.AndroidOtp[name])window.AndroidOtp[name](a||'',b||''); }catch(e){} }
 function status(s){document.getElementById('status').textContent=s;}
+// Google kabhi-kabhi invisible check ke badle tasveer wala captcha khol deta hai.
+// App ke andar ye page sirf 36dp uncha tha, isliye captcha kata hua / dikhai
+// hi nahi deta tha aur OTP atka rehta tha. Ab captcha khulte hi app ko bata
+// dete hain taaki wo is hisse ko bada karke poora captcha dikha de; captcha
+// band hote hi hissa phir chhota ho jata hai. Aam haal me captcha aata hi
+// nahi — OTP seedha SMS se jata hai.
+function checkCaptcha(){
+  let open=false;
+  try{
+    const frames=document.querySelectorAll('iframe[src*="recaptcha"][src*="bframe"], iframe[title*="challenge" i]');
+    frames.forEach(function(f){
+      let el=f, vis=true;
+      while(el && el!==document.body){
+        const st=window.getComputedStyle(el);
+        if(st.display==='none'||st.visibility==='hidden'||parseFloat(st.opacity||'1')===0){vis=false;break;}
+        el=el.parentElement;
+      }
+      const r=f.getBoundingClientRect();
+      if(vis && r.width>50 && r.height>50) open=true;
+    });
+  }catch(e){}
+  if(open!==captchaShown){
+    captchaShown=open;
+    if(open) status('Security check: neeche wali tasveerein chuno, fir OTP aayega.');
+    bridge('onCaptcha',open?'1':'0','');
+  }
+}
+setInterval(checkCaptcha,400);
+function makeVerifier(){
+  verifier=new RecaptchaVerifier(auth,'recaptcha',{
+    size:'invisible',
+    callback:function(){},
+    'expired-callback':function(){ try{verifier.clear();}catch(e){} verifier=null; }
+  });
+  return verifier;
+}
+async function readyVerifier(){
+  if(!verifier){ makeVerifier(); await verifier.render(); }
+  return verifier;
+}
 window.sendOtp=async function(phone){
   try{
     status('Security check ho raha hai...');
-    if(!verifier){ verifier=new RecaptchaVerifier(auth,'recaptcha',{size:'invisible',callback:function(){},'expired-callback':function(){verifier=null;}}); }
-    confirmation=await signInWithPhoneNumber(auth,'+91'+phone,verifier);
+    const v=await readyVerifier();
+    confirmation=await signInWithPhoneNumber(auth,'+91'+phone,v);
     status('OTP bhej diya gaya hai.');
     bridge('onSent',phone,'');
   }catch(e){
@@ -47,6 +87,14 @@ window.saveProfile=async function(name,mobile,email,state,district){
     else{ await setDoc(ref,{name:name,mobile:mobile,email:email||'',state:state||'',district:district||'',uid:u.uid,plan:'free',proUntil:0,source:'app',createdAt:Date.now(),lastSeen:Date.now()}); }
   }catch(e){}
 };
-status('Security check taiyaar hai.');
-bridge('onReady','','');
+// Invisible verifier pehle se render karke taiyaar rakho, taaki Send OTP
+// dabate hi bina ruke SMS jaye. Render fail ho to send ke samay dobara banega.
+readyVerifier().then(function(){
+  status('Security check taiyaar hai.');
+  bridge('onReady','','');
+}).catch(function(){
+  try{if(verifier)verifier.clear();}catch(e){} verifier=null;
+  status('Security check taiyaar hai.');
+  bridge('onReady','','');
+});
 </script></body></html>
