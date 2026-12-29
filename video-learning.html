@@ -39,6 +39,8 @@
   #bar{display:flex;align-items:center;gap:10px;background:#111827;padding:8px 14px}
   #bar button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;min-width:46px;min-height:46px;border-radius:10px}
   #seek{flex:1;accent-color:#EF4444;height:6px;cursor:pointer}
+  #vidMsg{position:absolute;inset:auto 16px 16px 16px;background:rgba(255,255,255,.96);color:#991B1B;font-size:16px;font-weight:800;text-align:center;padding:14px;border-radius:14px;z-index:4;display:none}
+  #bigPlay{position:absolute;z-index:4;background:rgba(220,38,38,.95);color:#fff;border:none;border-radius:999px;width:84px;height:84px;font-size:36px;cursor:pointer;display:none}
 </style>
 </head>
 <body>
@@ -58,7 +60,9 @@
   <div id="stage">
     <div id="pill"></div>
     <button id="closeBtn" type="button">✕ Back</button>
-    <video id="vid" playsinline preload="metadata"></video>
+    <video id="vid" playsinline preload="auto" controls></video>
+    <button id="bigPlay" type="button" aria-label="Play">▶</button>
+    <div id="vidMsg" role="alert"></div>
   </div>
   <div id="settings">
     <label>Speed:
@@ -138,17 +142,27 @@ async function cachedUrl(slug){
   }catch(e){}
   return null;
 }
+var vidMsg=document.getElementById("vidMsg"), bigPlay=document.getElementById("bigPlay");
+function showMsg(t){vidMsg.textContent=t;vidMsg.style.display=t?"block":"none";}
 async function openPlayer(subject,chapter,slug){
   curSlug=slug; curTitle=chapter;
   pill.textContent=subject+" • "+chapter;
   settings.classList.remove("on"); dlStatus.textContent="";
   player.classList.add("on");
+  vid.poster="video-learning-posters/"+slug+".jpg";
+  showMsg("Video load ho rahi hai..."); bigPlay.style.display="none";
   var local=await cachedUrl(slug);
-  vid.src=local||videoUrl(slug);
+  vid.src=local||videoUrl(slug); vid.load();
   vid.playbackRate=parseFloat(speed.value);
   playBtn.textContent="▶"; seek.value=0;
-  vid.play().then(function(){playBtn.textContent="❚❚";}).catch(function(){});
+  vid.play().then(function(){playBtn.textContent="❚❚";showMsg("");})
+    .catch(function(){bigPlay.style.display="block";showMsg("Play dabao, video chalegi ▶");});
 }
+vid.onplaying=function(){showMsg("");bigPlay.style.display="none";playBtn.textContent="❚❚";};
+vid.onwaiting=function(){showMsg("Video load ho rahi hai...");};
+vid.onerror=function(){bigPlay.style.display="none";
+  showMsg("Video abhi nahi chal pa rahi. Internet check karke dobara try karo.");};
+bigPlay.onclick=function(){vid.play().catch(function(){});};
 function closePlayer(){
   vid.pause(); vid.removeAttribute("src"); vid.load();
   player.classList.remove("on");
