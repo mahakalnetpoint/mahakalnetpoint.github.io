@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MNP Google Login</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#eaf3ff;color:#14233f;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.card{background:#fff;border-radius:24px;box-shadow:0 10px 34px rgba(9,43,96,.18);max-width:420px;width:100%;padding:28px 24px;text-align:center}
+h1{font-size:24px;margin:0 0 6px;color:#092b60}h1 span{color:#f5a400}
+p{color:#5a6b84;font-size:15px;line-height:1.5}
+.btn{display:block;width:100%;box-sizing:border-box;border:none;cursor:pointer;border-radius:999px;padding:15px 18px;font-size:17px;font-weight:800;text-decoration:none;margin-top:14px}
+.google{background:#fff;color:#14233f;border:2px solid #d7e6fa;box-shadow:0 3px 10px rgba(9,43,96,.10)}
+.google b{font-size:20px}
+.go{background:#16a34a;color:#fff}
+#status{min-height:24px;font-weight:700;color:#0866e8}
+.small{font-size:13px}
+</style></head>
+<body><div class="card">
+<h1>MNP <span>Student Zone</span></h1>
+<p>Google se login karo — captcha nahi, OTP nahi.<br>Login ke baad app me wapas bhej denge.</p>
+<p id="status">Google login taiyaar ho raha hai...</p>
+<button class="btn google" id="googleBtn" style="display:none"><b><span style="color:#4285f4">G</span></b>&nbsp; Google se Login Karo</button>
+<a class="btn go" id="backBtn" style="display:none" href="#">✅ App Me Wapas Jao</a>
+<p class="small" id="hint"></p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",
+  authDomain: "mahakal-net-point.firebaseapp.com",
+  projectId: "mahakal-net-point",
+  storageBucket: "mahakal-net-point.firebasestorage.app",
+  messagingSenderId: "693343644308",
+  appId: "1:693343644308:web:ce917a2519f80031652281"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const qs=new URLSearchParams(location.search);
+const state=qs.get('state')||'';
+const webMode=qs.get('web')==='1';
+const statusEl=document.getElementById('status');
+const googleBtn=document.getElementById('googleBtn');
+const backBtn=document.getElementById('backBtn');
+const hint=document.getElementById('hint');
+function status(s){statusEl.textContent=s;}
+async function startGoogle(){
+  try{
+    status('Google khul raha hai...');
+    googleBtn.style.display='none';
+    await setPersistence(auth,browserLocalPersistence).catch(function(){});
+    const provider=new GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    sessionStorage.setItem('mnpGoogleState',state);
+    sessionStorage.setItem('mnpGoogleWeb',webMode?'1':'');
+    await signInWithRedirect(auth,provider);
+  }catch(e){
+    status('Google login nahi khula. Internet check karke dobara dabao.');
+    googleBtn.style.display='block';
+  }
+}
+googleBtn.onclick=startGoogle;
+(async function(){
+  try{
+    await setPersistence(auth,browserLocalPersistence).catch(function(){});
+    const result=await getRedirectResult(auth);
+    // currentUser sirf tab maano jab hum khud Google bhejkar wapas aaye hon
+    // (sessionStorage me state hai). Warna browser me pehle se login purana
+    // account bina poochhe app me chala jayega — account chunna user karega.
+    const cameBack=!!sessionStorage.getItem('mnpGoogleState')||sessionStorage.getItem('mnpGoogleWeb')==='1';
+    const user=(result&&result.user)||(cameBack?auth.currentUser:null);
+    if(user){
+      const savedState=sessionStorage.getItem('mnpGoogleState')||state;
+      const savedWeb=sessionStorage.getItem('mnpGoogleWeb')==='1'||webMode;
+      if(savedWeb&&!savedState){
+        // Website Google user bhi Admin Analyze me dikhe — naam/email save.
+        try{
+          const db=getFirestore(app);
+          const ref=doc(db,'users',user.uid);
+          const old=await getDoc(ref);
+          const data={name:user.displayName||'',email:user.email||'',source:'website-google',lastSeen:Date.now()};
+          if(!old.exists()){data.mobile='';data.state='';data.district='';data.uid=user.uid;data.plan='free';data.proUntil=0;data.createdAt=Date.now();}
+          await setDoc(ref,data,{merge:true});
+        }catch(e){}
+        status('🎉 Login ho gaya! Website par wapas bhej rahe hain...');
+        setTimeout(function(){location.href='/#login';},700);
+        return;
+      }
+      const idToken=await user.getIdToken(true);
+      const back='mnp://auth?state='+encodeURIComponent(savedState)+'&idToken='+encodeURIComponent(idToken);
+      status('🎉 Google login ho gaya, '+(user.displayName||user.email||'')+'!');
+      backBtn.href=back;
+      backBtn.style.display='block';
+      hint.textContent='App khud na khule to upar wala hara button dabao.';
+      setTimeout(function(){location.href=back;},600);
+      return;
+    }
+  }catch(e){
+    const code=(e&&e.code)||'';
+    if(code.indexOf('unauthorized-domain')>=0){
+      status('Login ke liye ek setting baaki hai: Firebase Console → Authentication → Settings → Authorized domains me mahakalnetpoint.github.io jodna hoga.');
+    }else if(code.indexOf('operation-not-allowed')>=0){
+      status('Google login abhi chalu nahi hai. Firebase Console me Google provider ON karna hoga.');
+    }else{
+      status('Google login nahi hua. Dobara try karo.');
+    }
+    googleBtn.style.display='block';
+    return;
+  }
+  // Pehli baar aaye hain — seedha Google par bhejo (app se aaye hon to),
+  // website se aaye hon to button dikhao taaki user khud dabaye.
+  if(state){ startGoogle(); }
+  else{ status('Neeche wala button dabakar Google se login karo.'); googleBtn.style.display='block'; }
+})();
+</script></body></html>
