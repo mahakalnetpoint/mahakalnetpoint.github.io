@@ -11,12 +11,15 @@ p{color:#5a6b84;font-size:15px;line-height:1.5}
 .go{background:#16a34a;color:#fff}
 #status{min-height:24px;font-weight:700;color:#0866e8}
 .small{font-size:13px}
+.logo{width:104px;height:104px;border-radius:50%;display:block;margin:0 auto 10px;animation:logoIn .9s cubic-bezier(.2,1.4,.4,1) both,logoFloat 3.2s ease-in-out 1s infinite}
+@keyframes logoIn{from{opacity:0;transform:scale(.5) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 </style></head>
 <body><div class="card">
+<img class="logo" src="mnp-logo.png" alt="MNP Student Zone logo">
 <h1>MNP <span>Student Zone</span></h1>
-<p>Google se login karo — captcha nahi, OTP nahi.<br>Login ke baad app me wapas bhej denge.</p>
 <p id="status">Google login taiyaar ho raha hai...</p>
-<button class="btn google" id="googleBtn" style="display:none"><b><span style="color:#4285f4">G</span></b>&nbsp; Google se Login Karo</button>
+<button class="btn google" id="googleBtn" style="display:none"><b><span style="color:#4285f4">G</span></b>&nbsp; Login with Google</button>
 <a class="btn go" id="backBtn" style="display:none" href="#">✅ App Me Wapas Jao</a>
 <p class="small" id="hint"></p>
 </div>
@@ -53,7 +56,14 @@ async function startGoogle(){
     sessionStorage.setItem('mnpGoogleWeb',webMode?'1':'');
     await signInWithRedirect(auth,provider);
   }catch(e){
-    status('Google login nahi khula. Internet check karke dobara dabao.');
+    const code=(e&&e.code)||'';
+    if(code.indexOf('unauthorized-domain')>=0){
+      status('Login ke liye ek setting baaki hai: Firebase Console → Authentication → Settings → Authorized domains me mahakalnetpoint.github.io jodna hoga.');
+    }else if(code.indexOf('operation-not-allowed')>=0){
+      status('Google login abhi chalu nahi hai. Firebase Console me Google provider ON karna hoga.');
+    }else{
+      status('Google login nahi khula. Internet check karke dobara dabao.');
+    }
     googleBtn.style.display='block';
   }
 }

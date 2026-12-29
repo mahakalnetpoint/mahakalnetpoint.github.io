@@ -348,15 +348,8 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 <div id="szapp">
 <section class="apppanel" id="panel-login"><h2>👤 Student Login / Register</h2><p id="loginState">Login karne par tumhari progress tumhare account se jud jayegi. Bina login bhi sab free hai, progress is phone/browser me save hogi.</p>
 <div id="authForms">
-<button class="abtn" style="background:#fff;color:#14233f;border:2px solid #b9d2f5;font-size:17px" onclick="location.href='auth-google.html?web=1'"><b style="color:#4285f4">G</b>&nbsp; Google se Login Karo (captcha/OTP nahi)</button>
-<p style="text-align:center;color:#5a6b84;margin:10px 0 4px">— ya email se —</p>
-<label class="alabel">Naam (Register ke liye)</label><input class="ainput" id="authName" placeholder="Tumhara naam">
-<label class="alabel">Mobile Number (Register ke liye, chaaho to)</label><input class="ainput" id="authMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 ankon ka mobile number">
-<label class="alabel">Email</label><input class="ainput" id="authEmail" type="email" placeholder="email@example.com">
-<label class="alabel">Password (kam se kam 6 akshar)</label><input class="ainput" id="authPass" type="password" placeholder="Password">
-<button class="abtn green" onclick="szAuth('register')">✅ Naya Account Banao</button>
-<button class="abtn" onclick="szAuth('login')">▶ Login Karo</button>
-<button class="abtn light" onclick="szAuth('forgot')">Password Bhool Gaye?</button>
+<button class="abtn" style="background:#fff;color:#14233f;border:2px solid #b9d2f5;font-size:17px" onclick="location.href='auth-google.html?web=1'"><b style="color:#4285f4">G</b>&nbsp; Login with Google</button>
+<p style="text-align:center;color:#5a6b84;margin:10px 0 4px">Button dabao, apni mail select karo — login ho jayega.</p>
 </div>
 <button class="abtn red" id="logoutBtn" style="display:none" onclick="szAuth('logout')">Logout</button>
 <p id="authMsg"></p></section>
@@ -5558,9 +5551,9 @@ window.szSyncProgress = function(p){
 };
 function msg(t){document.getElementById('authMsg').innerHTML=t;}
 window.szAuth = async function(mode){
-  const email=document.getElementById('authEmail').value.trim();
-  const pass=document.getElementById('authPass').value;
-  const name=document.getElementById('authName').value.trim();
+  const email=(document.getElementById('authEmail')||{}).value?document.getElementById('authEmail').value.trim():'';
+  const pass=(document.getElementById('authPass')||{}).value||'';
+  const name=(document.getElementById('authName')||{}).value?document.getElementById('authName').value.trim():'';
   const mobile=(document.getElementById('authMobile')||{}).value?document.getElementById('authMobile').value.trim():'';
   if(mode==='register'&&mobile&&!/^[6-9]\d{9}$/.test(mobile)){msg('⚠️ Mobile number 10 ankon ka sahi likho, ya khaali chhod do.');return;}
   if(mode!=='logout'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('⚠️ Email sahi likho, jaise naam@gmail.com');return;}
