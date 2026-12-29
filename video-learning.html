@@ -33,6 +33,15 @@ document.addEventListener('click',function(e){var a=e.target.closest?e.target.cl
   .badge.ready{background:#DCFCE7;color:#166534}
   .badge.soon{background:#FEF3C7;color:#92400E}
   footer{text-align:center;color:#64748B;font-size:14px;padding:22px 16px 34px}
+  .subj{display:flex;align-items:center;gap:16px;border-radius:20px;padding:22px 20px;margin:14px 0;cursor:pointer;color:#fff;border:2px solid}
+  .subj:active{transform:scale(.99)}
+  .subj.maths{background:linear-gradient(135deg,#14352A,#0A1F16);border-color:#2E7D5B}
+  .subj.reasoning{background:linear-gradient(135deg,#2A1A4A,#160B2E);border-color:#7C5CD6}
+  .subj .ic{font-size:40px}
+  .subj .nm{font-size:25px;font-weight:800}
+  .subj .ct{font-size:15px;font-weight:700;color:#D9F2E4;margin-top:3px}
+  .subj .arr{margin-left:auto;font-size:32px;font-weight:800}
+  #subjBack{display:none;background:#172554;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
   #player{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column}
   #player.on{display:flex}
   #stage{flex:1;display:flex;align-items:center;justify-content:center;background:#07150E;position:relative;min-height:0}
@@ -56,11 +65,12 @@ document.addEventListener('click',function(e){var a=e.target.closest?e.target.cl
 <header>
   <a class="home" href="./">← Home</a>
   <h1>🎬 Video Learning</h1>
-  <p>Blackboard chapter videos — Maths pehle, fir Reasoning</p>
+  <p>Kis subject ki video dekhni hai? Subject chuno</p>
   <p>दोस्त की तरह समझो, स्मार्ट तरीके से सीखो</p>
 </header>
 <div class="wrap">
   <div id="listMsg" role="status"></div>
+  <button id="subjBack" type="button">‹ Subject chuno</button>
   <div id="list"></div>
 </div>
 <footer>Mahakal Net Point • MNP Student Zone<br>Maths chapters ki videos ban rahi hain, Reasoning uske baad aayega.</footer>
@@ -122,9 +132,35 @@ var CHAPTERS = [
   ["Syllogism","न्याय वाक्य",null],["Venn Diagrams","वेन आरेख",null],
   ["Opposite Alphabet","विपरीत अक्षर",null],["Non-Verbal Reasoning","अशाब्दिक तर्क",null]]}
 ];
-var listEl=document.getElementById("list"), listMsg=document.getElementById("listMsg");
-CHAPTERS.forEach(function(sec){
-  var h=document.createElement("h2"); h.textContent=sec.subject; listEl.appendChild(h);
+var listEl=document.getElementById("list"), listMsg=document.getElementById("listMsg"),
+    subjBack=document.getElementById("subjBack");
+/* Prince order 29 Dec: tool kholte hi saari video mat dikhao. Pehle
+   subject ke box, us par click kare fir chapter list. App jaisa hi. */
+function renderSubjects(){
+  listEl.innerHTML=""; listMsg.textContent=""; subjBack.style.display="none";
+  var h=document.createElement("h2"); h.textContent="Subject chuno"; listEl.appendChild(h);
+  CHAPTERS.forEach(function(sec){
+    var ready=sec.items.filter(function(it){return !!it[2];}).length;
+    var box=document.createElement("div");
+    box.className="subj "+(sec.subject==="Reasoning"?"reasoning":"maths");
+    var ic=document.createElement("div"); ic.className="ic";
+    ic.textContent=sec.subject==="Reasoning"?"🧠":"📐";
+    var mid=document.createElement("div");
+    var nm=document.createElement("div"); nm.className="nm"; nm.textContent=sec.subject;
+    var ct=document.createElement("div"); ct.className="ct";
+    ct.textContent=sec.items.length+" chapters • "+ready+" videos ready";
+    mid.appendChild(nm); mid.appendChild(ct);
+    var arr=document.createElement("div"); arr.className="arr"; arr.textContent="›";
+    box.appendChild(ic); box.appendChild(mid); box.appendChild(arr);
+    box.onclick=function(){renderChapters(sec);};
+    listEl.appendChild(box);
+  });
+}
+function renderChapters(sec){
+  listEl.innerHTML=""; listMsg.textContent=""; subjBack.style.display="inline-block";
+  var h=document.createElement("h2");
+  h.textContent=(sec.subject==="Reasoning"?"🧠 ":"📐 ")+sec.subject;
+  listEl.appendChild(h);
   var g=document.createElement("div"); g.className="grid";
   sec.items.forEach(function(it){
     var ready=!!it[2];
@@ -142,7 +178,10 @@ CHAPTERS.forEach(function(sec){
     g.appendChild(c);
   });
   listEl.appendChild(g);
-});
+  window.scrollTo(0,0);
+}
+subjBack.onclick=renderSubjects;
+renderSubjects();
 var player=document.getElementById("player"), vid=document.getElementById("vid"),
     pill=document.getElementById("pill"), playBtn=document.getElementById("playBtn"),
     muteBtn=document.getElementById("muteBtn"), seek=document.getElementById("seek"),
