@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Video Learning — MNP Student Zone</title>
-<meta name="description" content="MNP Student Zone Video Learning — blackboard lessons for Maths and Reasoning. Percentage and Number Series videos are ready, more chapters coming soon.">
+<meta name="description" content="MNP Student Zone Video Learning — blackboard chapter videos, Maths pehle. Dost ki tarah samjho, smart tareeke se seekho.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   body{background:#F5F8FF;color:#172554}
   header{background:linear-gradient(135deg,#172554,#2563EB);color:#fff;padding:22px 16px;text-align:center;position:relative}
-  header h1{font-size:28px}
-  header p{font-size:15px;opacity:.92;margin-top:4px}
+  header h1{font-size:28px} header p{font-size:15px;opacity:.92;margin-top:4px}
   header .home{position:absolute;left:12px;top:14px;color:#fff;text-decoration:none;font-weight:800;font-size:15px;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px}
   .wrap{max-width:900px;margin:0 auto;padding:16px}
   #listMsg{min-height:22px;font-size:15px;font-weight:700;color:#92400E;text-align:center;margin-top:6px}
@@ -19,90 +18,47 @@
   .card{background:#fff;border:2px solid #DBEAFE;border-radius:14px;padding:16px}
   .card.ready{border-color:#2563EB;cursor:pointer}
   .card.ready:active{transform:scale(.985)}
-  .card.soon{opacity:.85}
   .card .ch{font-size:17px;font-weight:700}
   .card .hi{font-size:14px;color:#475569;margin-top:2px}
   .badge{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
   .badge.ready{background:#DCFCE7;color:#166534}
   .badge.soon{background:#FEF3C7;color:#92400E}
   footer{text-align:center;color:#64748B;font-size:14px;padding:22px 16px 34px}
-
-  /* Player: sirf bada landscape blackboard, neeche koi extra nahi */
   #player{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column}
   #player.on{display:flex}
-  #board{flex:1;position:relative;overflow:hidden;color:#fff;
-    background:
-      radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.07),transparent 55%),
-      radial-gradient(ellipse at 75% 85%,rgba(255,255,255,.05),transparent 50%),
-      linear-gradient(160deg,#173d2a 0%,#0f2c1e 55%,#0a2015 100%);
-    border:10px solid #5b3a1e;border-bottom:none;
-    box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
-  #pill{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.94);color:#14532D;
-    font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px;z-index:3}
-  #closeBtn{position:absolute;top:10px;right:10px;background:#DC2626;color:#fff;border:none;
-    border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;z-index:3}
-  #headline{position:absolute;top:14px;left:0;right:0;text-align:center;color:#FF6B6B;
-    font-size:clamp(22px,4.5vw,34px);font-weight:900;letter-spacing:.5px;
-    text-shadow:0 0 2px rgba(255,107,107,.7);padding:0 110px;z-index:2}
-  #sceneBox{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
-    padding:78px 6vw 34px;max-width:980px;margin:0 auto;width:100%}
-  #sceneTitle{color:#FDE68A;font-size:clamp(15px,2.6vw,20px);font-weight:800;margin-bottom:12px;
-    font-family:"Segoe Print","Comic Sans MS",system-ui,sans-serif}
-  .line{color:#F8FAFC;font-size:clamp(15px,2.7vw,21px);line-height:1.55;margin:5px 0;
-    font-family:"Segoe Print","Comic Sans MS",system-ui,sans-serif;
-    opacity:0;transform:translateY(8px);transition:opacity .55s ease,transform .55s ease}
-  .line.show{opacity:1;transform:none}
-  .line b{color:#FDE68A}
-  .line .cy{color:#67E8F9}
-  .line .gr{color:#86EFAC}
-  .line .rd{color:#FCA5A5}
-  #sceneNo{position:absolute;right:16px;bottom:10px;color:rgba(255,255,255,.65);font-size:13px;font-weight:700;z-index:2}
+  #stage{flex:1;display:flex;align-items:center;justify-content:center;background:#07150E;position:relative;min-height:0}
+  #vid{width:100%;height:100%;object-fit:contain;background:#000}
+  #pill{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.94);color:#14532D;font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px;z-index:3}
+  #closeBtn{position:absolute;top:10px;right:10px;background:#DC2626;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;z-index:3}
   #settings{display:none;background:#1F2937;color:#fff;padding:14px 16px;font-size:15px}
   #settings.on{display:block}
   #settings label{display:block;margin:6px 0;font-weight:700}
   #settings select{font-size:16px;padding:6px 10px;border-radius:8px;border:none;margin-left:8px}
-  #dlBtn{margin-top:10px;background:#16A34A;color:#fff;border:none;border-radius:12px;
-    padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer}
-  #dlBtn:active{transform:scale(.98)}
+  #dlBtn{margin-top:10px;background:#16A34A;color:#fff;border:none;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer}
   #dlStatus{margin-top:8px;font-size:14px;color:#BBF7D0;min-height:18px}
-  #voiceNote{margin-top:6px;font-size:13.5px;color:#FCD34D}
   #bar{display:flex;align-items:center;gap:10px;background:#111827;padding:8px 14px}
   #bar button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;min-width:46px;min-height:46px;border-radius:10px}
-  #bar button:active{background:rgba(255,255,255,.14)}
   #seek{flex:1;accent-color:#EF4444;height:6px;cursor:pointer}
-  @media(max-height:500px){
-    #sceneBox{padding-top:60px}
-    .line{font-size:15px;line-height:1.4;margin:3px 0}
-    #headline{font-size:22px}
-    #board{border-width:6px}
-  }
-  @media(max-width:560px){#headline{padding:0 64px;font-size:21px}#pill{font-size:11.5px;padding:5px 10px}}
-  @media(prefers-reduced-motion:reduce){.line{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="./">← Home</a>
   <h1>🎬 Video Learning</h1>
-  <p>Blackboard lessons — Maths + Reasoning</p>
+  <p>Blackboard chapter videos — Maths pehle, fir Reasoning</p>
   <p>दोस्त की तरह समझो, स्मार्ट तरीके से सीखो</p>
 </header>
 <div class="wrap">
   <div id="listMsg" role="status"></div>
   <div id="list"></div>
 </div>
-<footer>Mahakal Net Point • MNP Student Zone<br>2 chapter videos taiyaar hain, baaki chapters jald aa rahe hain.</footer>
+<footer>Mahakal Net Point • MNP Student Zone<br>Maths chapters ki videos ban rahi hain, Reasoning uske baad aayega.</footer>
 
 <div id="player" role="dialog" aria-label="Video Learning player">
-  <div id="board">
+  <div id="stage">
     <div id="pill"></div>
-    <div id="headline"></div>
     <button id="closeBtn" type="button">✕ Back</button>
-    <div id="sceneBox">
-      <div id="sceneTitle"></div>
-      <div id="lines"></div>
-    </div>
-    <div id="sceneNo"></div>
+    <video id="vid" playsinline preload="metadata"></video>
   </div>
   <div id="settings">
     <label>Speed:
@@ -116,421 +72,118 @@
     </label>
     <button id="dlBtn" type="button">⬇ High-Quality Download</button>
     <div id="dlStatus"></div>
-    <div id="voiceNote"></div>
   </div>
   <div id="bar">
-    <button id="playBtn" type="button" title="Play / Pause" aria-label="Play / Pause">▶</button>
-    <button id="muteBtn" type="button" title="Mute / Unmute" aria-label="Mute / Unmute">🔊</button>
-    <input type="range" id="seek" min="0" max="800" step="1" value="0" title="Scene badlo" aria-label="Seek — scene badlo">
-    <button id="setBtn" type="button" title="Settings" aria-label="Settings">⚙</button>
+    <button id="playBtn" type="button" aria-label="Play / Pause">▶</button>
+    <button id="muteBtn" type="button" aria-label="Mute / Unmute">🔊</button>
+    <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
+    <button id="setBtn" type="button" aria-label="Settings">⚙</button>
   </div>
 </div>
 
 <script>
 "use strict";
-/* Chapter list — Maths 14 + Reasoning 12, wahi kram jo taiyaar page/PLAN me hai.
-   Sirf Percentage + Number Series ki lesson asal me bani hai; baaki imaandari se "Jald aa raha hai". */
+/* Maths pehle (Prince order 29 Dec), fir Reasoning. Ready = asli MP4 video-learning/<slug>.mp4 */
 var CHAPTERS = [
  {subject:"Mathematics", items:[
-  ["Percentage","प्रतिशत","percentage"],["Profit and Loss","लाभ-हानि",null],
-  ["Ratio and Proportion","अनुपात",null],["Average","औसत",null],
-  ["Number System","संख्या पद्धति",null],["Simplification","सरलीकरण",null],
-  ["Simple Interest","साधारण ब्याज",null],["Compound Interest","चक्रवृद्धि ब्याज",null],
-  ["Time and Work","समय और कार्य",null],["Time, Speed and Distance","चाल-दूरी",null],
-  ["Algebra","बीजगणित",null],["Geometry","ज्यामिति",null],
-  ["Mensuration","क्षेत्रमिति",null],["Data Interpretation","डेटा व्याख्या",null]]},
+  ["Percentage","प्रतिशत","percentage"],["Profit and Loss","लाभ-हानि","profit-loss"],
+  ["Ratio and Proportion","अनुपात","ratio-proportion"],["Average","औसत","average"],
+  ["Number System","संख्या पद्धति","number-system"],["Simplification","सरलीकरण","simplification"],
+  ["Simple Interest","साधारण ब्याज","simple-interest"],["Compound Interest","चक्रवृद्धि ब्याज","compound-interest"],
+  ["Time and Work","समय और कार्य","time-work"],["Time, Speed and Distance","चाल-दूरी","time-speed-distance"],
+  ["Algebra","बीजगणित","algebra"],["Geometry","ज्यामिति","geometry"],
+  ["Mensuration","क्षेत्रमिति","mensuration"],["Data Interpretation","डेटा व्याख्या","data-interpretation"]]},
  {subject:"Reasoning", items:[
-  ["Number Series","नंबर सीरीज़","number-series"],["Alphabet Series","अक्षर श्रृंखला",null],
+  ["Number Series","नंबर सीरीज़","number-series"],["Alphabet Series","अक्षर श्रृंखला","alphabet-series"],
   ["Coding-Decoding","कोडिंग-डिकोडिंग",null],["Analogy","सादृश्यता",null],
   ["Classification","वर्गीकरण",null],["Blood Relations","रक्त संबंध",null],
   ["Direction Test","दिशा परीक्षण",null],["Ranking","क्रम व्यवस्था",null],
   ["Syllogism","न्याय वाक्य",null],["Venn Diagrams","वेन आरेख",null],
   ["Opposite Alphabet","विपरीत अक्षर",null],["Non-Verbal Reasoning","अशाब्दिक तर्क",null]]}
 ];
-
-/* Har lesson = 8 scene: parichay, basic, visual, step-by-step, trick, aam galti, practice, revision.
-   Hisaab verify kiya gaya: 200 ka 10% = 20; 2,5,11,23,47 ke baad 95 (antar 3,6,12,24,48 double; 47x2+1=95). */
-var LESSONS = {
- "percentage": {
-  subject:"Mathematics", chapter:"Percentage", hindi:"प्रतिशत",
-  scenes:[
-   {t:"1. Parichay — Percentage matlab kya?",
-    lines:["<b>%</b> ka matlab hai — <span class='cy'>har 100 me se</span>","<b>50%</b> matlab aadha &nbsp;•&nbsp; <b>25%</b> matlab chauthai","Discount, marks, byaaj — sab jagah % kaam aata hai"],
-    say:"Dost, percentage se darne ki koi baat nahi hai. Percentage ka seedha matlab hai, har sau me se kitna. Pachaas percent matlab aadha, aur pachchees percent matlab chauthai hissa. Discount ho, marks hon ya byaaj, har jagah percentage kaam aata hai."},
-   {t:"2. Basic — do formula yaad rakho",
-    lines:["Percentage = <b>(hissa ÷ kul) × 100</b>","Kisi sankhya ka % = <b>sankhya × % ÷ 100</b>","Bas ye do line, poora chapter inhi par hai"],
-    say:"Sirf do formula yaad rakho. Pehla, percentage nikaalna ho to hissa bhaag kul, guna sau. Doosra, kisi sankhya ka percentage nikaalna ho to sankhya guna percent, bhaag sau. Poora chapter inhi do line par khada hai."},
-   {t:"3. Visual — 100 khano wala dabba",
-    lines:["Ek dabbe me <b>100 khane</b> socho","<span class='gr'>25 khane rang diye</span> → 25% rang gaya","200 ka 10% → har 100 me se 10, do baar → <b>20</b>"],
-    say:"Aankhon se dekho. Ek dabbe me sau khane socho. Unme se pachchees khane rang diye, to pachchees percent rang gaya. Ab do sau ka das percent dekho. Har sau me se das, aur sau do baar hai, isliye jawab bees hoga."},
-   {t:"4. Step-by-step — 200 ka 10% kitna?",
-    lines:["200 ka 10% = <b>200 × 10 ÷ 100</b>","Upar-neeche zero kaato → <b>2 × 10</b>","Jawab = <span class='gr'><b>20</b></span> ✓"],
-    say:"Ab step by step karte hain. Do sau ka das percent matlab do sau guna das, bhaag sau. Upar aur neeche ke zero kaat do, bacha do guna das. Jawab aaya bees. Dekha, kitna aasan hai."},
-   {t:"5. Smart Trick — bina lambi guna ke",
-    lines:["<b>10%</b> nikaalna hai? Bas <span class='cy'>10 se bhaag</span> do → 350 ka 10% = <b>35</b>","<b>50%</b> = aadha &nbsp;•&nbsp; <b>25%</b> = 4 se bhaag &nbsp;•&nbsp; <b>1%</b> = 100 se bhaag","5% chahiye? 10% ka aadha kar do"],
-    say:"Ab smart trick. Das percent nikaalna hai to bas das se bhaag do, jaise teen sau pachaas ka das percent paintees. Pachaas percent matlab aadha, pachchees percent matlab chaar se bhaag, aur ek percent matlab sau se bhaag. Paanch percent chahiye to das percent ka aadha kar do."},
-   {t:"6. Aam Galti — yahan sab phanste hain",
-    lines:["200 par pehle <b>10% badha</b> → 220","Phir 220 par <b>10% ghata</b> → <span class='rd'><b>198</b></span>","Wapas 200 <b>nahi</b> aaya! % hamesha nayi sankhya par lagta hai"],
-    say:"Ek aam galti samajh lo. Do sau par das percent badhaya to do sau bees ho gaya. Phir do sau bees par das percent ghataya to jawab ek sau aththaanve aaya, wapas do sau nahi. Kyunki percentage hamesha nayi sankhya par lagta hai."},
-   {t:"7. Practice — ab tum try karo",
-    lines:["400 ka 25% = ? &nbsp; <span class='cy'>(4 se bhaag do)</span>","Jawab = <span class='gr'><b>100</b></span> ✓","80 ka 50% = <span class='gr'><b>40</b></span> ✓ &nbsp;•&nbsp; 600 ka 10% = <span class='gr'><b>60</b></span> ✓"],
-    say:"Ab tum try karo. Chaar sau ka pachchees percent kitna hoga? Chaar se bhaag do, jawab sau. Assi ka pachaas percent matlab aadha, chaalees. Aur chhah sau ka das percent saath. Agar teeno sahi hue, to tum taiyaar ho."},
-   {t:"8. Revision — teen baatein pakki",
-    lines:["<b>1.</b> % matlab har 100 me se","<b>2.</b> Sankhya × % ÷ 100","<b>3.</b> 10% = 10 se bhaag, 25% = 4 se bhaag, 50% = aadha","Agla chapter jald aa raha hai — roz thoda, pakka seekho!"],
-    say:"Revision me teen baatein pakki kar lo. Ek, percentage matlab har sau me se. Do, sankhya guna percent bhaag sau. Teen, das percent ke liye das se bhaag, pachchees ke liye chaar se bhaag, pachaas matlab aadha. Agla chapter jald aa raha hai. Roz thoda padho, pakka seekh jaoge."}
-  ]},
- "number-series": {
-  subject:"Reasoning", chapter:"Number Series", hindi:"नंबर सीरीज़",
-  scenes:[
-   {t:"1. Parichay — Series matlab pattern",
-    lines:["Series me number ek <b>rule</b> se aage badhte hain","Rule pakad liya → agla number <span class='cy'>turant</span> milta hai","Example: <b>2, 5, 11, 23, 47, ?</b>"],
-    say:"Dost, number series matlab number ek khaas rule se aage badhte hain. Rule pakad liya, to agla number turant mil jaata hai. Aaj ki series hai, do, paanch, gyaarah, teis, saintalees, aur uske baad kya aayega, ye hum saath me nikaalenge."},
-   {t:"2. Basic — pehle antar dekho",
-    lines:["2 → 5 : antar <b>3</b>","5 → 11 : antar <b>6</b> &nbsp;•&nbsp; 11 → 23 : antar <b>12</b>","23 → 47 : antar <b>24</b>"],
-    say:"Sabse pehla kaam, do number ke beech ka antar dekho. Do se paanch, antar teen. Paanch se gyaarah, antar chhah. Gyaarah se teis, antar baarah. Aur teis se saintalees, antar chaubees. Kuch dikh raha hai?"},
-   {t:"3. Visual — antar double ho raha hai",
-    lines:["Antar: <b>3 → 6 → 12 → 24 → ?</b>","Har baar <span class='cy'>double</span> ho raha hai","Agla antar = 24 × 2 = <b>48</b>"],
-    say:"Ab pattern saaf dikh raha hai. Antar teen, phir chhah, phir baarah, phir chaubees. Har baar antar double ho raha hai. To agla antar hoga chaubees guna do, matlab adtaalees."},
-   {t:"4. Step-by-step — agla number",
-    lines:["Aakhri number <b>47</b> + agla antar <b>48</b>","47 + 48 = <span class='gr'><b>95</b></span> ✓","Series: 2, 5, 11, 23, 47, <b>95</b>"],
-    say:"Ab agla number nikaalo. Aakhri number saintalees, usme agla antar adtaalees jod do. Saintalees jama adtaalees barabar pachchaanve. To series bani, do, paanch, gyaarah, teis, saintalees, pachchaanve."},
-   {t:"5. Smart Trick — doosra raasta bhi hai",
-    lines:["Har number = <b>pichla × 2 + 1</b>","2×2+1=5 &nbsp;•&nbsp; 5×2+1=11 &nbsp;•&nbsp; 47×2+1=<span class='gr'><b>95</b></span> ✓","Antar wala ya guna wala — jo pehle dikhe, wahi pakdo"],
-    say:"Ek smart trick aur hai. Har number, pichle number ko do se guna karke ek jodne se banta hai. Do guna do jama ek, paanch. Paanch guna do jama ek, gyaarah. Aur saintalees guna do jama ek, pachchaanve. Antar wala raasta ho ya guna wala, jo pehle dikhe wahi pakdo."},
-   {t:"6. Aam Galti — sirf pehla antar mat dekho",
-    lines:["Sirf <b>+3</b> dekh kar 5 ke baad <span class='rd'>8</span> sochna galat hai","Asli series me 5 ke baad <b>11</b> hai","Rule poori series par check karo, tabhi jawab pakka"],
-    say:"Aam galti ye hoti hai ki sirf pehla antar dekh kar aage badh jaate hain. Teen jod kar paanch ke baad aath sochna galat hai, kyunki asli series me paanch ke baad gyaarah hai. Rule hamesha poori series par check karo, tabhi jawab pakka hota hai."},
-   {t:"7. Practice — ab tum try karo",
-    lines:["3, 6, 12, 24, ? &nbsp; <span class='cy'>(har baar double)</span> → <span class='gr'><b>48</b></span> ✓","1, 4, 9, 16, ? &nbsp; <span class='cy'>(1², 2², 3², 4²)</span> → <span class='gr'><b>25</b></span> ✓","Pehle antar, phir guna, phir varg — is kram me socho"],
-    say:"Ab tum try karo. Teen, chhah, baarah, chaubees, har baar double ho raha hai, agla adtaalees. Doosri series, ek, chaar, nau, solah, ye varg sankhyaayein hain, agla pachchees. Pehle antar dekho, phir guna, phir varg, is kram me sochne se pattern jaldi milta hai."},
-   {t:"8. Revision — teen kadam yaad rakho",
-    lines:["<b>1.</b> Antar dekho &nbsp;•&nbsp; <b>2.</b> Guna-bhaag dekho &nbsp;•&nbsp; <b>3.</b> Varg dekho","Rule poori series par <b>check</b> karke hi jawab do","Agla chapter jald aa raha hai — roz thoda, pakka seekho!"],
-    say:"Revision me teen kadam yaad rakho. Pehle antar dekho, phir guna bhaag dekho, phir varg sankhya dekho. Aur rule poori series par check karke hi jawab do. Agla chapter jald aa raha hai. Roz thoda padho, pakka seekh jaoge."}
-  ]}
-};
-
-/* ---------- Chapter list ---------- */
-var listEl = document.getElementById("list");
-var listMsg = document.getElementById("listMsg");
+var listEl=document.getElementById("list"), listMsg=document.getElementById("listMsg");
 CHAPTERS.forEach(function(sec){
-  var h = document.createElement("h2"); h.textContent = sec.subject; listEl.appendChild(h);
-  var g = document.createElement("div"); g.className = "grid";
+  var h=document.createElement("h2"); h.textContent=sec.subject; listEl.appendChild(h);
+  var g=document.createElement("div"); g.className="grid";
   sec.items.forEach(function(it){
-    var ready = !!it[2];
-    var c = document.createElement("div");
-    c.className = "card " + (ready ? "ready" : "soon");
-    var ch = document.createElement("div"); ch.className = "ch"; ch.textContent = it[0];
-    var hi = document.createElement("div"); hi.className = "hi"; hi.textContent = it[1];
-    var b = document.createElement("span");
-    b.className = "badge " + (ready ? "ready" : "soon");
-    b.textContent = ready ? "▶ Video taiyaar hai" : "Jald aa raha hai";
+    var ready=!!it[2];
+    var c=document.createElement("div"); c.className="card "+(ready?"ready":"soon");
+    var ch=document.createElement("div"); ch.className="ch"; ch.textContent=it[0];
+    var hi=document.createElement("div"); hi.className="hi"; hi.textContent=it[1];
+    var b=document.createElement("span"); b.className="badge "+(ready?"ready":"soon");
+    b.textContent=ready?"▶ Video taiyaar hai":"Jald aa raha hai";
     c.appendChild(ch); c.appendChild(hi); c.appendChild(b);
-    c.onclick = function(){
-      if (ready) { listMsg.textContent = ""; openPlayer(it[2]); }
-      else {
-        listMsg.textContent = it[0] + " — ye chapter jald aa raha hai, abhi taiyaar nahi hai.";
-        listMsg.scrollIntoView({behavior:"smooth", block:"center"});
-      }
+    c.onclick=function(){
+      if(ready){listMsg.textContent=""; openPlayer(sec.subject,it[0],it[2]);}
+      else{listMsg.textContent=it[0]+" — ye chapter jald aa raha hai, abhi taiyaar nahi hai.";
+        listMsg.scrollIntoView({behavior:"smooth",block:"center"});}
     };
     g.appendChild(c);
   });
   listEl.appendChild(g);
 });
-
-/* ---------- Player ---------- */
-var player = document.getElementById("player");
-var pill = document.getElementById("pill");
-var headline = document.getElementById("headline");
-var sceneTitle = document.getElementById("sceneTitle");
-var linesEl = document.getElementById("lines");
-var sceneNo = document.getElementById("sceneNo");
-var playBtn = document.getElementById("playBtn");
-var muteBtn = document.getElementById("muteBtn");
-var seek = document.getElementById("seek");
-var setBtn = document.getElementById("setBtn");
-var settings = document.getElementById("settings");
-var speedSel = document.getElementById("speed");
-var dlBtn = document.getElementById("dlBtn");
-var dlStatus = document.getElementById("dlStatus");
-var voiceNote = document.getElementById("voiceNote");
-
-var cur = null;          /* current lesson id */
-var sceneIdx = 0;
-var playing = false;
-var muted = false;
-var ended = false;
-var sceneElapsed = 0;    /* seconds, current scene ke andar */
-var sceneDur = 8;        /* seconds */
-var tickTimer = null;
-var lastTick = 0;
-var scrubbing = false;
-
-function lesson(){ return LESSONS[cur]; }
-function speed(){ return parseFloat(speedSel.value) || 1; }
-function sceneDuration(sc){
-  var words = sc.say.split(/\s+/).length;
-  var base = Math.max(7, words / 2.3);   /* ~138 shabd/minute ki aaram-dah raftaar */
-  return base / speed();
+var player=document.getElementById("player"), vid=document.getElementById("vid"),
+    pill=document.getElementById("pill"), playBtn=document.getElementById("playBtn"),
+    muteBtn=document.getElementById("muteBtn"), seek=document.getElementById("seek"),
+    settings=document.getElementById("settings"), speed=document.getElementById("speed"),
+    dlBtn=document.getElementById("dlBtn"), dlStatus=document.getElementById("dlStatus");
+var curSlug=null, curTitle="";
+function videoUrl(slug){return "video-learning/"+slug+".mp4";}
+async function cachedUrl(slug){
+  try{
+    if(!("caches" in window))return null;
+    var cache=await caches.open("mnp-video-learning");
+    var hit=await cache.match(videoUrl(slug));
+    if(hit){var blob=await hit.blob(); return URL.createObjectURL(blob);}
+  }catch(e){}
+  return null;
 }
-
-function renderScene(showAll){
-  var L = lesson(), sc = L.scenes[sceneIdx];
-  pill.textContent = L.subject + " • " + L.chapter;
-  headline.textContent = L.chapter + " (" + L.hindi + ")";
-  sceneTitle.textContent = sc.t;
-  sceneNo.textContent = "Scene " + (sceneIdx + 1) + " / " + L.scenes.length;
-  linesEl.innerHTML = "";
-  sc.lines.forEach(function(html){
-    var d = document.createElement("div");
-    d.className = "line" + (showAll ? " show" : "");
-    d.innerHTML = html;
-    linesEl.appendChild(d);
-  });
-  sceneDur = sceneDuration(sc);
-  updateSeek();
-}
-function revealLines(){
-  var kids = linesEl.children, n = kids.length;
-  for (var i = 0; i < n; i++){
-    var at = sceneDur * 0.55 * (n === 1 ? 0 : i / n);
-    if (sceneElapsed >= at) kids[i].classList.add("show");
-  }
-}
-function updateSeek(){
-  if (scrubbing) return;
-  var frac = sceneDur > 0 ? Math.min(1, sceneElapsed / sceneDur) : 0;
-  seek.value = Math.round(sceneIdx * 100 + frac * 100);
-}
-
-/* ---------- Narration (Hindi voice) ---------- */
-var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
-var hindiVoice = null;
-function pickVoice(){
-  if (!synth) return;
-  var vs = synth.getVoices() || [];
-  hindiVoice = null;
-  for (var i = 0; i < vs.length; i++){
-    if (/^hi([-_]|$)/i.test(vs[i].lang)) { hindiVoice = vs[i]; break; }
-  }
-}
-if (synth){
-  pickVoice();
-  if (typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", pickVoice);
-  else synth.onvoiceschanged = pickVoice;
-} else {
-  voiceNote.textContent = "Is browser me awaaz (voice) nahi hai — board par text chalega, padh kar seekh sakte ho.";
-}
-function speakScene(){
-  if (!synth || muted || !playing) return;
-  synth.cancel();
-  var u = new SpeechSynthesisUtterance(lesson().scenes[sceneIdx].say);
-  u.lang = "hi-IN";
-  if (hindiVoice) u.voice = hindiVoice;
-  u.rate = speed();
-  u.pitch = 1;
-  synth.speak(u);
-}
-function stopSpeech(){ if (synth) synth.cancel(); }
-
-/* ---------- Playback engine ---------- */
-function startTick(){
-  stopTick();
-  lastTick = Date.now();
-  tickTimer = setInterval(function(){
-    if (!playing) return;
-    var now = Date.now();
-    sceneElapsed += (now - lastTick) / 1000;
-    lastTick = now;
-    revealLines();
-    updateSeek();
-    if (sceneElapsed >= sceneDur){
-      if (sceneIdx < lesson().scenes.length - 1){
-        sceneIdx++; sceneElapsed = 0;
-        renderScene(false); revealLines(); speakScene();
-      } else {
-        finishLesson();
-      }
-    }
-  }, 100);
-}
-function stopTick(){ if (tickTimer){ clearInterval(tickTimer); tickTimer = null; } }
-
-function setPlayIcon(){ playBtn.textContent = playing ? "⏸" : "▶"; }
-
-function play(){
-  if (ended){ sceneIdx = 0; ended = false; }
-  sceneElapsed = 0;
-  renderScene(false);
-  playing = true;
-  setPlayIcon();
-  revealLines();
-  speakScene();
-  startTick();
-}
-function pause(){
-  playing = false;
-  setPlayIcon();
-  stopSpeech();
-  stopTick();
-}
-function resume(){
-  playing = true;
-  setPlayIcon();
-  /* Pause par awaaz band ho gayi thi, isliye current scene ki awaaz
-     shuru se chalti hai aur scene ka time bhi shuru se ginta hai —
-     taaki awaaz aur board ka text saath-saath chalein. */
-  sceneElapsed = 0;
-  renderScene(false);
-  revealLines();
-  speakScene();
-  startTick();
-}
-function finishLesson(){
-  playing = false;
-  ended = true;
-  sceneElapsed = sceneDur;
-  /* Aakhri scene ki saari line dikha do */
-  var kids = linesEl.children;
-  for (var i = 0; i < kids.length; i++) kids[i].classList.add("show");
-  seek.value = 800;
-  setPlayIcon();
-  stopSpeech();
-  stopTick();
-}
-
-playBtn.onclick = function(){
-  if (playing) pause();
-  else if (ended || sceneElapsed === 0) play();
-  else resume();
-};
-muteBtn.onclick = function(){
-  muted = !muted;
-  muteBtn.textContent = muted ? "🔇" : "🔊";
-  if (muted) stopSpeech();
-  else if (playing){ sceneElapsed = 0; renderScene(false); revealLines(); speakScene(); lastTick = Date.now(); }
-};
-speedSel.onchange = function(){
-  /* Speed badli to current scene nayi speed par shuru se — awaaz + timing dono par asar */
-  sceneElapsed = 0;
-  renderScene(!playing);
-  if (playing){ revealLines(); speakScene(); lastTick = Date.now(); }
-  else { var kids = linesEl.children; for (var i = 0; i < kids.length; i++) kids[i].classList.add("show"); }
-};
-setBtn.onclick = function(){ settings.classList.toggle("on"); };
-
-/* Seek: slider ghumane se scene badalta hai (8 scene = 0..800) */
-seek.addEventListener("input", function(){
-  scrubbing = true;
-  stopSpeech();
-  var v = parseInt(seek.value, 10) || 0;
-  var idx = Math.min(lesson().scenes.length - 1, Math.floor(v / 100));
-  if (idx !== sceneIdx){ sceneIdx = idx; ended = false; }
-  sceneElapsed = 0;
-  renderScene(true);   /* scrub karte waqt poora scene padh sakte ho */
-  seek.value = v;
-});
-seek.addEventListener("change", function(){
-  scrubbing = false;
-  ended = false;
-  sceneElapsed = 0;
-  if (playing){ renderScene(false); revealLines(); speakScene(); lastTick = Date.now(); }
-  else renderScene(true);
-});
-
-/* ---------- Open / Close ---------- */
-function openPlayer(id){
-  cur = id; sceneIdx = 0; sceneElapsed = 0; ended = false; playing = false;
-  settings.classList.remove("on");
-  dlStatus.textContent = "";
-  setPlayIcon();
+async function openPlayer(subject,chapter,slug){
+  curSlug=slug; curTitle=chapter;
+  pill.textContent=subject+" • "+chapter;
+  settings.classList.remove("on"); dlStatus.textContent="";
   player.classList.add("on");
-  document.body.style.overflow = "hidden";
-  renderScene(true);   /* khulte hi pehla scene padh sakte ho, Play dabane par awaaz shuru */
-  try { history.replaceState(null, "", "#" + id); } catch(e){}
-  checkSaved();
+  var local=await cachedUrl(slug);
+  vid.src=local||videoUrl(slug);
+  vid.playbackRate=parseFloat(speed.value);
+  playBtn.textContent="▶"; seek.value=0;
+  vid.play().then(function(){playBtn.textContent="❚❚";}).catch(function(){});
 }
 function closePlayer(){
-  pause();
+  vid.pause(); vid.removeAttribute("src"); vid.load();
   player.classList.remove("on");
-  document.body.style.overflow = "";
-  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
 }
-document.getElementById("closeBtn").onclick = closePlayer;
-document.addEventListener("keydown", function(e){
-  if (e.key === "Escape" && player.classList.contains("on")) closePlayer();
-});
-
-/* ---------- Download: lesson file browser/app ke andar save + file download ---------- */
-function escHtml(s){
-  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-}
-function lessonFileHtml(){
-  var L = lesson();
-  var parts = [];
-  parts.push("<!DOCTYPE html><html lang=\"hi\"><head><meta charset=\"UTF-8\">");
-  parts.push("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
-  parts.push("<title>" + escHtml(L.chapter) + " — MNP Video Learning Lesson</title>");
-  parts.push("<style>body{font-family:system-ui,sans-serif;background:#0f2c1e;color:#f8fafc;margin:0;padding:24px 18px;line-height:1.6}" +
-    "h1{color:#ff6b6b;text-align:center}h2{color:#fde68a;font-size:19px;margin:26px 0 8px}" +
-    ".pill{text-align:center;color:#86efac;font-weight:700}.line{margin:4px 0}.say{color:#cbd5e1;font-size:15px;margin-top:8px}" +
-    "footer{text-align:center;color:#94a3b8;margin-top:34px;font-size:14px}</style></head><body>");
-  parts.push("<div class=\"pill\">" + escHtml(L.subject) + " • MNP Student Zone — Video Learning</div>");
-  parts.push("<h1>" + escHtml(L.chapter) + " (" + escHtml(L.hindi) + ")</h1>");
-  L.scenes.forEach(function(sc){
-    parts.push("<h2>" + escHtml(sc.t) + "</h2>");
-    sc.lines.forEach(function(html){
-      parts.push("<div class=\"line\">" + html + "</div>");
-    });
-    parts.push("<p class=\"say\">" + escHtml(sc.say) + "</p>");
-  });
-  parts.push("<footer>Mahakal Net Point • MNP Student Zone</footer></body></html>");
-  return parts.join("\n");
-}
-function cacheKey(){
-  return new URL("video-learning-lesson-" + cur + ".html", location.href).href;
-}
-function checkSaved(){
-  if (!("caches" in window)) return;
-  caches.match(cacheKey()).then(function(hit){
-    if (hit) dlStatus.textContent = "✓ Ye lesson is browser/app ke andar save hai.";
-  }).catch(function(){});
-}
-dlBtn.onclick = function(){
-  var L = lesson();
-  var blob = new Blob([lessonFileHtml()], {type:"text/html;charset=utf-8"});
-  var savedInside = false;
-  var done = function(msg){ dlStatus.textContent = msg; };
-  var downloadFile = function(){
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "MNP-" + L.chapter.replace(/\s+/g,"-") + "-Lesson.html";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-  };
-  if ("caches" in window){
-    caches.open("mnp-video-learning-v1").then(function(cache){
-      return cache.put(cacheKey(), new Response(blob, {headers:{"Content-Type":"text/html;charset=utf-8"}}));
-    }).then(function(){
-      savedInside = true;
-      downloadFile();
-      done("✓ Save ho gaya — lesson is browser/app ke andar bhi save hai aur file bhi download ho gayi hai.");
-    }).catch(function(){
-      downloadFile();
-      done("✓ Lesson file download ho gayi hai.");
-    });
-  } else {
-    downloadFile();
-    done("✓ Lesson file download ho gayi hai.");
+document.getElementById("closeBtn").onclick=closePlayer;
+playBtn.onclick=function(){
+  if(vid.paused){vid.play(); playBtn.textContent="❚❚";}
+  else{vid.pause(); playBtn.textContent="▶";}
+};
+vid.onclick=function(){playBtn.onclick();};
+vid.onended=function(){playBtn.textContent="▶";};
+muteBtn.onclick=function(){
+  vid.muted=!vid.muted; muteBtn.textContent=vid.muted?"🔇":"🔊";
+};
+vid.ontimeupdate=function(){
+  if(vid.duration)seek.value=Math.round(vid.currentTime/vid.duration*1000);
+};
+seek.oninput=function(){
+  if(vid.duration)vid.currentTime=seek.value/1000*vid.duration;
+};
+document.getElementById("setBtn").onclick=function(){settings.classList.toggle("on");};
+speed.onchange=function(){vid.playbackRate=parseFloat(speed.value);};
+dlBtn.onclick=async function(){
+  if(!curSlug)return;
+  dlStatus.textContent="Download ho raha hai...";
+  try{
+    var cache=await caches.open("mnp-video-learning");
+    var resp=await fetch(videoUrl(curSlug));
+    if(!resp.ok)throw new Error("http "+resp.status);
+    await cache.put(videoUrl(curSlug),resp);
+    dlStatus.textContent="Download save ho gaya — ab kabhi bhi, kitni baar bhi offline dekho ✓";
+  }catch(e){
+    dlStatus.textContent="Download nahi ho paya, internet check karke phir try karo.";
   }
 };
-
-/* Deep link: #percentage / #number-series se seedha player khule (awaaz Play dabane par) */
-(function(){
-  var id = (location.hash || "").replace("#","");
-  if (LESSONS[id]) openPlayer(id);
-})();
 </script>
 </body>
 </html>
