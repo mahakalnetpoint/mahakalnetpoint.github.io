@@ -83,7 +83,15 @@ document.addEventListener('click',function(e){var a=e.target.closest?e.target.cl
         <option value="2">2x</option>
       </select>
     </label>
-    <button id="dlBtn" type="button">⬇ High-Quality Download</button>
+    <label>Quality:
+      <select id="quality">
+        <option value="360">360p</option>
+        <option value="480">480p</option>
+        <option value="720" selected>720p</option>
+        <option value="1080">1080p</option>
+      </select>
+    </label>
+    <button id="dlBtn" type="button">⬇ Download</button>
     <div id="dlStatus"></div>
   </div>
   <div id="bar">
@@ -139,14 +147,16 @@ var player=document.getElementById("player"), vid=document.getElementById("vid")
     pill=document.getElementById("pill"), playBtn=document.getElementById("playBtn"),
     muteBtn=document.getElementById("muteBtn"), seek=document.getElementById("seek"),
     settings=document.getElementById("settings"), speed=document.getElementById("speed"),
+    quality=document.getElementById("quality"),
     dlBtn=document.getElementById("dlBtn"), dlStatus=document.getElementById("dlStatus");
-var curSlug=null, curTitle="";
-function videoUrl(slug){return "video-learning/"+slug+".mp4";}
+var curSlug=null, curTitle="", fellBack=false;
+try{var savedQ=localStorage.getItem("vlQuality"); if(savedQ)quality.value=savedQ;}catch(e){}
+function videoUrl(slug,q){q=q||quality.value; return "video-learning/"+slug+(q==="720"?"":"-"+q)+".mp4";}
 async function cachedUrl(slug){
   try{
     if(!("caches" in window))return null;
     var cache=await caches.open("mnp-video-learning");
-    var hit=await cache.match(videoUrl(slug));
+    var hit=await cache.match(videoUrl(slug))||await cache.match(videoUrl(slug,"720"));
     if(hit){var blob=await hit.blob(); return URL.createObjectURL(blob);}
   }catch(e){}
   return null;
@@ -154,7 +164,7 @@ async function cachedUrl(slug){
 var vidMsg=document.getElementById("vidMsg"), bigPlay=document.getElementById("bigPlay");
 function showMsg(t){vidMsg.textContent=t;vidMsg.style.display=t?"block":"none";}
 async function openPlayer(subject,chapter,slug){
-  curSlug=slug; curTitle=chapter;
+  curSlug=slug; curTitle=chapter; fellBack=false;
   pill.textContent=subject+" • "+chapter;
   settings.classList.remove("on"); dlStatus.textContent="";
   player.classList.add("on");
@@ -169,8 +179,27 @@ async function openPlayer(subject,chapter,slug){
 }
 vid.onplaying=function(){showMsg("");bigPlay.style.display="none";playBtn.textContent="❚❚";};
 vid.onwaiting=function(){showMsg("Video load ho rahi hai...");};
-vid.onerror=function(){bigPlay.style.display="none";
+vid.onerror=function(){
+  if(quality.value!=="720"&&!fellBack&&curSlug){
+    fellBack=true;
+    showMsg(quality.value+"p quality abhi taiyaar nahi hai, 720p chala raha hoon...");
+    var t=vid.currentTime||0;
+    vid.src=videoUrl(curSlug,"720"); vid.load();
+    vid.onloadedmetadata=function(){try{vid.currentTime=t;}catch(e){} vid.play().catch(function(){});};
+    return;
+  }
+  bigPlay.style.display="none";
   showMsg("Video abhi nahi chal pa rahi. Internet check karke dobara try karo.");};
+quality.onchange=function(){
+  try{localStorage.setItem("vlQuality",quality.value);}catch(e){}
+  if(!curSlug)return;
+  fellBack=false;
+  var t=vid.currentTime||0, wasPlaying=!vid.paused;
+  showMsg("Quality "+quality.value+"p load ho rahi hai...");
+  vid.src=videoUrl(curSlug); vid.load();
+  vid.onloadedmetadata=function(){try{vid.currentTime=t;}catch(e){}
+    if(wasPlaying)vid.play().catch(function(){});};
+};
 bigPlay.onclick=function(){vid.play().catch(function(){});};
 function closePlayer(){
   vid.pause(); vid.removeAttribute("src"); vid.load();
@@ -199,10 +228,12 @@ dlBtn.onclick=async function(){
   dlStatus.textContent="Download ho raha hai...";
   try{
     var cache=await caches.open("mnp-video-learning");
-    var resp=await fetch(videoUrl(curSlug));
+    var resp=await fetch(videoUrl(curSlug,"1080"));
+    var q="1080";
+    if(!resp.ok){resp=await fetch(videoUrl(curSlug,"720")); q="720";}
     if(!resp.ok)throw new Error("http "+resp.status);
-    await cache.put(videoUrl(curSlug),resp);
-    dlStatus.textContent="Download save ho gaya — ab kabhi bhi, kitni baar bhi offline dekho ✓";
+    await cache.put(videoUrl(curSlug,q),resp);
+    dlStatus.textContent="Download save ho gaya ("+q+"p) — ab kabhi bhi, kitni baar bhi offline dekho ✓";
   }catch(e){
     dlStatus.textContent="Download nahi ho paya, internet check karke phir try karo.";
   }
