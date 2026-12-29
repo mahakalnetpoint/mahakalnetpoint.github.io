@@ -3359,7 +3359,7 @@ function renderPlans(){
 /* ---------- Document Tools (Student Zone ke andar hi) ---------- */
 let docTab='resume';
 function renderDocs(){
- const tabs=[['resume','📄 Resume Maker'],['passport','🪪 Passport Photo'],['idcard','🆔 ID Card Print'],['application','✉️ Application Maker'],['payqr','💳 Payment QR'],['bill','🧾 Bill / Receipt']];
+ const tabs=[['resume','📄 Resume Maker'],['passport','🪪 Passport Photo'],['idcard','🆔 ID Card Print'],['application','✉️ Application Maker'],['payqr','💳 Payment QR'],['bill','🧾 Bill / Receipt'],['compress','🗜️ Compress PDF']];
  $('docChips').innerHTML=tabs.map(t=>'<button class="chip'+(docTab===t[0]?' on':'')+'" onclick="docTab=\''+t[0]+'\';renderDocs()">'+t[1]+'</button>').join('');
  const v=$('docView');
  if(docTab==='resume'){
@@ -3402,6 +3402,8 @@ function renderDocs(){
   +'<label class="alabel">Naam</label><input class="ainput" id="qrName" value="Mahakal Net Point">'
   +'<label class="alabel">Rakam (₹) — khaali chhodo to payer bharega</label><input class="ainput" id="qrAmt" type="number" placeholder="100">'
   +'<button class="abtn green" onclick="makeQr()">💳 QR Banao</button><div id="qrOut"></div>';
+ }else if(docTab==='compress'){
+  cmpRender();
  }else if(docTab==='bill'){
   v.innerHTML='<label class="alabel">Customer ka Naam</label><input class="ainput" id="bName" placeholder="Naam">'
   +'<label class="alabel">Kaam / Samaan</label><input class="ainput" id="bItem" placeholder="Photocopy, Form Bharna...">'
@@ -3409,6 +3411,75 @@ function renderDocs(){
   +'<button class="abtn green" onclick="makeBill()">🧾 Bill Banao</button><div id="billOut"></div>';
  }
 }
+
+/* Compress PDF (website parity with app) */
+let cmpFile=null,cmpTargetKB=100;
+function cmpRender(){
+ const v=$('docView');
+ v.innerHTML='<p>🗜️ <b>Compress PDF</b> — badi PDF ko slider se chhoti karo, form upload ke liye. File yahin browser me process hogi, kahin upload nahi hogi.</p>'
+ +'<input class="ainput" type="file" id="cmpIn" accept="application/pdf">'
+ +'<div id="cmpInfo" class="sz-note" style="margin:8px 0">Pehle PDF select karo.</div>'
+ +'<label class="alabel">Target size: <b id="cmpTgt">100 KB</b></label>'
+ +'<input type="range" id="cmpRange" min="20" max="2000" step="10" value="100" style="width:100%">'
+ +'<div class="sz-chips">'+[50,100,200,500].map(function(n){return '<button type="button" onclick="cmpSet('+n+')">'+n+' KB</button>'}).join('')+'</div>'
+ +'<button class="abtn green" onclick="cmpRun()">🗜️ Compress Karo</button><div id="cmpOut" style="margin-top:10px"></div>'
+ +'<p class="sz-note">Bahut chhota target rakhne par quality kam ho sakti hai. Password wali PDF compress nahi hogi.</p>';
+ $('cmpIn').addEventListener('change',function(e){cmpFile=e.target.files[0]||null;$('cmpInfo').textContent=cmpFile?('PDF select ho gayi — abhi size '+Math.round(cmpFile.size/1024)+' KB hai. Slider se target set karke Compress dabao.'):'Pehle PDF select karo.';});
+ $('cmpRange').addEventListener('input',function(e){cmpSet(+e.target.value);});
+}
+function cmpSet(n){cmpTargetKB=n;var r=$('cmpRange'),t=$('cmpTgt');if(r)r.value=n;if(t)t.textContent=n+' KB';}
+function cmpLoadPdfJs(){return new Promise(function(res,rej){if(window.pdfjsLib)return res();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res();};s.onerror=rej;document.head.appendChild(s);});}
+function cmpBuildPdf(pages){ /* pages: {w,h,jpeg:Uint8Array} -> Blob */
+ var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+ function push(b){parts.push(b);pos+=b.length;}
+ function str(s){push(enc.encode(s));}
+ function obj(n,body){offsets[n]=pos;str(n+' 0 obj\n');if(typeof body==='string')str(body);else push(body);str('\nendobj\n');}
+ str('%PDF-1.4\n');
+ var n=pages.length,catId=1,pagesId=2,firstPage=3;
+ obj(catId,'<< /Type /Catalog /Pages '+pagesId+' 0 R >>');
+ var kids=pages.map(function(_,i){return (firstPage+i*3)+' 0 R';}).join(' ');
+ obj(pagesId,'<< /Type /Pages /Kids ['+kids+'] /Count '+n+' >>');
+ pages.forEach(function(p,i){
+  var pid=firstPage+i*3,cid=pid+1,iid=pid+2;
+  obj(pid,'<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+p.w+' '+p.h+'] /Resources << /XObject << /Im '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>');
+  var content='q '+p.w+' 0 0 '+p.h+' 0 0 cm /Im Do Q';
+  obj(cid,'<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
+  offsets[iid]=pos;str(iid+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.pw+' /Height '+p.ph+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpeg.length+' >>\nstream\n');push(p.jpeg);str('\nendstream\nendobj\n');
+ });
+ var xref=pos,total=firstPage+n*3;
+ str('xref\n0 '+total+'\n0000000000 65535 f \n');
+ for(var i=1;i<total;i++)str(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ str('trailer\n<< /Size '+total+' /Root '+catId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function cmpRun(){
+ var out=$('cmpOut');
+ if(!cmpFile){out.innerHTML='<div class="notebox">Pehle PDF select karo.</div>';return;}
+ out.innerHTML='<div class="notebox">⏳ Compress ho raha hai…</div>';
+ try{
+  await cmpLoadPdfJs();
+  var buf=await cmpFile.arrayBuffer();
+  var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  var target=cmpTargetKB*1024,blob=null;
+  var scales=[1.6,1.3,1.0,0.8,0.6,0.45],quals=[0.82,0.7,0.58,0.45,0.35,0.28];
+  for(var a=0;a<scales.length&&!blob;a++){
+   var pages=[];
+   for(var i=1;i<=pdf.numPages;i++){
+    var page=await pdf.getPage(i),vp=page.getViewport({scale:scales[a]});
+    var c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    var jb=await new Promise(function(r){c.toBlob(r,'image/jpeg',quals[a]);});
+    pages.push({w:Math.round(vp.width*72/96),h:Math.round(vp.height*72/96),pw:c.width,ph:c.height,jpeg:new Uint8Array(await jb.arrayBuffer())});
+   }
+   var b=cmpBuildPdf(pages);
+   if(b.size<=target||a===scales.length-1)blob=b;
+  }
+  var url=URL.createObjectURL(blob);
+  out.innerHTML='<div class="notebox">✅ Ho gaya — '+pdf.numPages+' page, final size <b>'+Math.round(blob.size/1024)+' KB</b> (target '+cmpTargetKB+' KB).</div>'
+   +'<a class="abtn green" style="text-decoration:none;display:inline-block;margin-top:8px" href="'+url+'" download="compressed.pdf">⬇ Compressed PDF Download Karo</a>';
+ }catch(e){out.innerHTML='<div class="notebox">Compress nahi ho paya — password wali PDF ho sakti hai, ya internet check karke phir try karo.</div>';}
+}
+
 let rSkillList=["Communication","MS Office","Typing"];
 function rQualBlock(course){
  const d=document.createElement('div');d.className='rqual rs-qual';
@@ -6646,323 +6717,7 @@ window.szOpenNcert=function(cls,subject,medium,count){
  v.classList.add('on');document.body.style.overflow='hidden';
 };
 </script>
-<script id="doubt-tool-js">
-/* ===== Tool 10: Doubt Solving & Ask an Expert ===== */
-(function(){
-"use strict";
-var ADMIN='pklhu007@gmail.com';
-var SUBJECTS=['Mathematics','Reasoning','Haryana GK','Indian GK','General Science','English','Hindi','History','Geography','Polity','Current Affairs','Other Subjects'];
-var LEVELS=['Class 6','Class 7','Class 8','Class 9','Class 10','Class 11','Class 12','Haryana CET Group C','Haryana CET Group D','Haryana CET Mains','Haryana Police','SSC','Railway','Other Exam'];
-var V={view:'home',lang:'hi',draft:'',subject:'Mathematics',level:'Class 10',imgData:'',imgName:'',ocrBusy:false,ocrMsg:'',busy:false,err:'',curId:'',histQ:'',histSub:'',msg:''};
-function $(id){return document.getElementById(id);}
-function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function get(k,d){try{var v=localStorage.getItem('sz_'+k);return v?JSON.parse(v):d;}catch(x){return d;}}
-function set(k,v){try{localStorage.setItem('sz_'+k,JSON.stringify(v));return true;}catch(x){return false;}}
-function userKey(){var u=window.szUser;if(u&&u.email)return String(u.email).toLowerCase();try{var m=JSON.parse(localStorage.getItem('mnp_user')||'null');if(m&&m.email)return String(m.email).toLowerCase();}catch(x){}return 'guest';}
-function isAdmin(){return userKey()===ADMIN;}
-function udata(){var d=get('doubtUser_'+userKey(),{doubts:[]});d.doubts=d.doubts||[];return d;}
-function saveU(d){set('doubtUser_'+userKey(),d);}
-function adata(){var d=get('doubtAdmin',{total:0,success:0,failed:0,subjects:{},reports:[],recent:[],enabled:true,dailyLimit:20,imgLimitMB:5,disabledSubjects:[],lastOk:'',lastFail:''});d.subjects=d.subjects||{};d.reports=d.reports||[];d.recent=d.recent||[];d.disabledSubjects=d.disabledSubjects||[];return d;}
-function saveA(d){set('doubtAdmin',d);}
-function L(){return V.lang==='hi'?{
- title:'🤔 Doubt Solving Centre',sub:'पूछो कुछ भी, समझो सब कुछ।',total:'कुल सवाल',solved:'हल हुए',recent:'हाल के सवाल',saved:'सेव किए',
- ph:'अपना सवाल यहाँ लिखो… जैसे: 25 का 20% कितना होता है?',ask:'✅ सवाल पूछो',photo:'📷 फोटो लगाओ',clear:'साफ़ करो',
- subject:'विषय',level:'कक्षा / Exam',lang:'भाषा',my:'📂 मेरे सवाल',savedBtn:'🔖 सेव किए सवाल',newD:'➕ नया सवाल',
- thinking:'⏳ AI सोच रहा है… थोड़ा रुको',photoNote:'फोटो से सवाल पढ़कर नीचे लिख दिया जाएगा — सही है तो सवाल पूछो दबाओ। फोटो सेव नहीं होती।',
- noRecent:'अभी कोई सवाल नहीं पूछा। ऊपर अपना पहला सवाल लिखो।',back:'← Back'
-}:{
- title:'🤔 Doubt Solving Centre',sub:'Ask Anything. Understand Everything.',total:'Total Doubts',solved:'Solved',recent:'Recent Questions',saved:'Saved',
- ph:'Type your question here… e.g. What is 20% of 25?',ask:'✅ Ask Question',photo:'📷 Upload Photo',clear:'Clear',
- subject:'Subject',level:'Class / Exam',lang:'Language',my:'📂 My Doubts',savedBtn:'🔖 Saved Solutions',newD:'➕ New Doubt',
- thinking:'⏳ AI is thinking… please wait',photoNote:'Text from the photo will appear below — check it, then tap Ask. The photo is not saved.',
- noRecent:'No doubts yet. Type your first question above.',back:'← Back'};}
-function fmt(text){
- var lines=String(text||'').split(/\n+/),h='';
- lines.forEach(function(line){
-  line=line.trim();if(!line)return;
-  var head=line.match(/^#{1,3}\s*(.+)$/)||line.match(/^\*\*(.+)\*\*:?$/);
-  if(head){h+='<h3 style="margin:14px 0 6px;color:#0b3d91">'+e(head[1].replace(/\*\*/g,''))+'</h3>';return;}
-  var safe=e(line).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
-  if(/^[-•]\s/.test(line))h+='<p style="margin:4px 0 4px 18px">• '+safe.replace(/^[-•]\s/,'')+'</p>';
-  else h+='<p style="margin:6px 0;line-height:1.7">'+safe+'</p>';
- });
- return h;
-}
-function opts(list,val){return list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+e(x)+'</option>';}).join('');}
-function cur(){var d=udata();for(var i=0;i<d.doubts.length;i++)if(d.doubts[i].id===V.curId)return d.doubts[i];return null;}
-function todayCount(){var t=new Date().toDateString();return udata().doubts.filter(function(x){return new Date(x.ts).toDateString()===t;}).length;}
-function head(){
- var l=L(),d=udata(),adm=adata();
- var solved=d.doubts.filter(function(x){return x.solved;}).length;
- var saved=d.doubts.filter(function(x){return x.saved;}).length;
- var h='<h2>'+l.title+'</h2><p style="font-size:17px;color:#5b6b82;font-weight:700">'+l.sub+'</p>';
- h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0">'
-  +'<div class="stat"><b>'+d.doubts.length+'</b>'+l.total+'</div>'
-  +'<div class="stat"><b>'+solved+'</b>'+l.solved+'</div>'
-  +'<div class="stat"><b>'+saved+'</b>'+l.saved+'</div></div>';
- if(V.msg)h+='<div class="notebox">'+e(V.msg)+'</div>';
- if(V.err)h+='<div class="notebox" style="background:#ffe9ec;border-color:#fda4af">'+e(V.err)+'</div>';
- return h;
-}
-function askForm(){
- var l=L(),adm=adata();
- var subs=SUBJECTS.filter(function(s){return adm.disabledSubjects.indexOf(s)<0;});
- if(subs.indexOf(V.subject)<0&&subs.length)V.subject=subs[0];
- var h='<div class="acard"><label class="alabel">'+l.subject+'</label><select class="aselect" id="dbSubject" onchange="dbSet(\'subject\',this.value)">'+opts(subs,V.subject)+'</select>';
- h+='<label class="alabel">'+l.level+'</label><select class="aselect" id="dbLevel" onchange="dbSet(\'level\',this.value)">'+opts(LEVELS,V.level)+'</select>';
- h+='<label class="alabel">'+l.lang+'</label><div><button class="chip'+(V.lang==='hi'?' on':'')+'" onclick="dbLang(\'hi\')">हिंदी</button> <button class="chip'+(V.lang==='en'?' on':'')+'" onclick="dbLang(\'en\')">English</button></div>';
- h+='<textarea class="atext" id="dbQ" rows="4" placeholder="'+e(l.ph)+'" oninput="dbDraft(this.value)">'+e(V.draft)+'</textarea>';
- if(V.imgData)h+='<div><img src="'+V.imgData+'" alt="Question photo" style="max-width:100%;max-height:280px;border-radius:12px;border:1.5px solid #bfdbfe"><p>'+e(V.imgName)+'</p><button class="abtn light" onclick="dbRemoveImg()">✖ '+(V.lang==='hi'?'फोटो हटाओ':'Remove Photo')+'</button></div>';
- if(V.ocrMsg)h+='<div class="notebox">'+e(V.ocrMsg)+'</div>';
- h+='<p style="color:#5b6b82">'+l.photoNote+'</p>';
- h+='<button class="abtn green" style="font-size:18px" '+(V.busy||V.ocrBusy?'disabled':'')+' onclick="dbAsk()">'+(V.busy?l.thinking:l.ask)+'</button> ';
- h+='<label class="abtn" style="display:inline-block">'+l.photo+'<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="dbPhoto(this)"></label> ';
- h+='<button class="abtn light" onclick="dbClear()">'+l.clear+'</button></div>';
- return h;
-}
-function doubtRow(x){
- return '<div class="acard"><b>'+e(x.q.slice(0,120))+(x.q.length>120?'…':'')+'</b>'
-  +'<p><span class="tag">'+e(x.subject)+'</span> <span class="tag">'+e(x.level)+'</span> '+(x.solved?'<span class="tag">✅ '+(V.lang==='hi'?'हल हुआ':'Solved')+'</span>':'<span class="tag">⏳ '+(V.lang==='hi'?'जवाब बाकी':'Pending')+'</span>')+(x.saved?' <span class="tag">🔖</span>':'')+'<br><small>'+e(x.date)+'</small></p>'
-  +'<button class="abtn" onclick="dbOpen(\''+x.id+'\')">'+(V.lang==='hi'?'खोलो':'Open')+'</button> '
-  +'<button class="abtn yellow" onclick="dbSaveToggle(\''+x.id+'\')">'+(x.saved?(V.lang==='hi'?'सेव हटाओ':'Unsave'):(V.lang==='hi'?'सेव करो':'Save'))+'</button> '
-  +'<button class="abtn red" onclick="dbDelete(\''+x.id+'\')">'+(V.lang==='hi'?'हटाओ':'Delete')+'</button></div>';
-}
-function homeView(){
- var l=L(),d=udata(),h=head()+askForm();
- h+='<div style="margin:10px 0"><button class="chip" onclick="dbGo(\'history\')">'+l.my+'</button> <button class="chip" onclick="dbGo(\'saved\')">'+l.savedBtn+'</button>'
-  +(isAdmin()?' <button class="chip" onclick="dbGo(\'admin\')">🛠️ Doubt Admin</button>':'')+'</div>';
- h+='<h3>'+l.recent+'</h3>';
- h+=d.doubts.length?d.doubts.slice(0,3).map(doubtRow).join(''):'<div class="notebox">'+l.noRecent+'</div>';
- return h;
-}
-function chatView(){
- var l=L(),x=cur();
- if(!x){V.view='home';return homeView();}
- var h='<button class="abtn red" onclick="dbGo(\'home\')">'+l.back+'</button> <button class="abtn green" onclick="dbNew()">'+l.newD+'</button>';
- h+='<h2>'+l.title+'</h2><p><span class="tag">'+e(x.subject)+'</span> <span class="tag">'+e(x.level)+'</span></p>';
- x.msgs.forEach(function(m){
-  if(m.role==='user')h+='<div class="acard" style="background:#e8f2ff"><b>🙋 '+(V.lang==='hi'?'तुम्हारा सवाल':'Your Question')+'</b>'+fmt(m.text)+'</div>';
-  else h+='<div class="acard"><b>🤖 '+(V.lang==='hi'?'AI का जवाब':'AI Answer')+'</b>'+fmt(m.text)+'</div>';
- });
- if(V.busy)h+='<div class="notebox">'+l.thinking+'</div>';
- if(V.err)h+='<div class="notebox" style="background:#ffe9ec;border-color:#fda4af">'+e(V.err)+'<br><button class="abtn green" onclick="dbRetry()">🔁 '+(V.lang==='hi'?'फिर से कोशिश करो':'Try Again')+'</button></div>';
- var lastAi='';x.msgs.forEach(function(m){if(m.role==='ai')lastAi=m.text;});
- if(lastAi&&!V.busy){
-  h+='<div style="margin:10px 0">'
-   +'<button class="chip" onclick="dbPreset(\'again\')">🔁 '+(V.lang==='hi'?'फिर से आसान समझाओ':'Explain Again')+'</button> '
-   +'<button class="chip" onclick="dbPreset(\'shortcut\')">⚡ '+(V.lang==='hi'?'शॉर्टकट बताओ':'Show Shortcut')+'</button> '
-   +'<button class="chip" onclick="dbSaveToggle(\''+x.id+'\')">'+(x.saved?'🔖 '+(V.lang==='hi'?'सेव हटाओ':'Unsave'):'🔖 '+(V.lang==='hi'?'जवाब सेव करो':'Save Solution'))+'</button> '
-   +'<button class="chip" onclick="dbCopy()">📋 '+(V.lang==='hi'?'जवाब कॉपी करो':'Copy Answer')+'</button> '
-   +'<button class="chip" onclick="dbReport()">⚠️ '+(V.lang==='hi'?'जवाब गलत है':'Report Incorrect')+'</button></div>';
- }
- h+='<div class="acard"><label class="alabel">'+(V.lang==='hi'?'और पूछना है? यहीं लिखो':'Ask a follow-up')+'</label>'
-  +'<textarea class="atext" id="dbFollow" rows="3" placeholder="'+(V.lang==='hi'?'जैसे: ये स्टेप समझ नहीं आया':'e.g. I did not understand this step')+'"></textarea>'
-  +'<button class="abtn green" '+(V.busy?'disabled':'')+' onclick="dbFollow()">'+(V.busy?l.thinking:(V.lang==='hi'?'✅ पूछो':'✅ Ask'))+'</button></div>';
- return h;
-}
-function listView(savedOnly){
- var l=L(),d=udata();
- var list=d.doubts.filter(function(x){return !savedOnly||x.saved;});
- if(V.histSub)list=list.filter(function(x){return x.subject===V.histSub;});
- if(V.histQ)list=list.filter(function(x){return x.q.toLowerCase().indexOf(V.histQ.toLowerCase())>=0;});
- var h='<button class="abtn red" onclick="dbGo(\'home\')">'+l.back+'</button><h2>'+(savedOnly?l.savedBtn:l.my)+'</h2>';
- h+='<input class="ainput" placeholder="'+(V.lang==='hi'?'सवाल खोजो…':'Search doubts…')+'" value="'+e(V.histQ)+'" oninput="dbHistQ(this.value)">';
- h+='<select class="aselect" onchange="dbHistSub(this.value)"><option value="">'+(V.lang==='hi'?'सभी विषय':'All Subjects')+'</option>'
-  +SUBJECTS.map(function(s){return '<option'+(s===V.histSub?' selected':'')+'>'+e(s)+'</option>';}).join('')+'</select>';
- h+=list.length?list.map(doubtRow).join(''):'<div class="notebox">'+(V.lang==='hi'?'यहाँ अभी कुछ नहीं है।':'Nothing here yet.')+'</div>';
- return h;
-}
-function adminView(){
- var l=L();
- if(!isAdmin())return '<div class="notebox">🔒 Admin panel sirf admin login par khulta hai.</div>';
- var a=adata();
- var top=Object.keys(a.subjects).sort(function(x,y){return a.subjects[y]-a.subjects[x];});
- var h='<button class="abtn red" onclick="dbGo(\'home\')">'+l.back+'</button><h2>🛠️ Doubt Solving Management</h2>';
- h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">'
-  +'<div class="stat"><b>'+a.total+'</b>Kul Doubt</div><div class="stat"><b>'+a.success+'</b>AI Jawab Safal</div>'
-  +'<div class="stat"><b>'+a.failed+'</b>AI Fail</div><div class="stat"><b>'+a.reports.length+'</b>Report</div></div>';
- h+='<div class="acard"><b>AI Service</b><p>Pollinations free AI (model: openai). API key website me nahi hai.<br>Last safal: '+e(a.lastOk||'—')+'<br>Last fail: '+e(a.lastFail||'—')+'</p>'
-  +'<p><b>Popular Subject:</b> '+(top.length?top.map(function(s){return e(s)+' ('+a.subjects[s]+')';}).join(', '):'abhi data nahi')+'</p>'
-  +'<p style="color:#5b6b82">Ye stats is device/browser ke hain. Sab students ka data dekhne ke liye server database lagega.</p></div>';
- h+='<div class="acard"><b>Settings</b>'
-  +'<p><label><input type="checkbox" id="dbAdmEnabled" '+(a.enabled?'checked':'')+'> Tool chalu rakho</label></p>'
-  +'<label class="alabel">Ek student ke roz ke sawal (limit)</label><input class="ainput" type="number" id="dbAdmLimit" value="'+a.dailyLimit+'">'
-  +'<label class="alabel">Photo size limit (MB)</label><input class="ainput" type="number" id="dbAdmImg" value="'+a.imgLimitMB+'">'
-  +'<p><b>Band subject chuno:</b></p>'+SUBJECTS.map(function(s){return '<label style="display:block;margin:4px 0"><input type="checkbox" class="dbAdmSub" value="'+e(s)+'" '+(a.disabledSubjects.indexOf(s)>=0?'checked':'')+'> '+e(s)+' band</label>';}).join('')
-  +'<button class="abtn green" onclick="dbAdminSave()">💾 Settings Save Karo</button> '
-  +'<button class="abtn light" onclick="dbAdminExport()">⬇ Export JSON</button></div>';
- h+='<h3>⚠️ Galat Jawab Report</h3>'+(a.reports.length?a.reports.map(function(r){return '<div class="acard"><b>'+e(r.q)+'</b><p>'+e(r.subject)+' • '+e(r.date)+'</p></div>';}).join(''):'<div class="notebox">Koi report nahi hai.</div>');
- h+='<h3>🕘 Recent Sawal (is device)</h3>'+(a.recent.length?a.recent.map(function(r){return '<div class="acard"><b>'+e(r.q)+'</b><p>'+e(r.subject)+' • '+e(r.date)+'</p></div>';}).join(''):'<div class="notebox">Abhi koi sawal nahi aaya.</div>');
- return h;
-}
-function render(){
- var p=$('doubtApp');if(!p)return;
- var adm=adata();
- if(!adm.enabled&&!isAdmin()){p.innerHTML='<h2>🤔 Doubt Solving Centre</h2><div class="notebox">Ye tool abhi band hai. Thodi der baad aao.</div>';return;}
- if(V.view==='chat')p.innerHTML=chatView();
- else if(V.view==='history')p.innerHTML=listView(false);
- else if(V.view==='saved')p.innerHTML=listView(true);
- else if(V.view==='admin')p.innerHTML=adminView();
- else p.innerHTML=homeView();
-}
-window.dbRender=render;
-window.dbGo=function(v){V.view=v;V.err='';V.msg='';render();var p=$('panel-doubt');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});};
-window.dbLang=function(v){V.lang=v;render();};
-window.dbSet=function(k,v){V[k]=v;};
-window.dbDraft=function(v){V.draft=v;};
-window.dbHistQ=function(v){V.histQ=v;render();var i=document.querySelector('#doubtApp input.ainput');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}};
-window.dbHistSub=function(v){V.histSub=v;render();};
-window.dbClear=function(){V.draft='';V.imgData='';V.imgName='';V.ocrMsg='';V.err='';render();};
-window.dbNew=function(){V.curId='';V.draft='';V.imgData='';V.imgName='';V.ocrMsg='';V.err='';V.view='home';render();};
-window.dbOpen=function(id){V.curId=id;V.view='chat';V.err='';render();};
-window.dbSaveToggle=function(id){var d=udata();d.doubts.forEach(function(x){if(x.id===id)x.saved=!x.saved;});saveU(d);render();};
-window.dbDelete=function(id){if(!confirm(V.lang==='hi'?'Ye sawal hata dein?':'Delete this doubt?'))return;var d=udata();d.doubts=d.doubts.filter(function(x){return x.id!==id;});saveU(d);if(V.curId===id)V.view='home';render();};
-window.dbCopy=function(){var x=cur();if(!x)return;var t='';x.msgs.forEach(function(m){if(m.role==='ai')t=m.text;});
- function done(){V.msg=V.lang==='hi'?'✅ Jawab copy ho gaya.':'✅ Answer copied.';render();}
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallback();});
- else fallback();
- function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e2){}document.body.removeChild(ta);done();}
-};
-window.dbReport=function(){var x=cur();if(!x)return;var d=udata();d.doubts.forEach(function(y){if(y.id===x.id)y.reported=true;});saveU(d);
- var a=adata();a.reports.unshift({q:x.q,subject:x.subject,date:new Date().toLocaleString('hi-IN')});a.reports=a.reports.slice(0,50);saveA(a);
- V.msg=V.lang==='hi'?'⚠️ Report mil gayi. Admin jawab check karega.':'⚠️ Report sent. Admin will check the answer.';render();};
-window.dbAdminSave=function(){if(!isAdmin())return;var a=adata();
- a.enabled=$('dbAdmEnabled').checked;
- a.dailyLimit=Math.max(1,+$('dbAdmLimit').value||20);
- a.imgLimitMB=Math.max(1,+$('dbAdmImg').value||5);
- a.disabledSubjects=[];document.querySelectorAll('.dbAdmSub').forEach(function(c){if(c.checked)a.disabledSubjects.push(c.value);});
- saveA(a);V.msg='✅ Settings save ho gayi.';render();};
-window.dbAdminExport=function(){if(!isAdmin())return;var blob=new Blob([JSON.stringify(adata(),null,2)],{type:'application/json'});
- var a=document.createElement('a');a.download='mnp-doubt-admin.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
-/* ---- Photo + OCR (Tesseract, browser me hi chalta hai) ---- */
-window.dbRemoveImg=function(){V.imgData='';V.imgName='';V.ocrMsg='';render();};
-window.dbPhoto=function(input){
- var f=input.files&&input.files[0];if(!f)return;
- var adm=adata(),maxMB=adm.imgLimitMB||5;
- if(['image/jpeg','image/png','image/webp'].indexOf(f.type)<0){V.err=V.lang==='hi'?'Sirf JPG, PNG ya WEBP photo lagao.':'Only JPG, PNG or WEBP photo please.';render();return;}
- if(f.size>maxMB*1024*1024){V.err=(V.lang==='hi'?'Photo bahut badi hai. ':'Photo is too large. ')+maxMB+' MB se chhoti photo lagao.';render();return;}
- V.err='';V.imgName=f.name;
- var r=new FileReader();
- r.onload=function(){
-  var img=new Image();
-  img.onload=function(){
-   var scale=Math.min(1,1600/Math.max(img.width,img.height));
-   var c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-   V.imgData=c.toDataURL('image/jpeg',0.9);
-   V.ocrBusy=true;V.ocrMsg=V.lang==='hi'?'⏳ Photo se sawal padh raha hoon… pehli baar thoda samay lagega.':'⏳ Reading the question from photo… first time may take a while.';
-   render();runOcr(V.imgData);
-  };
-  img.onerror=function(){V.err=V.lang==='hi'?'Photo khul nahi payi. Dusri photo lagao.':'Photo could not open. Try another.';render();};
-  img.src=r.result;
- };
- r.readAsDataURL(f);
-};
-function loadTesseract(cb){
- if(window.Tesseract){cb(true);return;}
- var s=document.createElement('script');
- s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
- s.onload=function(){cb(true);};s.onerror=function(){cb(false);};
- document.head.appendChild(s);
-}
-function runOcr(dataUrl){
- loadTesseract(function(ok){
-  if(!ok){V.ocrBusy=false;V.ocrMsg=V.lang==='hi'?'⚠️ Photo padhne wala system load nahi hua (internet check karo). Sawal haath se likh do.':'⚠️ Photo reader could not load (check internet). Please type the question.';render();return;}
-  window.Tesseract.recognize(dataUrl,'hin+eng').then(function(res){
-   V.ocrBusy=false;
-   var text=((res&&res.data&&res.data.text)||'').trim().replace(/\n{3,}/g,'\n\n');
-   if(text.length<8){V.ocrMsg=V.lang==='hi'?'⚠️ Photo se sawal saaf nahi padha gaya. Saaf, paas se li hui photo lagao ya sawal haath se likh do.':'⚠️ Could not read the photo clearly. Upload a clear close photo or type the question.';render();return;}
-   V.draft=text;
-   V.ocrMsg=V.lang==='hi'?'✅ Photo se sawal padh liya. Neeche check karo, galti ho to theek karke "सवाल पूछो" dabao.':'✅ Question read from photo. Check it below, fix if needed, then tap Ask.';
-   render();
-  }).catch(function(){
-   V.ocrBusy=false;V.ocrMsg=V.lang==='hi'?'⚠️ Photo padhne me dikkat aayi. Saaf photo lagao ya sawal haath se likh do.':'⚠️ Photo reading failed. Upload a clear photo or type the question.';render();
-  });
- });
-}
-/* ---- AI ---- */
-function buildPrompt(x,followText){
- var hi=x.lang==='hi';
- var heads=hi?'## सवाल समझा\n## आसान समझ\n## स्टेप-बाय-स्टेप हल\n## शॉर्टकट / ट्रिक\n## अंतिम उत्तर\n## अभ्यास सवाल'
-             :'## Question Understanding\n## Concept Explanation\n## Step-by-Step Solution\n## Shortcut / Trick\n## Final Answer\n## Practice Question';
- var hist=x.msgs.slice(-6).map(function(m){return (m.role==='user'?'Student: ':'Teacher: ')+m.text;}).join('\n\n');
- var p='Tum ek achhe, dost jaise teacher ho. Student ka level: '+x.level+'. Subject: '+x.subject+'.\n'
-  +'Jawab ki bhasha: '+(hi?'aasan Hindi (Devanagari lipi), mushkil English shabd ka matlab bhi batao':'simple English')+'.\n'
-  +'Bilkul beginner se samjhao, koi step mat chhodo. Maths me har calculation step, formula, P/Q/X/Y jaise aksharon ka matlab, plus/minus shabd use karo, ant me jawab check karne ka tareeka bhi do. Reasoning me pattern/logic samjhao aur dusre option galat kyun hain ye bhi. GK me pakke tathya hi likho, pakka na ho to saaf likho ki ye check karna hoga — galat tathya, galat formula ya galat exam jawab kabhi mat banao. English me grammar ka niyam '+(hi?'Hindi me':'simple words me')+' example ke saath samjhao.\n'
-  +'Sawal adhoora ya saaf na ho to pehle saaf likho ki kya jaankari aur chahiye.\n'
-  +'Jawab sirf in headings me do, isi kram me:\n'+heads+'\n'
-  +'Shortcut sirf tab do jab asal me banta ho, warna us heading me likho ki is sawal ka koi shortcut nahi hai. Practice Question me ek milta-julta sawal do, uska jawab mat do.\n\n'
-  +'Ab tak ki baat:\n'+hist+'\n\nStudent ka naya sawal: '+followText;
- return p;
-}
-function aiAsk(x,followText){
- var adm=adata();
- V.busy=true;V.err='';render();
- var prompt=buildPrompt(x,followText);
- var ctrl=('AbortController' in window)?new AbortController():null;
- var timer=ctrl?setTimeout(function(){ctrl.abort();},70000):null;
- fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai',ctrl?{signal:ctrl.signal}:{})
- .then(function(r){return r.text().then(function(t){return {ok:r.ok,text:t};});})
- .then(function(res){
-  if(timer)clearTimeout(timer);
-  var text=(res.text||'').trim();
-  var bad=!res.ok||text.length<60||/^\{/.test(text)||/free limit|api key|service_unavailable|bad_request/i.test(text);
-  if(bad)throw new Error('ai-bad');
-  var d=udata();
-  d.doubts.forEach(function(y){if(y.id===x.id){y.msgs.push({role:'ai',text:text});y.solved=true;}});
-  saveU(d);
-  var a=adata();a.success++;a.lastOk=new Date().toLocaleString('hi-IN');saveA(a);
-  V.busy=false;render();
- })
- .catch(function(){
-  if(timer)clearTimeout(timer);
-  var a=adata();a.failed++;a.lastFail=new Date().toLocaleString('hi-IN');saveA(a);
-  V.busy=false;
-  V.err=V.lang==='hi'?'⚠️ AI service abhi jawab nahi de pa rahi (internet ya service ki bheed). Tumhara sawal save hai — thodi der baad "फिर से कोशिश करो" dabao.'
-                     :'⚠️ AI service could not answer right now (internet or service busy). Your question is saved — tap Try Again after a while.';
-  render();
- });
-}
-window.dbAsk=function(){
- var q=($('dbQ')?$('dbQ').value:V.draft).trim();
- if(!q){V.err=V.lang==='hi'?'Pehle apna sawal likho ya photo lagao.':'Please type your question or upload a photo first.';render();return;}
- var adm=adata();
- if(todayCount()>=(adm.dailyLimit||20)&&!isAdmin()){V.err=V.lang==='hi'?'Aaj ke sawalon ki limit poori ho gayi. Kal fir aao, ya purane jawab padho.':'Daily question limit reached. Come back tomorrow or read old answers.';render();return;}
- var x={id:'db-'+Date.now(),q:q,subject:V.subject,level:V.level,lang:V.lang,saved:false,solved:false,reported:false,ts:Date.now(),date:new Date().toLocaleString('hi-IN'),msgs:[{role:'user',text:q}]};
- var d=udata();d.doubts.unshift(x);d.doubts=d.doubts.slice(0,100);saveU(d);
- var a=adata();a.total++;a.subjects[x.subject]=(a.subjects[x.subject]||0)+1;
- a.recent.unshift({q:q.slice(0,120),subject:x.subject,date:x.date});a.recent=a.recent.slice(0,20);saveA(a);
- V.curId=x.id;V.view='chat';V.draft='';V.imgData='';V.imgName='';V.ocrMsg='';
- aiAsk(x,q);
-};
-window.dbFollow=function(){
- var x=cur();if(!x)return;
- var t=($('dbFollow')?$('dbFollow').value:'').trim();
- if(!t)return;
- pushFollow(x,t);
-};
-window.dbPreset=function(kind){
- var x=cur();if(!x)return;
- var t=kind==='again'
-  ?(x.lang==='hi'?'इसे और आसान तरीके से, बिल्कुल शुरुआत से फिर समझाओ।':'Explain it again in a simpler way, from the very beginning.')
-  :(x.lang==='hi'?'इसका शॉर्टकट या आसान ट्रिक बताओ। अगर कोई शॉर्टकट नहीं है तो साफ़ बोलो।':'Tell me the shortcut or easy trick. If there is none, say so clearly.');
- pushFollow(x,t);
-};
-function pushFollow(x,t){
- var d=udata();
- d.doubts.forEach(function(y){if(y.id===x.id)y.msgs.push({role:'user',text:t});});
- saveU(d);
- aiAsk(cur(),t);
-}
-window.dbRetry=function(){
- var x=cur();if(!x)return;
- var last='';x.msgs.forEach(function(m){if(m.role==='user')last=m.text;});
- aiAsk(x,last||x.q);
-};
-render();
-})();
 
-</script>
 <script id="mr-lab-js">
 /* ===== Tool 11: Mathematics & Reasoning Practice Lab ===== */
 (function(){
@@ -8139,288 +7894,7 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script id="ai15-js">
-(function(){
-var ADMIN='pklhu007@gmail.com';
-function $(id){return document.getElementById(id);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function lang(){try{return window.szNoteLang&&window.szNoteLang()==='en'?'en':'hi';}catch(e){return'hi';}}
-function L(hi,en){return lang()==='en'?en:hi;}
-function userObj(){try{return window.szUser||JSON.parse(localStorage.getItem('mnp_user')||'null')||{};}catch(e){return{};}}
-function ukey(){var u=userObj();return String(u.uid||u.email||'guest').toLowerCase();}
-function isAdmin(){var u=userObj();return !!(u.email&&String(u.email).toLowerCase()===ADMIN);}
-function storeKey(){return 'sz_ai15_'+ukey();}
-function load(){try{var d=JSON.parse(localStorage.getItem(storeKey())||'null');if(d&&Array.isArray(d.chats))return d;}catch(e){}return{chats:[],activeId:null};}
-function save(){try{localStorage.setItem(storeKey(),JSON.stringify(S));}catch(e){}}
-function adm(){try{var d=JSON.parse(localStorage.getItem('sz_ai15_admin')||'null');if(d)return d;}catch(e){}return{enabled:true,dailyLimit:30,lastOk:'',lastFail:'',ok:0,fail:0};}
-function saveAdm(a){try{localStorage.setItem('sz_ai15_admin',JSON.stringify(a));}catch(e){}}
-var S=load();
-var V={view:'chat',mode:'chat',busy:false,err:'',msg:'',draft:'',pending:null};
-var ACTIONS=[
- ['topic','📖', 'Topic समझाओ','Explain Topic','कौन सा topic समझना है? जैसे: प्रतिशत (Percentage)','Which topic? e.g. Percentage'],
- ['notes','📝','Notes बनाओ','Make Notes','किस topic के notes चाहिए?','Notes for which topic?'],
- ['mcq','❓','MCQ बनाओ','Create MCQ','किस topic पर कितने MCQ? जैसे: Haryana GK पर 10 MCQ','Topic and number, e.g. 10 MCQ on Haryana GK'],
- ['solve','🧮','सवाल हल करो','Solve Question','अपना सवाल यहाँ लिखो','Write your question here'],
- ['formula','📐','Formula समझाओ','Explain Formula','कौन सा formula? जैसे: साधारण ब्याज','Which formula? e.g. Simple Interest'],
- ['exam','🎯','Exam तैयारी','Exam Preparation','कौन सा exam? जैसे: Haryana CET Group D','Which exam? e.g. Haryana CET Group D'],
- ['summary','📌','Chapter Summary','Chapter Summary','Chapter का text यहाँ paste करो','Paste the chapter text here'],
- ['plan','🗓️','Study Plan','Study Plan','Exam और रोज़ का समय लिखो, जैसे: CET, रोज़ 2 घंटे','Exam and daily time, e.g. CET, 2 hours daily']
-];
-function act(id){for(var i=0;i<ACTIONS.length;i++)if(ACTIONS[i][0]===id)return ACTIONS[i];return null;}
-function activeChat(){for(var i=0;i<S.chats.length;i++)if(S.chats[i].id===S.activeId)return S.chats[i];return null;}
-function newChat(){var c={id:'c'+Date.now(),title:'',ts:Date.now(),msgs:[]};S.chats.unshift(c);S.activeId=c.id;save();return c;}
-function todayCount(){var d=new Date();d.setHours(0,0,0,0);var n=0;S.chats.forEach(function(c){c.msgs.forEach(function(m){if(m.role==='user'&&m.ts>=d.getTime())n++;});});return n;}
-function fmtDate(ts){try{return new Date(ts).toLocaleString(lang()==='en'?'en-IN':'hi-IN');}catch(e){return'';}}
 
-function buildPrompt(mode,text,chat){
- var langLine=lang()==='en'
-  ?'Answer in simple English. Explain from the basics, step by step, with a daily-life example where useful.'
-  :'जवाब आसान हिंदी (देवनागरी) में दो। बिल्कुल basic से, step-by-step समझाओ, जहाँ हो सके रोज़ की ज़िंदगी का उदाहरण दो। कठिन शब्द का आसान मतलब भी बताओ।';
- var base='तुम MNP Student Zone के AI Study Assistant हो, एक अच्छे teacher-friend की तरह। '+langLine
-  +' गलत तथ्य मत लिखो; पक्का न हो तो साफ़ कहो कि पक्का नहीं है। तारीख़, notice, vacancy, fees या citation अपने मन से मत बनाओ। जवाब साफ़ headings और छोटे points में दो।';
- var task={
-  chat:'विद्यार्थी के सवाल का जवाब दो।',
-  topic:'इस topic को ऐसे समझाओ: 1) मतलब क्या है 2) आसान समझाया 3) उदाहरण 4) याद रखने की trick 5) एक अभ्यास सवाल (जवाब साथ में)।',
-  notes:'इस topic के exam notes बनाओ: मुख्य परिभाषा, ज़रूरी points, formula/नियम (अगर हो), उदाहरण, और अंत में 5 one-line revision points।',
-  mcq:'Practice MCQ बनाओ। हर सवाल के 4 option (A B C D), फिर अंत में अलग से Answer Key और हर जवाब की छोटी वजह। सबसे ऊपर साफ़ लिखो: "AI Practice MCQ — ये Official Previous Year Paper नहीं है।" संख्या न दी हो तो 10 MCQ बनाओ।',
-  solve:'सवाल step-by-step हल करो: पहले दिया क्या है, फिर formula/नियम, फिर हर step, अंत में अंतिम उत्तर अलग line में। Plus (+) को plus और minus (-) को minus कहकर समझाओ।',
-  formula:'Formula ऐसे समझाओ: formula क्या है, हर अक्षर का मतलब, कब इस्तेमाल होता है, एक हल किया उदाहरण, और आम गलती जो विद्यार्थी करते हैं।',
-  exam:'Exam तैयारी की सलाह दो: कौन से विषय पहले, रोज़ का अभ्यास, mock test और revision का तरीका। Syllabus या exam pattern पक्का न हो तो अपने मन से मत बनाओ — साफ़ कहो कि official notification से confirm करो।',
-  summary:'नीचे paste किए गए text की ही summary बनाओ। Text में न हो ऐसी बात मत जोड़ो। मुख्य points, ज़रूरी शब्द और अंत में 5 one-line revision points दो।',
-  plan:'Study plan बनाओ: दिन के हिसाब से विषय, revision के दिन और mock test का दिन। समय कम हो तो छोटे-छोटे हिस्सों में बाँटो।'
- }[mode]||'विद्यार्थी के सवाल का जवाब दो।';
- var ctx='';
- if(chat&&mode==='chat'){
-  var prev=chat.msgs.slice(-6);
-  if(prev.length)ctx='\n\nपिछली बातचीत (संदर्भ के लिए):\n'+prev.map(function(m){return (m.role==='user'?'विद्यार्थी: ':'AI: ')+String(m.text).slice(0,600);}).join('\n');
- }
- return base+'\n\nकाम: '+task+ctx+'\n\nविद्यार्थी ने लिखा:\n'+text;
-}
-
-function ask(mode,text,chat){
- var prompt=buildPrompt(mode,text,chat);
- var ctrl=null;try{ctrl=new AbortController();setTimeout(function(){ctrl.abort();},60000);}catch(e){}
- return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai',ctrl?{signal:ctrl.signal}:{})
-  .then(function(r){if(!r.ok)throw new Error('bad');return r.text();})
-  .then(function(t){t=(t||'').trim();if(!t)throw new Error('empty');return t;});
-}
-
-function send(){
- var text=V.draft.trim();
- if(!text){V.err=L('पहले कुछ लिखो।','Write something first.');render();return;}
- var a=adm();
- if(!a.enabled&&!isAdmin()){V.err=L('AI Assistant अभी बंद है। थोड़ी देर बाद आओ।','AI Assistant is off right now. Come back later.');render();return;}
- if(todayCount()>=(a.dailyLimit||30)&&!isAdmin()){V.err=L('आज की AI limit पूरी हो गई। कल फिर आओ, पुरानी chat पढ़ सकते हो।','Daily AI limit reached. Come back tomorrow; you can read old chats.');render();return;}
- var chat=activeChat()||newChat();
- var mode=V.mode;
- if(text.length>9000){text=text.slice(0,9000);V.msg=L('लंबा text था, पहला हिस्सा भेजा गया है।','Long text — the first part was sent.');}
- chat.msgs.push({role:'user',text:text,ts:Date.now(),action:mode});
- if(!chat.title)chat.title=text.slice(0,60);
- chat.ts=Date.now();V.draft='';V.err='';V.busy=true;V.pending={mode:mode,text:text,chatId:chat.id};
- save();render();
- ask(mode,text,chat).then(function(ans){
-  V.busy=false;V.pending=null;
-  chat.msgs.push({role:'ai',text:ans,ts:Date.now(),action:mode,fb:'',saved:false});
-  var ad=adm();ad.ok=(ad.ok||0)+1;ad.lastOk=new Date().toLocaleString('hi-IN');saveAdm(ad);
-  save();render();
- }).catch(function(){
-  V.busy=false;
-  var ad=adm();ad.fail=(ad.fail||0)+1;ad.lastFail=new Date().toLocaleString('hi-IN');saveAdm(ad);
-  V.err=L('AI सेवा अभी उपलब्ध नहीं है। Internet जाँचकर फिर कोशिश करो — तुम्हारा सवाल save है, झूठा जवाब नहीं बनाया गया।','AI service is unavailable right now. Check internet and retry — your question is saved, no fake answer was made.');
-  render();
- });
-}
-window.ai15Retry=function(){
- if(!V.pending||V.busy)return;
- var chat=null;S.chats.forEach(function(c){if(c.id===V.pending.chatId)chat=c;});
- if(!chat){V.err=L('Chat नहीं मिली।','Chat not found.');render();return;}
- var mode=V.pending.mode,text=V.pending.text;
- V.busy=true;V.err='';render();
- ask(mode,text,chat).then(function(ans){
-  V.busy=false;V.pending=null;
-  chat.msgs.push({role:'ai',text:ans,ts:Date.now(),action:mode,fb:'',saved:false});
-  var ad=adm();ad.ok=(ad.ok||0)+1;ad.lastOk=new Date().toLocaleString('hi-IN');saveAdm(ad);
-  save();render();
- }).catch(function(){
-  V.busy=false;
-  var ad=adm();ad.fail=(ad.fail||0)+1;ad.lastFail=new Date().toLocaleString('hi-IN');saveAdm(ad);
-  V.err=L('AI सेवा अभी भी उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करो।','AI service is still unavailable. Try again after some time.');
-  render();
- });
-};
-
-function findMsg(ci,mi){var c=S.chats[ci];return c?c.msgs[mi]:null;}
-window.ai15Copy=function(ci,mi){var m=findMsg(ci,mi);if(!m)return;
- function done(){V.msg=L('✅ Copy हो गया।','✅ Copied.');render();}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m.text).then(done).catch(function(){fallback();});}
- else fallback();
- function fallback(){var t=document.createElement('textarea');t.value=m.text;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();done();}
-};
-window.ai15Save=function(ci,mi){var m=findMsg(ci,mi);if(!m)return;m.saved=!m.saved;save();render();};
-window.ai15Fb=function(ci,mi,v){var m=findMsg(ci,mi);if(!m)return;m.fb=(m.fb===v?'':v);save();render();};
-window.ai15Print=function(ci,mi){var m=findMsg(ci,mi);if(!m)return;
- var w=window.open('','_blank');if(!w){alert(L('Print window नहीं खुला। Popup allow करो।','Print window did not open. Allow popups.'));return;}
- w.document.write('<title>MNP AI Study Assistant</title><h2>MNP AI Study Assistant</h2><pre style="white-space:pre-wrap;font-family:sans-serif;font-size:16px;line-height:1.6">'+esc(m.text)+'</pre>');
- w.document.close();w.focus();setTimeout(function(){try{w.print();}catch(e){}},300);
-};
-window.ai15Speak=function(ci,mi){var m=findMsg(ci,mi);if(!m||!window.speechSynthesis)return;
- if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
- var u=new SpeechSynthesisUtterance(m.text.slice(0,1200));
- u.lang=lang()==='en'?'en-IN':'hi-IN';u.rate=0.95;
- speechSynthesis.speak(u);
-};
-window.ai15Voice=function(){
- var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){V.err=L('इस browser में voice typing नहीं है। Chrome में कोशिश करो।','Voice typing is not available in this browser. Try Chrome.');render();return;}
- var r=new SR();r.lang=lang()==='en'?'en-IN':'hi-IN';r.interimResults=false;
- V.msg=L('🎤 बोलो… सुन रहा हूँ','🎤 Speak… listening');render();
- r.onresult=function(e){var t=e.results[0][0].transcript;V.draft=(V.draft?V.draft+' ':'')+t;V.msg='';render();var el=$('ai15Input');if(el)el.focus();};
- r.onerror=function(){V.msg='';V.err=L('आवाज़ समझ नहीं आई। फिर कोशिश करो या लिखकर भेजो।','Could not hear clearly. Retry or type instead.');render();};
- try{r.start();}catch(e){V.err=L('Voice शुरू नहीं हुआ।','Voice did not start.');render();}
-};
-window.ai15Mode=function(id){V.mode=(V.mode===id?'chat':id);V.err='';render();var el=$('ai15Input');if(el)el.focus();};
-window.ai15View=function(v){V.view=v;V.err='';render();};
-window.ai15New=function(){newChat();V.view='chat';V.mode='chat';V.draft='';V.err='';V.msg='';render();};
-window.ai15Open=function(id){S.activeId=id;save();V.view='chat';render();};
-window.ai15Del=function(id){if(!confirm(L('ये chat delete कर दें?','Delete this chat?')))return;
- S.chats=S.chats.filter(function(c){return c.id!==id;});
- if(S.activeId===id)S.activeId=S.chats.length?S.chats[0].id:null;
- save();render();};
-window.ai15Send=function(){send();};
-window.ai15Lang=function(l){try{if(window.setNoteLang)setNoteLang(l);}catch(e){try{localStorage.setItem('sz_noteLang',l);}catch(x){}}render();};
-window.ai15AdminSave=function(){if(!isAdmin())return;var a=adm();
- a.enabled=$('ai15AdmOn').checked;
- a.dailyLimit=Math.max(1,parseInt($('ai15AdmLimit').value)||30);
- saveAdm(a);V.msg=L('✅ Setting save हो गई।','✅ Settings saved.');render();};
-window.ai15AdminExport=function(){if(!isAdmin())return;
- var blob=new Blob([JSON.stringify(adm(),null,2)],{type:'application/json'});
- var a=document.createElement('a');a.download='mnp-ai-assistant-admin.json';a.href=URL.createObjectURL(blob);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
-window.ai15AdminImport=function(input){if(!isAdmin())return;var f=input.files[0];if(!f)return;
- f.text().then(function(t){try{var d=JSON.parse(t);if(!d||typeof d!=='object')throw new Error('bad');
-  saveAdm({enabled:d.enabled!==false,dailyLimit:Math.max(1,parseInt(d.dailyLimit)||30),lastOk:d.lastOk||'',lastFail:d.lastFail||'',ok:d.ok||0,fail:d.fail||0});
-  V.msg=L('✅ Import हो गया।','✅ Imported.');render();}catch(e){alert(L('File सही नहीं है।','File is not valid.'));}});};
-
-function msgHtml(c,ci,m,mi){
- var who=m.role==='user'?L('🧑 तुम','🧑 You'):'🤖 AI Assistant';
- var label=(m.role==='ai'&&m.action==='mcq')?'<div class="notebox" style="margin:0 0 8px">❓ '+L('AI Practice MCQ — Official Previous Year Paper नहीं है।','AI Practice MCQ — not an official previous year paper.')+'</div>':'';
- var tools='';
- if(m.role==='ai'){
-  tools='<div class="ai15-tools">'
-   +'<button onclick="ai15Copy('+ci+','+mi+')">📋 '+L('Copy','Copy')+'</button>'
-   +'<button class="'+(m.saved?'on':'')+'" onclick="ai15Save('+ci+','+mi+')">'+(m.saved?'🔖 '+L('Saved','Saved'):'🔖 '+L('Save करो','Save'))+'</button>'
-   +'<button onclick="ai15Print('+ci+','+mi+')">🖨️ Print / PDF</button>'
-   +(window.speechSynthesis?'<button onclick="ai15Speak('+ci+','+mi+')">🔊 '+L('सुनो','Listen')+'</button>':'')
-   +'<button class="'+(m.fb==='up'?'on':'')+'" onclick="ai15Fb('+ci+','+mi+',\'up\')">👍</button>'
-   +'<button class="'+(m.fb==='down'?'on':'')+'" onclick="ai15Fb('+ci+','+mi+',\'down\')">👎</button>'
-   +'</div>';
- }
- return '<div class="ai15-msg '+m.role+'"><div class="ai15-who">'+who+' <small style="color:#64748b;font-weight:400">'+esc(fmtDate(m.ts))+'</small></div>'+label+esc(m.text)+tools+'</div>';
-}
-
-function render(){
- var box=$('aiApp');if(!box)return;
- var a=adm();
- var h='<h2>🤖 MNP AI Study Assistant</h2>';
- h+='<div class="chips"><button class="chip '+(lang()==='hi'?'on':'')+'" onclick="ai15Lang(\'hi\')">हिंदी</button>'
-   +'<button class="chip '+(lang()==='en'?'on':'')+'" onclick="ai15Lang(\'en\')">English</button>'
-   +'<button class="chip '+(V.view==='chat'?'on':'')+'" onclick="ai15View(\'chat\')">💬 '+L('Chat','Chat')+'</button>'
-   +'<button class="chip '+(V.view==='history'?'on':'')+'" onclick="ai15View(\'history\')">🕘 '+L('पुरानी Chat','Old Chats')+' ('+S.chats.filter(function(c){return c.msgs.length;}).length+')</button>'
-   +'<button class="chip '+(V.view==='saved'?'on':'')+'" onclick="ai15View(\'saved\')">🔖 '+L('Saved जवाब','Saved')+'</button>'
-   +(isAdmin()?'<button class="chip '+(V.view==='admin'?'on':'')+'" onclick="ai15View(\'admin\')">🛠️ Admin</button>':'')
-   +'</div>';
- if(V.msg)h+='<div class="notebox">'+esc(V.msg)+'</div>';
- if(V.err)h+='<div class="notebox" style="background:#fff1f2;border-color:#fecdd3">'+esc(V.err)
-   +(V.pending&&!V.busy?' <button class="abtn" onclick="ai15Retry()">🔁 '+L('फिर कोशिश करो','Retry')+'</button>':'')+'</div>';
-
- if(V.view==='admin'){
-  if(!isAdmin()){h+='<div class="notebox">🔒 Admin '+L('सिर्फ़ admin login पर खुलता है।','opens only on admin login.')+'</div>';box.innerHTML=h;return;}
-  var up=0,down=0,savedN=0;
-  S.chats.forEach(function(c){c.msgs.forEach(function(m){if(m.fb==='up')up++;if(m.fb==='down')down++;if(m.saved)savedN++;});});
-  h+='<div class="acard"><h3>🛠️ Admin — AI Study Assistant</h3>'
-   +'<p>AI Service: Pollinations free AI (model: openai). '+L('API key website में नहीं है।','No API key in the website.')+'<br>'
-   +L('सफल जवाब','Successful answers')+': '+(a.ok||0)+' • '+L('Fail','Failed')+': '+(a.fail||0)+'<br>'
-   +L('आख़िरी सफल','Last success')+': '+esc(a.lastOk||'—')+'<br>'+L('आख़िरी fail','Last fail')+': '+esc(a.lastFail||'—')+'<br>'
-   +'Feedback (👍 '+up+' / 👎 '+down+') • Saved: '+savedN+'</p>'
-   +'<label style="display:block;margin:8px 0"><input type="checkbox" id="ai15AdmOn" '+(a.enabled?'checked':'')+'> '+L('AI Assistant चालू रखो','Keep AI Assistant on')+'</label>'
-   +'<label>'+L('रोज़ की limit (एक विद्यार्थी)','Daily limit (per student)')+'</label>'
-   +'<input class="ainput" id="ai15AdmLimit" type="number" min="1" value="'+(a.dailyLimit||30)+'">'
-   +'<button class="abtn green" onclick="ai15AdminSave()">'+L('Setting सेव करो','Save settings')+'</button> '
-   +'<button class="abtn light" onclick="ai15AdminExport()">⬇ Export JSON</button> '
-   +'<label class="abtn light" style="display:inline-block">⬆ Import JSON<input type="file" accept=".json,application/json" style="display:none" onchange="ai15AdminImport(this)"></label>'
-   +'<p style="color:#5b6b82">'+L('ये setting इस device/browser में save होती है। सभी students के लिए लागू करने हेतु Export JSON Muse को भेजो।','These settings save in this device/browser. Send the Export JSON to Muse to apply for all students.')+'</p></div>';
-  box.innerHTML=h;return;
- }
-
- if(V.view==='history'){
-  var list=S.chats.filter(function(c){return c.msgs.length;});
-  h+=list.length?list.map(function(c){
-   return '<div class="acard"><b>'+esc(c.title||L('बिना नाम chat','Untitled chat'))+'</b>'
-    +'<p>'+c.msgs.length+' '+L('message','messages')+' • '+esc(fmtDate(c.ts))+'</p>'
-    +'<button class="abtn" onclick="ai15Open(\''+c.id+'\')">'+L('खोलो','Open')+'</button> '
-    +'<button class="abtn red" onclick="ai15Del(\''+c.id+'\')">🗑️ '+L('Delete','Delete')+'</button></div>';
-  }).join(''):'<div class="notebox">'+L('अभी कोई पुरानी chat नहीं है।','No old chats yet.')+'</div>';
-  box.innerHTML=h;return;
- }
-
- if(V.view==='saved'){
-  var items=[];
-  S.chats.forEach(function(c,ci){c.msgs.forEach(function(m,mi){if(m.role==='ai'&&m.saved)items.push(msgHtml(c,ci,m,mi));});});
-  h+=items.length?items.join(''):'<div class="notebox">'+L('अभी कोई जवाब save नहीं है। किसी AI जवाब पर 🔖 Save करो दबाओ।','No saved answers yet. Tap Save on an AI answer.')+'</div>';
-  box.innerHTML=h;return;
- }
-
- // chat view
- if(!a.enabled&&!isAdmin()){
-  h+='<div class="notebox">'+L('AI Assistant अभी बंद है। थोड़ी देर बाद आओ।','AI Assistant is off right now. Come back later.')+'</div>';
-  box.innerHTML=h;return;
- }
- h+='<button class="abtn green" onclick="ai15New()">➕ '+L('नई Chat','New Chat')+'</button>';
- h+='<div class="ai15-actions">'+ACTIONS.map(function(x){
-   return '<button class="ai15-act '+(V.mode===x[0]?'on':'')+'" onclick="ai15Mode(\''+x[0]+'\')">'+x[1]+' '+(lang()==='en'?x[3]:x[2])+'</button>';
- }).join('')+'</div>';
- var chat=activeChat();
- var ci=chat?S.chats.indexOf(chat):-1;
- if(chat&&chat.msgs.length){
-  h+=chat.msgs.map(function(m,mi){return msgHtml(chat,ci,m,mi);}).join('');
- }else{
-  h+='<div class="notebox">'+L('ऊपर से कोई काम चुनो या सीधे अपना सवाल नीचे लिखो।','Pick a task above or write your question below.')+'</div>';
- }
- if(V.busy)h+='<div class="ai15-msg ai"><div class="ai15-who">🤖 AI Assistant</div>⏳ '+L('AI सोच रहा है…','AI is thinking…')+'</div>';
- var cur=act(V.mode);
- var ph=cur?(lang()==='en'?cur[5]:cur[4]):L('अपना सवाल लिखो…','Write your question…');
- h+='<textarea class="ainput" id="ai15Input" placeholder="'+esc(ph)+'" oninput="window.__ai15draft(this.value)">'+esc(V.draft)+'</textarea>';
- h+='<button class="abtn green" onclick="ai15Send()" '+(V.busy?'disabled':'')+'>➤ '+L('भेजो','Send')+'</button> ';
- var hasVoice=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
- h+='<button class="abtn light" onclick="ai15Voice()" '+(hasVoice?'':'disabled title="Voice not supported"')+'>🎤 '+L('बोलकर लिखो','Voice')+'</button>';
- if(!hasVoice)h+='<p style="color:#5b6b82">'+L('इस browser में voice typing नहीं है — लिखकर भेजो।','Voice typing is not available in this browser — please type.')+'</p>';
- h+='<p style="color:#5b6b82">'+L('आज के सवाल','Questions today')+': '+todayCount()+' / '+(a.dailyLimit||30)
-   +' • '+(userObj().email?L('Chat तुम्हारे account से जुड़ी है, सिर्फ़ तुम्हें दिखेगी।','Chats are linked to your account, visible only to you.')
-                            :L('बिना login chat इस phone/browser में private save होगी।','Without login, chats save privately in this phone/browser.'))+'</p>';
- h+='<div class="notebox">⚠️ '+L('AI से गलती हो सकती है — ज़रूरी तथ्य, तारीख़ और exam जानकारी official source से ज़रूर confirm करो।','AI can make mistakes — always confirm important facts, dates and exam details from the official source.')+'</div>';
- h+='<div class="chips">'
-   +'<a class="chip" href="#notes">📝 '+L('Study Notes','Study Notes')+'</a>'
-   +'<a class="chip" href="#maths">📐 Math All Formulas</a>'
-   +'<a class="chip" href="#quiz">❓ Daily Quiz</a>'
-   +'<a class="chip" href="#mocktest-sec">📋 Mock Test</a>'
-   +'<a class="chip" href="#papers">📄 PYQ Papers</a>'
-   +'<a class="chip" href="#dashboard">📊 '+L('मेरी Progress','My Progress')+'</a>'
-   +'</div>';
- box.innerHTML=h;
-}
-window.__ai15draft=function(v){V.draft=v;};
-window.ai15Render=render;
-function init(){
- if(!$('aiApp'))return;
- render();
- var last=ukey();
- setInterval(function(){var u=ukey();if(u!==last){last=u;S=load();V.view='chat';V.draft='';V.err='';V.msg='';render();}},2000);
- var origLang=window.setNoteLang;
- window.setNoteLang=function(l){if(origLang)origLang(l);render();};
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
 
 <style id="sz-uiux-20261218">
 /* UI/UX sudhaar: rang/design wahi, sirf vyavastha aur aasani */
