@@ -1,0 +1,47 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MNP Admin — Registered Users</title>
+<style>body{font-family:system-ui;margin:0;background:#0b1e3a;color:#fff;padding:16px}h1{font-size:22px}.card{background:#fff;color:#12233f;border-radius:14px;padding:14px;margin:10px 0}button{background:#d90429;color:#fff;border:0;border-radius:24px;padding:12px 20px;font-size:16px;font-weight:700;margin:6px 6px 6px 0}input{padding:11px;border-radius:10px;border:1px solid #b9d2f5;width:100%;box-sizing:border-box;margin:5px 0;font-size:15px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #dde6f5;padding:8px;text-align:left;vertical-align:top}.muted{color:#5a6b84;font-size:13px}</style></head>
+<body>
+<h1>👑 MNP Admin</h1>
+<p>Prince, yahan registered users dikhenge — naam, mobile, date. Sirf tumhari ID (pklhu007@gmail.com) se khulega.</p>
+<div class="card" id="loginBox">
+  <button id="googleBtn">Google se Login Karo</button>
+  <p class="muted">Ya email-password se:</p>
+  <input id="email" type="email" placeholder="pklhu007@gmail.com">
+  <input id="pass" type="password" placeholder="Password">
+  <button id="emailBtn">Login</button>
+  <p id="msg" class="muted"></p>
+</div>
+<div class="card" id="statsBox" style="display:none"><h3>📊 Website Stats</h3><div id="stats">Load ho raha hai...</div></div>
+<div class="card" id="usersBox" style="display:none"><h3>👥 Registered Users (<span id="count">0</span>)</h3><div id="users">Load ho raha hai...</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",authDomain:"mahakal-net-point.firebaseapp.com",projectId:"mahakal-net-point",storageBucket:"mahakal-net-point.firebasestorage.app",messagingSenderId:"693343644308",appId:"1:693343644308:web:ce917a2519f80031652281"});
+const auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmt(t){ if(!t)return '-'; const d=new Date(typeof t==='number'?t:(t.seconds?t.seconds*1000:t)); return isNaN(d)?'-':d.toLocaleString('hi-IN'); }
+$('googleBtn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$('msg').textContent='Google login nahi hua: '+(e.code||e.message);}};
+$('emailBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value);}catch(e){$('msg').textContent='Login nahi hua: '+(e.code||e.message);}};
+onAuthStateChanged(auth,async u=>{
+  if(!u)return;
+  if((u.email||'').toLowerCase()!=='pklhu007@gmail.com'){$('msg').textContent='Ye ID admin nahi hai. pklhu007@gmail.com se login karo.';return;}
+  $('loginBox').style.display='none'; $('statsBox').style.display='block'; $('usersBox').style.display='block';
+  try{
+    const st=await getDoc(doc(db,'stats_total','all'));
+    if(st.exists()){const d=st.data();$('stats').innerHTML='Visits: <b>'+(d.visits||0)+'</b> · Tool khole: <b>'+(d.toolOpens||0)+'</b> · Kul time: <b>'+Math.round((d.totalSeconds||0)/60)+' minute</b>';}
+    else $('stats').textContent='Abhi stats data nahi hai.';
+  }catch(e){$('stats').textContent='Stats nahi mila: '+(e.code||'');}
+  try{
+    const snap=await getDocs(collection(db,'users'));
+    const rows=[]; snap.forEach(d=>rows.push(d.data()));
+    rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    $('count').textContent=rows.length;
+    if(!rows.length){$('users').innerHTML='<p class="muted">Abhi koi registered user server par nahi hai. Naye registration app v38 ke baad yahan dikhenge.</p>';return;}
+    $('users').innerHTML='<table><tr><th>Naam</th><th>Mobile</th><th>Jagah</th><th>Register Date</th><th>Last Active</th></tr>'+
+      rows.map(r=>'<tr><td><b>'+esc(r.name||'-')+'</b><br><span class="muted">'+esc(r.email||'')+' '+(r.source?'· '+esc(r.source):'')+'</span></td><td>'+esc(r.mobile||'-')+'</td><td>'+esc([r.district,r.state].filter(Boolean).join(', ')||'-')+'</td><td>'+fmt(r.createdAt)+'</td><td>'+fmt(r.lastSeen)+'</td></tr>').join('')+'</table>';
+  }catch(e){$('users').textContent='Users nahi mile: '+(e.code||e.message);}
+});
+</script></body></html>

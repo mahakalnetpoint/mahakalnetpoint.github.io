@@ -4,6 +4,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",
   authDomain: "mahakal-net-point.firebaseapp.com",
@@ -12,6 +13,7 @@ const firebaseConfig = {
   messagingSenderId: "693343644308",
   appId: "1:693343644308:web:ce917a2519f80031652281"
 };
+const app=initializeApp(firebaseConfig);
 const auth=getAuth(app); auth.languageCode='en';
 let verifier=null, confirmation=null;
 function bridge(name,a,b){ try{ if(window.AndroidOtp&&window.AndroidOtp[name])window.AndroidOtp[name](a||'',b||''); }catch(e){} }
@@ -35,6 +37,15 @@ window.verifyOtp=async function(code){
     const r=await confirmation.confirm(code);
     bridge('onVerified',r.user.uid,r.user.phoneNumber||'');
   }catch(e){ bridge('onError',(e&&e.code)||'otp-verify-failed',(e&&e.message)||''); }
+};
+window.saveProfile=async function(name,mobile,email,state,district){
+  try{
+    const u=auth.currentUser; if(!u)return;
+    const db=getFirestore(app);
+    const ref=doc(db,'users',mobile); const old=await getDoc(ref);
+    if(old.exists()){ await setDoc(ref,{name:name,state:state||'',district:district||'',source:'app',lastSeen:Date.now()},{merge:true}); }
+    else{ await setDoc(ref,{name:name,mobile:mobile,email:email||'',state:state||'',district:district||'',uid:u.uid,plan:'free',proUntil:0,source:'app',createdAt:Date.now(),lastSeen:Date.now()}); }
+  }catch(e){}
 };
 status('Security check taiyaar hai.');
 bridge('onReady','','');
