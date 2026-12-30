@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph Plotter Online – Plot y = x², Linear &amp; Trig Functions | MNP</title>
+<meta name="description" content="Free online graph plotter for linear, quadratic, cubic, sin and cos functions with grid, zoom in out, reset and coordinate readout. Example y = x^2.">
+<meta name="keywords" content="graph plotter, function graph, plot y=x^2 online, free maths tools, MNP Student Zone">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mahakalnetpoint.github.io/maths-tools/graph-plotter.html">
+<link rel="icon" type="image/png" href="../mnp-logo.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Graph Plotter Online – Plot y = x², Linear &amp; Trig Functions | MNP">
+<meta property="og:description" content="Free online graph plotter for linear, quadratic, cubic, sin and cos functions with grid, zoom in out, reset and coordinate readout. Example y = x^2."><meta property="og:url" content="https://mahakalnetpoint.github.io/maths-tools/graph-plotter.html">
+<meta property="og:image" content="https://mahakalnetpoint.github.io/mnp-logo.png"><meta property="og:site_name" content="Mahakal Net Point – MNP Student Zone">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Graph Plotter Online – Plot y = x², Linear &amp; Trig Functions | MNP">
+<meta name="twitter:description" content="Free online graph plotter for linear, quadratic, cubic, sin and cos functions with grid, zoom in out, reset and coordinate readout. Example y = x^2.">
+<link rel="stylesheet" href="maths-tools.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Graph Plotter – MNP Maths Tools", "url": "https://mahakalnetpoint.github.io/maths-tools/graph-plotter.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Free online graph plotter for linear, quadratic, cubic, sin and cos functions with grid, zoom in out, reset and coordinate readout. Example y = x^2.", "inLanguage": ["en", "hi"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mahakalnetpoint.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Maths Tools", "item": "https://mahakalnetpoint.github.io/maths-tools/"}, {"@type": "ListItem", "position": 3, "name": "Graph Plotter", "item": "https://mahakalnetpoint.github.io/maths-tools/graph-plotter.html"}]}, {"@type": "Organization", "name": "Mahakal Net Point", "url": "https://mahakalnetpoint.github.io/", "logo": "https://mahakalnetpoint.github.io/mnp-logo.png"}]}</script>
+</head>
+<body data-tool="graph">
+<header class="mt-header"><div class="mt-head-in">
+<a href="../index.html"><img src="../mnp-logo.png" alt="Mahakal Net Point MNP Student Zone logo" width="58" height="58"></a>
+<div><div class="t1">Maths Tools</div><div class="t2">Calculate • Solve • Learn</div></div>
+</div></header>
+<main class="mt-wrap">
+<nav class="mt-crumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> &gt; <a href="index.html">Maths Tools</a> &gt; Graph Plotter</nav>
+<h1>📈 Graph Plotter</h1>
+<p class="lead">Function ka graph dekhne se uska vyavhaar turant samajh aa jata hai — parabola upar khulta hai ya neeche, line kitni tedhi hai, sin ki lehar kaisi dikhti hai. Ye graph plotter y = x^2, 2x+3, x^3, sin(x), cos(x) jaise function ka graph grid ke saath banata hai. Zoom in-out se paas-door se dekho, aur graph par ungli ya mouse ghumane se us point ke x aur y ki value bhi dikhti hai.</p>
+<section class="mt-card toolbox" aria-label="Graph Plotter tool">
+<div class="chips" id="fnChips"><button type="button" class="chip" data-v="x^2">y = x²</button><button type="button" class="chip" data-v="2x+3">y = 2x+3</button><button type="button" class="chip" data-v="x^3">y = x³</button><button type="button" class="chip" data-v="sin(x)">y = sin(x)</button><button type="button" class="chip" data-v="cos(x)">y = cos(x)</button></div>
+<label class="f" for="fn">Function likho (y = …)</label>
+<input class="in" id="fn" value="x^2" data-default="x^2" placeholder="Jaise x^2, 2x+3, sin(x)">
+<div class="row"><div><label class="f" for="from">Range From</label><input class="in" id="from" type="number" value="-5" data-default="-5"></div>
+<div><label class="f" for="to">Range To</label><input class="in" id="to" type="number" value="5" data-default="5"></div></div>
+<div class="btns"><button type="button" class="btn" id="calcBtn">Plot Graph</button><button type="button" class="btn ghost" id="resetBtn">Reset</button></div>
+<div class="empty" id="empty" style="display:none"></div>
+<div class="err" id="err" role="alert"></div>
+<canvas id="graph" width="640" height="480" aria-label="Function ka graph"></canvas>
+<p class="note" id="coord">Graph par ungli/mouse ghumao, x aur y dikhega.</p>
+<div class="btns"><button type="button" class="btn ghost" id="zoomIn">Zoom +</button><button type="button" class="btn ghost" id="zoomOut">Zoom −</button><button type="button" class="btn ghost" id="graphReset">Graph Reset</button></div>
+<div class="result" id="result"></div>
+</section>
+<h2>Graph Plotter kaise use karein?</h2>
+<ol style="margin-left:20px"><li>Function likho, jaise x^2 ya 2x+3 ya sin(x). Upar wale ready button se bhi chun sakte ho.</li><li>Range rakho, jaise From −5 To 5.</li><li>Plot Graph dabao. Neeche kuch x par y ki value bhi milegi.</li><li>Zoom + / − se graph bada-chhota karo, Reset se wapas x^2 par aa jao. Graph par tap karke coordinates dekho.</li></ol>
+<div class="example"><b>Samjho example se:</b> Example: y = x^2 me x = −2 par y = 4, x = 0 par y = 0 aur x = 2 par y = 4 — isliye graph U aakar ka parabola banta hai.</div>
+<h2>Graph padhna seekho</h2>
+<p>y = mx + c wali seedhi line me m uski dhalan (slope) hai aur c wo point hai jahan line y-axis ko kaatti hai. m bada ho to line zyada khadi hoti hai.</p><p>y = x^2 ka graph parabola hai jo (0,0) se guzarta hai. sin(x) aur cos(x) ki lehar −1 se 1 ke beech rehti hai aur har 2π par dohrati hai. Graph me angle radian me liya jata hai.</p>
+<h2>Baaki Maths Tools bhi try karo</h2>
+<p>Saare tool bilkul free hain, bina login ke chalte hain aur hisab tumhare phone par hi hota hai.</p>
+<div class="other"><a href="calculator.html">🧮 Calculator</a><a href="square-root-calculator.html">√x Square Root Finder</a><a href="percentage-calculator.html">% Percentage Calculator</a><a href="area-perimeter-calculator.html">△ Area &amp; Perimeter</a><a href="age-calculator.html">🎂 Age Calculator</a><a href="speed-distance-time-calculator.html">⏱ Speed, Distance &amp; Time</a><a href="unit-converter.html">⇄ Unit Converter</a><a href="maths-formula-helper.html">＋－ Maths Formula Helper</a><a href="volume-calculator.html">🧊 Volume Calculator</a><a href="trigonometry-calculator.html">θ Trigonometry Calculator</a><a href="statistics-calculator.html">📊 Statistics Calculator</a><a href="discount-calculator.html">🏷️ Discount Calculator</a><a href="fraction-calculator.html">a/b Fraction Calculator</a></div>
+<p><a href="index.html"><b>← Saare 14 Maths Tools dekho</b></a></p>
+</main>
+<footer>Mahakal Net Point (महाकाल नेट पॉइंट), Main Market, Near Bhagat Singh Chowk, Near Sharma Dental Hospital, Loharu, District Bhiwani, Haryana – 127201 • <a href="../index.html">MNP Student Zone</a> • Saare Maths Tools bilkul FREE hain.</footer>
+<script src="maths-tools.js" defer></script>
+</body>
+</html>

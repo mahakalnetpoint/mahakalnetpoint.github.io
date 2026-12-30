@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraction Calculator – Simplify, Add, Subtract, Multiply, Divide | MNP</title>
+<meta name="description" content="Free fraction calculator to simplify fractions, add, subtract, multiply, divide and convert mixed to improper fractions with steps. 3/4 stays 3/4.">
+<meta name="keywords" content="fraction calculator, simplify fraction, add fractions, mixed fraction, free maths tools, MNP Student Zone">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mahakalnetpoint.github.io/maths-tools/fraction-calculator.html">
+<link rel="icon" type="image/png" href="../mnp-logo.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Fraction Calculator – Simplify, Add, Subtract, Multiply, Divide | MNP">
+<meta property="og:description" content="Free fraction calculator to simplify fractions, add, subtract, multiply, divide and convert mixed to improper fractions with steps. 3/4 stays 3/4."><meta property="og:url" content="https://mahakalnetpoint.github.io/maths-tools/fraction-calculator.html">
+<meta property="og:image" content="https://mahakalnetpoint.github.io/mnp-logo.png"><meta property="og:site_name" content="Mahakal Net Point – MNP Student Zone">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Fraction Calculator – Simplify, Add, Subtract, Multiply, Divide | MNP">
+<meta name="twitter:description" content="Free fraction calculator to simplify fractions, add, subtract, multiply, divide and convert mixed to improper fractions with steps. 3/4 stays 3/4.">
+<link rel="stylesheet" href="maths-tools.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Fraction Calculator – MNP Maths Tools", "url": "https://mahakalnetpoint.github.io/maths-tools/fraction-calculator.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Free fraction calculator to simplify fractions, add, subtract, multiply, divide and convert mixed to improper fractions with steps. 3/4 stays 3/4.", "inLanguage": ["en", "hi"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mahakalnetpoint.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Maths Tools", "item": "https://mahakalnetpoint.github.io/maths-tools/"}, {"@type": "ListItem", "position": 3, "name": "Fraction Calculator", "item": "https://mahakalnetpoint.github.io/maths-tools/fraction-calculator.html"}]}, {"@type": "Organization", "name": "Mahakal Net Point", "url": "https://mahakalnetpoint.github.io/", "logo": "https://mahakalnetpoint.github.io/mnp-logo.png"}]}</script>
+</head>
+<body data-tool="fraction">
+<header class="mt-header"><div class="mt-head-in">
+<a href="../index.html"><img src="../mnp-logo.png" alt="Mahakal Net Point MNP Student Zone logo" width="58" height="58"></a>
+<div><div class="t1">Maths Tools</div><div class="t2">Calculate • Solve • Learn</div></div>
+</div></header>
+<main class="mt-wrap">
+<nav class="mt-crumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> &gt; <a href="index.html">Maths Tools</a> &gt; Fraction Calculator</nav>
+<h1>a/b Fraction Calculator</h1>
+<p class="lead">Fraction yani bhinn — upar wala numerator aur neeche wala denominator. Ye fraction calculator fraction ko simplify karta hai, do fraction ko jodta, ghatata, guna aur bhaag karta hai, aur mixed fraction ko improper me aur improper ko mixed me badalta hai. Har jawab ke saath steps milte hain, jaise denominator barabar kaise kiye ya HCF se kaatkar chhota kaise kiya, aur decimal value bhi dikhti hai.</p>
+<section class="mt-card toolbox" aria-label="Fraction Calculator tool">
+<div class="chips" id="opChips"><button type="button" class="chip on" data-v="simplify">Simplify</button><button type="button" class="chip" data-v="add">Add +</button><button type="button" class="chip" data-v="subtract">Subtract −</button><button type="button" class="chip" data-v="multiply">Multiply ×</button><button type="button" class="chip" data-v="divide">Divide ÷</button><button type="button" class="chip" data-v="mixed">Mixed → Improper</button><button type="button" class="chip" data-v="improper">Improper → Mixed</button></div>
+<div id="wholeWrap" style="display:none"><label class="f" for="whole">Poora number (whole part)</label><input class="in" id="whole" type="number" placeholder="Jaise 2"></div>
+<label class="f">Pehla Fraction</label>
+<div class="row"><input class="in" id="a" type="number" placeholder="Upar (numerator), jaise 3" aria-label="Pehle fraction ka numerator"><input class="in" id="b" type="number" placeholder="Neeche (denominator), jaise 4" aria-label="Pehle fraction ka denominator"></div>
+<div id="secondWrap" style="display:none"><label class="f">Doosra Fraction</label>
+<div class="row"><input class="in" id="c" type="number" placeholder="Upar (numerator)" aria-label="Doosre fraction ka numerator"><input class="in" id="d" type="number" placeholder="Neeche (denominator)" aria-label="Doosre fraction ka denominator"></div></div>
+<div class="btns"><button type="button" class="btn" id="calcBtn">Simplify Karo</button><button type="button" class="btn ghost" id="resetBtn">Reset</button></div>
+<div class="empty" id="empty">👆 Upar value likhkar <b>Simplify Karo</b> dabao, jawab yahan steps ke saath dikhega.</div>
+<div class="err" id="err" role="alert"></div><div class="result" id="result"></div>
+</section>
+<h2>Fraction Calculator kaise use karein?</h2>
+<ol style="margin-left:20px"><li>Upar operation chuno — Simplify, Add, Subtract, Multiply, Divide ya conversion.</li><li>Fraction ke upar aur neeche wale number likho. Do fraction wale hisab me doosra fraction bhi likho.</li><li>Calculate dabao. Jawab steps aur decimal ke saath milega.</li><li>Copy Result se jawab copy karo.</li></ol>
+<div class="example"><b>Samjho example se:</b> Example: 3/4 simplify karne par 3/4 hi rehta hai kyunki 3 aur 4 ka HCF 1 hai. Aur 1/2 + 1/3 = 5/6 hota hai.</div>
+<h2>Fraction ke niyam</h2>
+<p>Jodne-ghatane me pehle denominator barabar karna padta hai, lekin guna me seedha upar × upar aur neeche × neeche hota hai. Bhaag me doosra fraction ulta karke guna kar dete hain.</p><p>Simplify karne ke liye upar aur neeche dono ko unke HCF se divide karo. Denominator kabhi zero nahi ho sakta.</p>
+<h2>Baaki Maths Tools bhi try karo</h2>
+<p>Saare tool bilkul free hain, bina login ke chalte hain aur hisab tumhare phone par hi hota hai.</p>
+<div class="other"><a href="calculator.html">🧮 Calculator</a><a href="square-root-calculator.html">√x Square Root Finder</a><a href="percentage-calculator.html">% Percentage Calculator</a><a href="area-perimeter-calculator.html">△ Area &amp; Perimeter</a><a href="age-calculator.html">🎂 Age Calculator</a><a href="speed-distance-time-calculator.html">⏱ Speed, Distance &amp; Time</a><a href="unit-converter.html">⇄ Unit Converter</a><a href="maths-formula-helper.html">＋－ Maths Formula Helper</a><a href="volume-calculator.html">🧊 Volume Calculator</a><a href="trigonometry-calculator.html">θ Trigonometry Calculator</a><a href="statistics-calculator.html">📊 Statistics Calculator</a><a href="graph-plotter.html">📈 Graph Plotter</a><a href="discount-calculator.html">🏷️ Discount Calculator</a></div>
+<p><a href="index.html"><b>← Saare 14 Maths Tools dekho</b></a></p>
+</main>
+<footer>Mahakal Net Point (महाकाल नेट पॉइंट), Main Market, Near Bhagat Singh Chowk, Near Sharma Dental Hospital, Loharu, District Bhiwani, Haryana – 127201 • <a href="../index.html">MNP Student Zone</a> • Saare Maths Tools bilkul FREE hain.</footer>
+<script src="maths-tools.js" defer></script>
+</body>
+</html>
