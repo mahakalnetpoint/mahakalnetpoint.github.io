@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SI &amp; CI Calculator – Simple and Compound Interest | MNP</title>
+<meta name="description" content="Simple interest aur compound interest calculator free: principal, rate, time dalo, byaj aur kul rakam steps ke saath. Example: 1000 rupees 10% 2 saal SI 200, CI 210.">
+<meta name="keywords" content="simple interest calculator, compound interest calculator, SI CI calculator, byaj calculator, MNP Student Zone">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mahakalnetpoint.github.io/maths-tools/interest-calculator.html">
+<link rel="icon" type="image/png" href="../mnp-logo.png">
+<meta property="og:type" content="website"><meta property="og:title" content="SI &amp; CI Calculator – Simple and Compound Interest | MNP">
+<meta property="og:description" content="Simple interest aur compound interest calculator free: principal, rate, time dalo, byaj aur kul rakam steps ke saath. Example: 1000 rupees 10% 2 saal SI 200, CI 210."><meta property="og:url" content="https://mahakalnetpoint.github.io/maths-tools/interest-calculator.html">
+<meta property="og:image" content="https://mahakalnetpoint.github.io/mnp-logo.png"><meta property="og:site_name" content="Mahakal Net Point – MNP Student Zone">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="SI &amp; CI Calculator – Simple and Compound Interest | MNP">
+<meta name="twitter:description" content="Simple interest aur compound interest calculator free: principal, rate, time dalo, byaj aur kul rakam steps ke saath. Example: 1000 rupees 10% 2 saal SI 200, CI 210.">
+<link rel="stylesheet" href="maths-tools.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "SI & CI Calculator – MNP Maths Tools", "url": "https://mahakalnetpoint.github.io/maths-tools/interest-calculator.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Simple interest aur compound interest calculator free: principal, rate, time dalo, byaj aur kul rakam steps ke saath. Example: 1000 rupees 10% 2 saal SI 200, CI 210.", "inLanguage": ["en", "hi"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mahakalnetpoint.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Maths Tools", "item": "https://mahakalnetpoint.github.io/maths-tools/"}, {"@type": "ListItem", "position": 3, "name": "SI & CI Calculator", "item": "https://mahakalnetpoint.github.io/maths-tools/interest-calculator.html"}]}, {"@type": "Organization", "name": "Mahakal Net Point", "url": "https://mahakalnetpoint.github.io/", "logo": "https://mahakalnetpoint.github.io/mnp-logo.png"}]}</script>
+</head>
+<body data-tool="interest">
+<header class="mt-header"><div class="mt-head-in">
+<a href="../index.html"><img src="../mnp-logo.png" alt="Mahakal Net Point MNP Student Zone logo" width="58" height="58"></a>
+<div><div class="t1">Maths Tools</div><div class="t2">Calculate • Solve • Learn</div></div>
+</div></header>
+<main class="mt-wrap">
+<nav class="mt-crumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> &gt; <a href="index.html">Maths Tools</a> &gt; SI & CI Calculator</nav>
+<h1>₹% SI & CI Calculator</h1>
+<p class="lead">Bank me paisa rakho ya udhaar lo, byaj do tarah ka hota hai. Simple Interest (SI) me byaj har saal sirf mooldhan par lagta hai, Compound Interest (CI) me byaj par bhi byaj judta hai — isliye CI hamesha SI se thoda zyada hota hai. Mooldhan, dar aur samay dalo, byaj aur kul rakam saal-dar-saal steps ke saath milegi.</p>
+<section class="mt-card toolbox" aria-label="SI & CI Calculator tool">
+<div class="chips" id="modeChips"><button type="button" class="chip on" data-v="si">Simple Interest</button><button type="button" class="chip" data-v="ci">Compound Interest</button></div>
+<label class="f" for="p">Mooldhan / Principal (₹)</label><input class="in" id="p" type="number" inputmode="decimal" placeholder="Jaise 1000">
+<label class="f" for="r">Byaj Dar / Rate (% har saal)</label><input class="in" id="r" type="number" inputmode="decimal" placeholder="Jaise 10">
+<label class="f" for="t">Samay / Time (saal)</label><input class="in" id="t" type="number" inputmode="decimal" placeholder="Jaise 2">
+<div id="nWrap" style="display:none"><label class="f" for="n">Saal me kitni baar byaj judega</label><input class="in" id="n" type="number" inputmode="numeric" placeholder="1 = saal me ek baar, 2 = 6 mahine me" value="1"></div>
+<div class="btns"><button type="button" class="btn" id="calcBtn">Calculate</button><button type="button" class="btn ghost" id="resetBtn">Reset</button></div>
+<div class="empty" id="empty">👆 ऊपर मान डालकर <b>Calculate</b> दबाओ, उत्तर यहाँ चरणों के साथ दिखेगा।</div>
+<div class="err" id="err" role="alert"></div><div class="result" id="result"></div>
+<div class="hist" id="hist"></div>
+</section>
+<h2>SI & CI Calculator kaise use karein?</h2>
+<ol style="margin-left:20px"><li>Simple Interest ya Compound Interest chuno.</li><li>Mooldhan, dar (%) aur samay (saal) likho.</li><li>CI me ye bhi batao ki saal me kitni baar byaj judega (aam taur par 1).</li><li>Calculate dabao — byaj, kul rakam aur saal-dar-saal hisab dikhega.</li></ol>
+<div class="example"><b>उदाहरण से समझो:</b> ₹1000, 10% dar, 2 saal: SI = (1000 × 10 × 2) ÷ 100 = ₹200, kul ₹1200। CI me pehle saal ₹1100, doosre saal ₹1210, isliye CI = ₹210।</div>
+<h2>SI aur CI me antar yaad rakho</h2>
+<p>Pehle saal SI aur CI barabar hote hain. Doosre saal se CI zyada hone lagta hai kyunki pehle saal ke byaj par bhi byaj lagta hai. Exam me aksar 2 saal ke CI − SI ka antar poochha jata hai.</p>
+<h2>Baaki Maths Tools bhi try karo</h2>
+<p>Saare tool bilkul free hain, bina login ke chalte hain aur hisab tumhare phone par hi hota hai.</p>
+<div class="other"><a href="percentage-calculator.html">% Percentage Calculator</a><a href="average-calculator.html">x̄ Average Calculator</a><a href="ratio-calculator.html">a:b Ratio Calculator</a><a href="lcm-hcf-calculator.html">LCM LCM & HCF</a><a href="bodmas-solver.html">( ) BODMAS Solver</a><a href="fraction-calculator.html">a/b Fraction Calculator</a><a href="discount-calculator.html">🏷️ Discount Calculator</a><a href="calculator.html">🧮 Calculator</a><a href="square-root-calculator.html">√x Square Root Finder</a><a href="equation-solver.html">x=? Equation Solver</a><a href="table-calculator.html">×9 Table & Powers</a><a href="prime-number-checker.html">2,3,5 Prime Number Check</a><a href="area-perimeter-calculator.html">△ Area & Perimeter</a><a href="speed-distance-time-calculator.html">⏱ Speed, Distance & Time</a><a href="unit-converter.html">⇄ Unit Converter</a><a href="age-calculator.html">🎂 Age Calculator</a><a href="maths-formula-helper.html">＋－ Maths Formula Helper</a><a href="volume-calculator.html">🧊 Volume Calculator</a><a href="trigonometry-calculator.html">θ Trigonometry Calculator</a><a href="statistics-calculator.html">📊 Statistics Calculator</a><a href="graph-plotter.html">📈 Graph Plotter</a></div>
+<p><a href="index.html"><b>← Saare 22 Maths Tools dekho</b></a></p>
+</main>
+<footer>Mahakal Net Point (महाकाल नेट पॉइंट), Main Market, Near Bhagat Singh Chowk, Near Sharma Dental Hospital, Loharu, District Bhiwani, Haryana – 127201 • <a href="../index.html">MNP Student Zone</a> • Saare Maths Tools bilkul FREE hain.</footer>
+<script src="maths-tools.js" defer></script>
+</body>
+</html>
