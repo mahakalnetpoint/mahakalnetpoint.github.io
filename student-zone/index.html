@@ -379,7 +379,7 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 
 <section class="apppanel" id="panel-video"><h2>🎬 Video Quiz</h2><div class="vq-tabs"><button type="button" id="vqTabGk" class="on" onclick="szVgqTab('gk')">🎬 Video GK Quiz — बोलता हुआ Quiz</button><button type="button" id="vqTabVideo" onclick="szVgqTab('video')">▶️ Video Lessons Quiz</button></div><div id="vgqMainApp"></div><div class="vq-wrap" id="vqApp" style="display:none"></div></section>
 
-<section class="apppanel" id="panel-maths"><div class="acard" style="padding:12px"><p style="margin:0 0 12px"><a class="abtn green" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" download>⬇ पूरी Formula Book Download करो</a> <a class="abtn" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" target="_blank" rel="noopener">↗ बड़ी Screen में खोलो</a></p><iframe id="mathFormulaFrame" title="Math All Formulas - Complete Formula Book" data-src="books/maths-formula-revision.pdf" loading="lazy" style="width:100%;height:82vh;border:2px solid #bfdbfe;border-radius:12px;background:#fff"></iframe></div></section>
+<section class="apppanel" id="panel-maths"><p style="margin:0 0 12px"><a class="abtn" style="text-decoration:none;display:inline-block" href="../maths-tools/index.html">🧮 Maths Tools — 14 Free Calculators kholo ›</a></p><div class="acard" style="padding:12px"><p style="margin:0 0 12px"><a class="abtn green" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" download>⬇ पूरी Formula Book Download करो</a> <a class="abtn" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" target="_blank" rel="noopener">↗ बड़ी Screen में खोलो</a></p><iframe id="mathFormulaFrame" title="Math All Formulas - Complete Formula Book" data-src="books/maths-formula-revision.pdf" loading="lazy" style="width:100%;height:82vh;border:2px solid #bfdbfe;border-radius:12px;background:#fff"></iframe></div></section>
 
 <section class="apppanel" id="panel-reasoning"><div class="mr-lab" id="mrLabReason"></div></section>
 
@@ -391,8 +391,12 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 <section class="apppanel" id="panel-english"><div id="engApp"></div></section>
 
 <section class="apppanel" id="panel-tools"><h2>🛠️ Smart Student Tools</h2>
-<div class="acard"><b>🧮 Calculator</b><input class="ainput" id="calcIn" placeholder="Jaise: 125*8+40"><button class="abtn" onclick="doCalc()">= Jawab</button><p id="calcOut"></p></div>
-<div class="acard"><b>％ Percentage Calculator</b><input class="ainput" id="pctA" type="number" placeholder="Kitne number mile?"><input class="ainput" id="pctB" type="number" placeholder="Kul number kitne the?"><button class="abtn" onclick="doPct()">Percentage Nikalo</button><p id="pctOut"></p></div>
+<style>.mtx-head{background:linear-gradient(100deg,#041f52,#0756c9 65%,#0b7ae0);color:#fff;border-radius:18px;padding:16px;margin:10px 0}.mtx-head b{font-size:24px;display:block}.mtx-head span{font-size:15px}.mtx-banner{background:linear-gradient(90deg,#dceaff,#eef4ff);border-radius:14px;padding:12px 14px;font-weight:800;color:#062a6b;margin:10px 0}.mtx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}@media(max-width:380px){.mtx-grid{grid-template-columns:repeat(2,1fr)}}.mtx-card{border-radius:18px;padding:16px 6px 12px;text-align:center;color:#0b2a5b;text-decoration:none;display:block}.mtx-ic{font-size:34px;font-weight:900;line-height:1.15;display:block;min-height:42px}.mtx-nm{font-weight:850;font-size:15px;line-height:1.25;display:block}.mtx-sb{font-size:12.5px;color:#43597a;display:block;margin-top:2px}</style>
+<div class="mtx-head"><b>Maths Tools</b><span>Calculate • Solve • Learn — 14 free tools, bina login</span></div>
+<div class="mtx-banner">🎓 Smart Tools for Smart Students</div>
+<div class="mtx-grid"><a class="mtx-card" style="background:#e3f0ff" href="../maths-tools/calculator.html"><span class="mtx-ic">🧮</span><span class="mtx-nm">Calculator</span><span class="mtx-sb">Basic & Scientific</span></a><a class="mtx-card" style="background:#e3f0ff" href="../maths-tools/square-root-calculator.html"><span class="mtx-ic">√x</span><span class="mtx-nm">Square Root Finder</span><span class="mtx-sb">Find √ easily</span></a><a class="mtx-card" style="background:#ffe9ec" href="../maths-tools/percentage-calculator.html"><span class="mtx-ic">%</span><span class="mtx-nm">Percentage Calculator</span><span class="mtx-sb">Calculate %</span></a><a class="mtx-card" style="background:#e7f8ec" href="../maths-tools/area-perimeter-calculator.html"><span class="mtx-ic">△</span><span class="mtx-nm">Area & Perimeter</span><span class="mtx-sb">Find Area & Perimeter</span></a><a class="mtx-card" style="background:#fff3d9" href="../maths-tools/age-calculator.html"><span class="mtx-ic">🎂</span><span class="mtx-nm">Age Calculator</span><span class="mtx-sb">Find Your Age</span></a><a class="mtx-card" style="background:#e3f0ff" href="../maths-tools/speed-distance-time-calculator.html"><span class="mtx-ic">⏱</span><span class="mtx-nm">Speed, Distance & Time</span><span class="mtx-sb">Calculate S-D-T</span></a><a class="mtx-card" style="background:#fff3d9" href="../maths-tools/unit-converter.html"><span class="mtx-ic">⇄</span><span class="mtx-nm">Unit Converter</span><span class="mtx-sb">Convert Units</span></a><a class="mtx-card" style="background:#f0e8ff" href="../maths-tools/maths-formula-helper.html"><span class="mtx-ic">＋－</span><span class="mtx-nm">Maths Formula Helper</span><span class="mtx-sb">Get Formulas</span></a><a class="mtx-card" style="background:#e3f0ff" href="../maths-tools/volume-calculator.html"><span class="mtx-ic">🧊</span><span class="mtx-nm">Volume Calculator</span><span class="mtx-sb">Find Volume</span></a><a class="mtx-card" style="background:#e7f8ec" href="../maths-tools/trigonometry-calculator.html"><span class="mtx-ic">θ</span><span class="mtx-nm">Trigonometry Calculator</span><span class="mtx-sb">Sin, Cos, Tan</span></a><a class="mtx-card" style="background:#ffe9ec" href="../maths-tools/statistics-calculator.html"><span class="mtx-ic">📊</span><span class="mtx-nm">Statistics Calculator</span><span class="mtx-sb">Mean, Median etc.</span></a><a class="mtx-card" style="background:#e3f0ff" href="../maths-tools/graph-plotter.html"><span class="mtx-ic">📈</span><span class="mtx-nm">Graph Plotter</span><span class="mtx-sb">Plot Functions</span></a><a class="mtx-card" style="background:#fff3d9" href="../maths-tools/discount-calculator.html"><span class="mtx-ic">🏷️</span><span class="mtx-nm">Discount Calculator</span><span class="mtx-sb">Find Discount</span></a><a class="mtx-card" style="background:#f0e8ff" href="../maths-tools/fraction-calculator.html"><span class="mtx-ic">a/b</span><span class="mtx-nm">Fraction Calculator</span><span class="mtx-sb">Solve Fractions</span></a></div>
+<p style="margin:8px 0 16px"><a class="abtn" style="text-decoration:none;display:inline-block" href="../maths-tools/index.html">Saare 14 Maths Tools kholo ›</a></p>
+<h3 style="color:#062a6b;margin:14px 0 8px">Baaki Smart Tools</h3>
 <div class="acard"><b>📊 Average Calculator</b><input class="ainput" id="avgIn" placeholder="Number comma se likho: 10,20,30"><button class="abtn" onclick="doAvg()">Average Nikalo</button><p id="avgOut"></p></div>
 <div class="acard"><b>🔢 LCM / HCF Calculator</b><input class="ainput" id="lcmIn" placeholder="Number comma se likho: 12,18"><button class="abtn" onclick="doLcm()">LCM/HCF Nikalo</button><p id="lcmOut"></p></div>
 <div class="acard"><b>⏰ Study Timer (Pomodoro)</b><p id="timerOut" style="font-size:34px;font-weight:800;color:#0b3d91">25:00</p><button class="abtn green" onclick="startTimer(25)">25 Minute Padhai</button><button class="abtn yellow" onclick="startTimer(5)">5 Minute Break</button><button class="abtn red" onclick="stopTimer()">Band Karo</button></div>
@@ -1458,6 +1462,7 @@ function renderJobs(){
  if(jobTab==="forms")list=list.filter(function(f){var dl=daysLeft(f);return dl!==null&&dl>=0&&(jobQ==="all"||(f.q||[]).indexOf(jobQ)>=0)});
  var jq=($("jobSearch")||{}).value;if(jq)list=list.filter(function(f){return f.t.toLowerCase().indexOf(jq.trim().toLowerCase())>=0});
  $("jobFilter").style.display=jobTab==="forms"?"":"none";
+  document.querySelectorAll("#jobQ button").forEach(function(b){var v=b.dataset.v;var n=FORMS.filter(function(f){var dl=daysLeft(f);return dl!==null&&dl>=0&&(v==="all"||(f.q||[]).indexOf(v)>=0)}).length;var base={all:"सब", "10th":"10th","12th":"12th",diploma:"ITI / Diploma",grad:"Degree / Graduate"}[v]||v;b.textContent=base+" ("+n+")";});
   $("jobCount").textContent="अभी "+FORMS.filter(function(f){var dl=daysLeft(f);return dl!==null&&dl>=0}).length+" नए form, "+ADMIT.length+" admit card, "+RESULTS.length+" result और "+KEYS.length+" answer key हैं।";
  $("jobList").innerHTML=list.map(function(f){
   var dl=daysLeft(f),badge="";
@@ -3202,7 +3207,9 @@ function renderCurrent(){
  $('currentList').innerHTML=FORMS.filter(f=>f.u).slice(0,10).map(f=>'<div class="jobrow"><div><b>'+esc(f.t)+'</b><p>'+esc(f.d)+' • 17 Dec 2026 snapshot</p></div><a class="abtn" style="text-decoration:none" href="'+esc(f.u)+'" target="_blank" rel="noopener">➤ Apply / Official Website ↗</a></div>').join('');
 }
 let szJobTab='forms',jobQual='all';
-function renderJobs(){
+/* Band: ye purana renderJobs upar wale asal renderJobs ko daba deta tha,
+   isliye qualification chip dabane par bhi saare form dikhte the. */
+function renderJobsOldUnused(){
  const tabs=[['forms','📋 New Forms'],['admit','🎫 Admit Card'],['result','📊 Result'],['key','🔑 Answer Key']];
  $('jobTabs').innerHTML=tabs.map(t=>'<button class="chip'+(szJobTab===t[0]?' on':'')+'" onclick="szJobTab=\''+t[0]+'\';renderJobs()">'+t[1]+'</button>').join('');
  const quals=[['all','सब'],['10th','10th'],['12th','12th'],['diploma','ITI / Diploma'],['grad','Degree / Graduate']];
@@ -3519,14 +3526,20 @@ function makeResume(){
  const exps=[];document.querySelectorAll('#rExps .rexp').forEach(function(b){const q=c=>{const n=b.querySelector(c);return n?n.value.trim():''};
   const t=q('.eTitle'),co=q('.eCompany'),y=q('.eYears');
   if(t||co||y)exps.push('• '+esc(t||'Experience')+(co?' — '+esc(co):'')+(y?' ('+esc(y)+')':''));});
+ const rsDesigns=[['Navy Professional','#0b2a5b'],['Royal Blue','#0b63d6'],['Red Modern','#e11d48'],['Green Fresh','#146c43'],['Purple Creative','#5b3a8e'],['Orange Smart','#b3540a']];
  $('resumeOut').innerHTML='<div class="acard" id="resumeCard" style="font-family:Georgia,serif;margin-top:14px">'
- +'<h2 style="text-align:center;margin:4px">'+g('rName')+'</h2>'
+ +'<div id="resumeHead" style="background:#0b2a5b;color:#fff;border-radius:12px;padding:14px 10px;margin-bottom:10px"><h2 style="text-align:center;margin:4px;color:#fff">'+g('rName')+'</h2></div>'
  +'<p style="text-align:center">'+g('rMobile')+($('rEmail').value?' | '+g('rEmail'):'')+'<br>'+esc(addr)+'</p><hr>'
  +(quals.length?'<h3>Education</h3><p>'+quals.join('<br>')+'</p>':'')
  +(exps.length?'<h3>Experience</h3><p>'+exps.join('<br>')+'</p>':'')
  +(rSkillList.length?'<h3>Skills</h3><p>'+rSkillList.map(esc).join(', ')+'</p>':'')+'</div>'
- +'<button class="abtn" onclick="printHtml(document.getElementById(\'resumeCard\').outerHTML)">🖨️ Print / PDF Save Karo</button>';
+ +'<h3 style="margin:16px 0 4px">🎨 Resume Samples — apna design chuno</h3><p style="color:#64748b;margin:0 0 8px">Save ho gaya ✅ Saare samples me tumhari hi details hain. Jo design pasand aaye us par tap karo.</p>'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">'
+ +rsDesigns.map(function(d){return '<button type="button" onclick="rsPickSample(\''+d[1]+'\',this)" style="background:#fff;border:2px solid #dbeafe;border-radius:14px;padding:8px;cursor:pointer;text-align:left"><span style="display:block;background:'+d[1]+';color:#fff;border-radius:8px;padding:8px;font-weight:800">'+g('rName')+'<br><small style="font-weight:600">Resume</small></span><span style="display:block;color:#94a3b8;font-size:12px;margin:7px 2px">SUMMARY<br>━━━━━━━<br>EDUCATION<br>━━━━━<br>SKILLS<br>Typing • MS Office</span><b style="display:block;text-align:center;color:#0b2a5b">'+d[0]+'</b></button>';}).join('')
+ +'</div>'
+ +'<button class="abtn" style="margin-top:14px" onclick="printHtml(document.getElementById(\'resumeCard\').outerHTML)">🖨️ Print / PDF Save Karo</button>';
 }
+function rsPickSample(color,btn){var h=document.getElementById('resumeHead');if(h)h.style.background=color;var card=document.getElementById('resumeCard');if(card)card.querySelectorAll('h3').forEach(function(x){x.style.color=color;});if(btn){btn.parentNode.querySelectorAll('button').forEach(function(b){b.style.borderColor='#dbeafe';});btn.style.borderColor=color;}}
 function printHtml(html){
  const w=window.open('','_blank');if(!w){alert('Popup band hai — browser me popup allow karke fir try karo.');return;}w.document.write('<html><head><title>Mahakal Net Point</title></head><body style="font-family:sans-serif;padding:30px">'+html+'</body></html>');
  w.document.close();setTimeout(()=>w.print(),400);
@@ -3751,9 +3764,48 @@ function mtInstructions(){
  +'<button class="abtn green" id="mtStartBtn" disabled onclick="mtBegin()">▶ Start Test</button>'
  +'<button class="abtn sz-redback" onclick="MT.view=\'details\';mtRender()">← Back</button></div>';
 }
+const MT_HARD=[
+ ['₹800 में खरीदी वस्तु ₹1000 में बेची। लाभ प्रतिशत कितना है?',['20%','25%','30%','15%'],1,'लाभ 200, खरीद 800 — 200/800×100 = 25%'],
+ ['किसी संख्या का 40% = 320 है। संख्या कितनी है?',['700','750','800','850'],2,'320×100/40 = 800'],
+ ['A काम 12 दिन, B 18 दिन में करता है। दोनों साथ कितने दिन?',['6','7.2','8','9'],1,'1/12+1/18 = 5/36, समय = 36/5 = 7.2 दिन'],
+ ['श्रृंखला: 3, 7, 15, 31, 63, ?',['95','111','127','131'],2,'हर बार ×2+1, अगला 63×2+1 = 127'],
+ ['यदि CAT = 24 (अक्षर स्थानों का योग), तो DOG = ?',['24','25','26','27'],2,'D4+O15+G7 = 26'],
+ ['भारत के संविधान का कौन-सा अनुच्छेद शिक्षा का अधिकार देता है?',['19','21','21A','32'],2,'अनुच्छेद 21A — 6 से 14 वर्ष तक मुफ़्त शिक्षा'],
+ ['हरियाणा का राज्य पशु कौन-सा है?',['हिरण','काला हिरण','नीलगाय','चित्तीदार हिरण'],1,'काला हिरण (Blackbuck) हरियाणा का राज्य पशु है'],
+ ['पानीपत की तीसरी लड़ाई किस वर्ष हुई?',['1526','1556','1761','1781'],2,'1761 में अहमद शाह अब्दाली से मराठों की लड़ाई हुई'],
+ ['कौन-सी गैस पौधों के प्रकाश संश्लेषण में निकलती है?',['CO2','O2','N2','H2'],1,'प्रकाश संश्लेषण में ऑक्सीजन निकलती है'],
+ ['मानव शरीर की सबसे बड़ी ग्रंथि कौन-सी है?',['थायरॉयड','यकृत (Liver)','अग्नाशय','पिट्यूटरी'],1,'यकृत सबसे बड़ी ग्रंथि है'],
+ ['Choose the correct synonym: Ephemeral',['Permanent','Short-lived','Eternal','Strong'],1,'Ephemeral means short-lived'],
+ ['Fill in the blank: If I ___ a king, I would help the poor.',['was','am','will be','were'],3,'Hypothetical condition me were aata hai'],
+ ['संज्ञा के जिस रूप से किसी वस्तु के अलग होने का बोध हो, वह कारक है?',['करण','अपादान','संबंध','अधिकरण'],1,'अलग होने का बोध अपादान कारक से होता है'],
+ ['1 GB में कितने MB होते हैं?',['100','512','1000','1024'],3,'1 GB = 1024 MB'],
+ ['Excel में formula किस चिह्न से शुरू होता है?',['+','=','#','@'],1,'Excel formula = से शुरू होता है'],
+ ['दो संख्याओं का अनुपात 3:5 है, योग 96 है। बड़ी संख्या?',['36','48','60','72'],2,'एक भाग 96/8=12, बड़ी 5×12=60'],
+ ['₹5000 पर 10% सालाना 2 साल का चक्रवृद्धि ब्याज?',['₹1000','₹1050','₹1100','₹950'],1,'5000×(1.21−1) = ₹1050'],
+ ['घड़ी में ठीक 4 बजे दोनों सुइयों के बीच छोटा कोण?',['90°','100°','120°','150°'],2,'घंटे की सुई 4×30° = 120°'],
+ ['कथन: सभी A, B हैं। सभी B, C हैं। सही निष्कर्ष?',['सभी C, A हैं','सभी A, C हैं','कोई A, C नहीं','कुछ A, B नहीं'],1,'A→B→C, इसलिए सभी A, C हैं'],
+ ['भारत में पहली जनगणना किस वर्ष हुई?',['1872','1881','1901','1951'],0,'पहली जनगणना 1872 में, नियमित 1881 से'],
+ ['गुरुग्राम का पुराना नाम क्या था?',['गुड़गाँव','गुरुग्राम नगर','मेवात','रेवाड़ी'],0,'पुराना नाम गुड़गाँव था'],
+ ['कौन-सा विटामिन धूप से शरीर में बनता है?',['A','B','C','D'],3,'विटामिन D धूप से बनता है'],
+ ['त्रिभुज के कोण 50° और 60° हैं। तीसरा कोण?',['60°','70°','80°','90°'],1,'180−50−60 = 70°'],
+ ['एक पंक्ति में राम ऊपर से 7वाँ, नीचे से 12वाँ है। कुल कितने?',['17','18','19','20'],1,'7+12−1 = 18']
+];
 function mtMakeItems(t){
  if(t.wrong)return (progress.wrong||[]).slice(0,t.count).map((w,i)=>({id:'wrong-'+i,q:w.q,opts:w.opts,ans:w.right,expl:w.expl||'',sub:w.sub||'mixed',subName:w.subName||'Revision',chapter:''}));
  let pool=mtPool(t.subs&&t.subs.length?t.subs:MT_SUBS.map(s=>s[0]));
+ /* Prince order: Easy par easy, Medium par medium, Hard par
+    competitive exam wale sawal. Tag q[7] me hota hai. */
+ const diff=t.diff||'Medium';
+ const tagged=pool.filter(x=>x.q[7]===diff);
+ if(diff==='Hard'){
+   const hardBank=MT_HARD.map(q=>({q:[q[0],q[1][0],q[1][1],q[1][2],q[1][3],q[2],q[3],'Hard'],sub:t.sub||'mixed',chapter:''}));
+   const med=pool.filter(x=>x.q[7]==='Medium');
+   pool=hardBank.concat(tagged,med);
+ }else if(tagged.length>=Math.min(t.count,10)){
+   pool=tagged;
+ }else if(tagged.length){
+   pool=tagged.concat(pool.filter(x=>!x.q[7]));
+ }
  if(t.cat==='chapter'||t.cat==='hgk'||t.cat==='maths'||t.cat==='reasoning'){
    const chPool=pool.filter(x=>(x.chapter||'')===t.chapter);
    if(chPool.length>=5)pool=chPool;
