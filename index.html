@@ -220,6 +220,184 @@ body.sz-view .sz-home,body.sz-view footer{display:none!important}
 .pyq-submit{width:100%;padding:15px;font-size:18px}
 .pyq-small{font-size:14px;color:#5a6b80}
 @media(max-width:560px){.pyq-fgrid{grid-template-columns:1fr}.pyq-bar-row span{flex-basis:42%}}
+.pyq-bigopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pyq-bigopt{display:block;width:100%;text-align:center;padding:20px 14px;border-radius:16px;border:3px solid #0b3d91;background:#0b3d91;color:#fff;font-size:18px;font-weight:900;cursor:pointer;text-decoration:none;line-height:1.35}
+.pyq-bigopt small{display:block;font-size:14px;font-weight:700;margin-top:6px;opacity:.92}
+.pyq-bigopt.pdf{background:#159947;border-color:#159947}
+.pyq-bigopt.off{background:#eef2f7;color:#475569;border-color:#cbd5e1;cursor:default}
+.pyq-cbt-head{position:sticky;top:0;z-index:50;background:#0b3d91;color:#fff;border-radius:0 0 14px 14px;padding:12px 14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.pyq-cbt-head b{font-size:17px;display:block}
+.pyq-cbt-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-weight:800}
+.pyq-cbt-row .pyq-timer{color:#ffd21f;font-size:19px}
+.pyq-cbt-row button{background:#fff;color:#0b3d91;border:0;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer}
+.pyq-radio{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:2px solid #64748b;border-radius:50%;margin-right:10px;vertical-align:middle;font-size:15px;color:#159947;background:#fff}
+.pyq-opt.on .pyq-radio{border-color:#159947}
+.pyq-palette button.st-answered{background:#159947;color:#fff;border-color:#159947}
+.pyq-palette button.st-notanswered{background:#d32f2f;color:#fff;border-color:#d32f2f}
+.pyq-palette button.st-notvisited{background:#e5e7eb;color:#374151;border-color:#cbd5e1}
+.pyq-palette button.st-marked{background:#7c3aed;color:#fff;border-color:#f2b705;box-shadow:inset 0 0 0 2px #f2b705}
+.pyq-palette button.st-ansmarked{background:#7c3aed;color:#fff;border-color:#159947;box-shadow:inset 0 0 0 3px #159947}
+.pyq-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0;font-size:14px;font-weight:700}
+.pyq-legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:5px;border:1px solid #94a3b8}
+@media(max-width:560px){.pyq-bigopts{grid-template-columns:1fr}}
+
+/* ===== PYQ image UI (Prince ki image jaisa, 2026-12-30) ===== */
+.pyqx-hero{background:linear-gradient(135deg,#03122e,#092b60 55%,#0b4ea2);border-radius:22px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;margin:4px 0 14px;box-shadow:0 12px 30px rgba(9,43,96,.28)}
+.pyqx-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-46px;height:80px;background:radial-gradient(ellipse at center,rgba(255,196,0,.55),transparent 65%);pointer-events:none}
+.pyqx-hero h2{margin:0;font-size:38px;line-height:1.12;color:#fff;font-weight:900}
+.pyqx-hero h2 span{color:#ffc400;display:block}
+.pyqx-hero p{margin:10px 0 14px;font-size:17px;font-weight:700;color:#eaf3ff;max-width:62%}
+.pyqx-graphic{position:absolute;right:16px;top:18px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 78%,#ffc400 0 26%,#0b4ea2 27% 58%,rgba(255,255,255,.14) 59%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.pyqx-graphic b{font-size:19px;color:#fff;background:#0866e8;border:2px solid #ffc400;border-radius:9px;padding:1px 10px;margin-top:-8px;letter-spacing:1px}
+.pyqx-chips{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.pyqx-chips span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.pyqx-chips i{color:#22c55e;font-style:normal}
+.pyqx-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.pyqx-sec h3{margin:0;font-size:22px;color:#092b60}
+.pyqx-viewall{background:none;border:0;color:#0866e8;font-weight:900;font-size:16px;cursor:pointer;padding:6px}
+.pyqx-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pyqx-cat{background:#fff;border:2px solid #e2ecfa;border-radius:18px;padding:16px 6px 13px;text-align:center;cursor:pointer;box-shadow:0 5px 16px rgba(9,43,96,.07);font-family:inherit}
+.pyqx-cat:hover,.pyqx-cat.on{border-color:#0866e8;background:#eef5ff}
+.pyqx-cat .ic{display:block;font-size:36px;line-height:1.15}
+.pyqx-cat b{display:block;font-size:16.5px;color:#14233f;margin-top:5px}
+.pyqx-cat span{display:block;color:#5a6b80;font-weight:700;font-size:14.5px}
+.pyqx-trophy{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#eaf3ff,#fff);border:2px solid #cfe2fb;border-radius:20px;padding:16px;margin:16px 0 10px}
+.pyqx-trophy .cup{font-size:52px;line-height:1}
+.pyqx-trophy h3{margin:0;font-size:25px;color:#092b60}
+.pyqx-trophy p{margin:2px 0 0;color:#44597a;font-weight:700}
+.pyqx-countpill{margin-left:auto;background:#0866e8;color:#fff;border-radius:999px;padding:7px 14px;font-weight:900;white-space:nowrap}
+.pyqx-yearchips{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}
+.pyqx-yearchips button{border:2px solid #dbeafe;background:#eef4fc;color:#14233f;border-radius:999px;padding:9px 20px;font-weight:900;font-size:16px;cursor:pointer}
+.pyqx-yearchips button.on{background:linear-gradient(135deg,#0866e8,#0b4ea2);color:#fff;border-color:#0866e8}
+.pyqx-list{display:grid;grid-template-columns:1fr;gap:11px}
+.pyqx-paper{display:flex;gap:13px;align-items:flex-start;background:#fff;border:2px solid #e2ecfa;border-radius:17px;padding:15px;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.06)}
+.pyqx-paper:hover{border-color:#0866e8;background:#f4f9ff}
+.pyqx-cal{flex:0 0 auto;width:46px;height:46px;border-radius:12px;background:#eaf3ff;color:#0866e8;display:flex;align-items:center;justify-content:center;font-size:25px}
+.pyqx-paper .mid{flex:1;min-width:0}
+.pyqx-paper .ttl{font-weight:900;font-size:17.5px;color:#14233f;line-height:1.35}
+.pyqx-paper .sub{color:#44597a;font-weight:600;margin-top:2px}
+.pyqx-paper .src{color:#7a8aa0;font-size:13.5px;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pyqx-paper .badges{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pyqx-new{background:#16a34a;color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:900}
+.pyqx-paper .side{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pyqx-paper .arrow{font-size:30px;color:#0866e8;font-weight:900;line-height:1}
+.pyqx-bm{background:#eef4fc;border:1.5px solid #dbeafe;border-radius:10px;padding:5px 9px;cursor:pointer;font-size:15px}
+.pyqx-bm.on{background:#fff3cd;border-color:#f2b705}
+.pyqx-dhero{background:linear-gradient(160deg,#03122e,#092b60 55%,#0b4ea2);border-radius:22px;padding:26px 18px 20px;color:#fff;text-align:center;margin:12px 0 6px;box-shadow:0 12px 30px rgba(9,43,96,.28)}
+.pyqx-dhero .bld{font-size:52px;line-height:1}
+.pyqx-dhero h2{margin:8px 0 10px;color:#fff;font-size:29px;line-height:1.25}
+.pyqx-goldpill{display:inline-block;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#3a2a00;border-radius:999px;padding:6px 22px;font-weight:900;font-size:16px}
+.pyqx-dchips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:16px}
+.pyqx-dchips span{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 15px;font-weight:800}
+.pyqx-choose{display:flex;align-items:center;gap:14px;margin:22px 4px 14px;font-size:21px;font-weight:900;color:#092b60}
+.pyqx-choose:before,.pyqx-choose:after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#f5b800)}
+.pyqx-choose:after{background:linear-gradient(90deg,#f5b800,transparent)}
+.pyqx-start,.pyqx-dl{display:flex;align-items:center;gap:15px;width:100%;text-align:left;border-radius:20px;padding:18px;margin:0 0 14px;cursor:pointer;font-family:inherit;text-decoration:none;box-sizing:border-box}
+.pyqx-start{background:linear-gradient(135deg,#0a74ff,#063a8f);border:3px solid #ffc400;color:#fff;box-shadow:0 12px 26px rgba(8,102,232,.35)}
+.pyqx-dl{background:#fff;border:2px solid #e2ecfa;color:#14233f;box-shadow:0 6px 18px rgba(9,43,96,.09)}
+.pyqx-start.off,.pyqx-dl.off{background:#eef2f7;border-color:#cbd5e1;color:#475569;cursor:default;box-shadow:none}
+.pyqx-play{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:#04265c;border:3px solid rgba(255,255,255,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;padding-left:4px}
+.pyqx-start.off .pyqx-play{background:#94a3b8}
+.pyqx-pdfic{flex:0 0 auto;width:56px;height:64px;border-radius:9px;background:linear-gradient(160deg,#f43f4e,#c81e2b);color:#fff;display:flex;align-items:flex-end;justify-content:center;font-weight:900;font-size:17px;padding-bottom:9px;box-shadow:0 6px 14px rgba(200,30,43,.3)}
+.pyqx-dl.off .pyqx-pdfic{background:#94a3b8;box-shadow:none}
+.pyqx-start b,.pyqx-dl b{display:block;font-size:20px;line-height:1.3}
+.pyqx-start small,.pyqx-dl small{display:block;font-size:15px;margin-top:3px;opacity:.92;font-weight:600;line-height:1.45}
+.pyqx-start .arrow,.pyqx-dl .arrow{margin-left:auto;font-size:32px;font-weight:900}
+.pyqx-infoline{display:flex;gap:10px;align-items:flex-start;color:#33475f;font-weight:600;margin:4px 6px 16px}
+.pyqx-infoline .ii{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#0866e8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.pyqx-cbt{background:linear-gradient(135deg,#03122e,#092b60);border-radius:0 0 18px 18px;padding:14px 16px;color:#fff;margin:0 0 12px;position:sticky;top:0;z-index:50;box-shadow:0 8px 20px rgba(9,43,96,.3)}
+.pyqx-cbt .row1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pyqx-cbt .ttl{flex:1;min-width:160px}
+.pyqx-cbt .ttl b{display:block;font-size:18px;line-height:1.3}
+.pyqx-cbt .ttl span{color:#bcd6f7;font-weight:700;font-size:14px}
+.pyqx-timerpill{background:#1a1200;border:2px solid #f5b800;color:#ffd21f;border-radius:999px;padding:7px 18px;font-weight:900;font-size:21px;letter-spacing:1px;white-space:nowrap}
+.pyqx-cbt .mini{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 11px;font-weight:800;cursor:pointer}
+.pyqx-prog{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.pyqx-prog .bar{flex:1;height:9px;background:#dbeafe;border-radius:99px;overflow:hidden}
+.pyqx-prog .bar>div{height:100%;background:linear-gradient(90deg,#0866e8,#0a74ff);border-radius:99px}
+.pyqx-prog b{color:#092b60;font-size:17px;white-space:nowrap}
+.pyqx-qcard{background:#fff;border:2px solid #e2ecfa;border-radius:18px;padding:17px;box-shadow:0 5px 16px rgba(9,43,96,.07)}
+.pyqx-qhead{display:flex;gap:12px;align-items:flex-start}
+.pyqx-qnum{flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:#0866e8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.pyqx-qhead b{font-size:19px;line-height:1.5;color:#14233f;padding-top:4px}
+#panel-papers .pyq-opt{border-radius:14px;padding:14px 15px}
+#panel-papers .pyq-opt.on{border-color:#0866e8;background:#e3efff;color:#063a8f}
+#panel-papers .pyq-opt.on .pyq-radio{border-color:#0866e8;background:#0866e8;color:#fff}
+.pyqx-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin:15px 0 6px}
+.pyqx-nav button{border-radius:999px;padding:14px 6px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+.pyqx-nav .prev{background:#eef4fc;border:2px solid #dbeafe;color:#44597a}
+.pyqx-nav .prev:disabled{opacity:.45;cursor:default}
+.pyqx-nav .mark{background:linear-gradient(180deg,#ffd94d,#f5b800);border:2px solid #e0a800;color:#3a2a00}
+.pyqx-nav .next{background:linear-gradient(135deg,#0a74ff,#063a8f);border:2px solid #063a8f;color:#fff}
+.pyqx-clear{background:none;border:0;color:#c62828;font-weight:800;cursor:pointer;padding:7px 4px;font-size:15px}
+.pyqx-navcard{background:#fff;border:2px solid #e2ecfa;border-radius:18px;padding:15px 17px;margin:12px 0;box-shadow:0 5px 16px rgba(9,43,96,.07)}
+.pyqx-navcard h3{margin:0 0 8px;color:#092b60}
+#panel-papers .pyq-palette button{border-radius:50%;width:42px;height:42px}
+.pyqx-rhero{background:linear-gradient(160deg,#03122e,#092b60 55%,#0b4ea2);border-radius:22px;padding:24px 18px 20px;color:#fff;text-align:center;margin:4px 0 14px;box-shadow:0 12px 30px rgba(9,43,96,.28)}
+.pyqx-rhero .cup{font-size:64px;line-height:1}
+.pyqx-ribbon{display:inline-block;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#3a2a00;font-weight:900;font-size:23px;border-radius:12px;padding:8px 30px;margin-top:8px;box-shadow:0 6px 16px rgba(245,184,0,.4)}
+.pyqx-rhero p{margin:9px 0 0;color:#dbeafe;font-weight:700}
+.pyqx-rhero .rtitle{color:#fff;font-weight:800;margin-top:5px}
+.pyqx-rgrid{display:flex;gap:16px;align-items:center;background:#fff;border:2px solid #e2ecfa;border-radius:20px;padding:18px;box-shadow:0 5px 16px rgba(9,43,96,.07);flex-wrap:wrap}
+.pyqx-acc{flex:0 0 auto;width:138px;height:138px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.pyqx-acc .in{width:104px;height:104px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pyqx-acc b{font-size:31px;color:#14233f;line-height:1}
+.pyqx-acc span{font-weight:800;color:#44597a}
+.pyqx-rlist{flex:1;min-width:190px}
+.pyqx-rlist div{display:flex;align-items:center;gap:9px;padding:8px 2px;font-size:17px;font-weight:700;color:#33475f}
+.pyqx-rlist b{margin-left:auto;font-size:19px;color:#14233f}
+.pyqx-2cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}
+.pyqx-2cards .c{background:#fff;border:2px solid #e2ecfa;border-radius:17px;padding:15px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(9,43,96,.06)}
+.pyqx-2cards .ic{font-size:36px}
+.pyqx-2cards span{display:block;color:#44597a;font-weight:700}
+.pyqx-2cards b{font-size:20px;color:#14233f}
+.pyqx-reviewbtn{display:block;width:100%;background:linear-gradient(135deg,#0a74ff,#063a8f);color:#fff;border:0;border-radius:999px;padding:16px;font-size:19px;font-weight:900;cursor:pointer;margin:8px 0 11px;font-family:inherit}
+.pyqx-printbtn{display:block;width:100%;background:#fff;color:#092b60;border:2.5px solid #092b60;border-radius:999px;padding:14px;font-size:18px;font-weight:900;cursor:pointer;margin:0 0 16px;font-family:inherit}
+.pyqx-rev{background:#fff;border:2px solid #e2ecfa;border-radius:18px;padding:16px;margin:0 0 13px;box-shadow:0 4px 14px rgba(9,43,96,.06)}
+.pyqx-correctpill{display:inline-block;background:#dcf7e3;color:#0c6b2d;border:1.5px solid #86d9a3;border-radius:999px;padding:6px 16px;font-weight:900;margin-bottom:11px}
+.pyqx-rev .q{font-weight:900;font-size:17.5px;line-height:1.55;color:#14233f;margin-bottom:10px}
+.pyqx-ropt{display:flex;align-items:center;gap:11px;border:2px solid #e2ecfa;border-radius:13px;padding:12px 14px;margin:8px 0;font-size:16.5px;background:#fff}
+.pyqx-ropt .rc{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid #94a3b8;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.pyqx-ropt.ok{background:#e3f7e8;border-color:#22c55e;font-weight:800}
+.pyqx-ropt.ok .rc{background:#16a34a;border-color:#16a34a}
+.pyqx-ropt.bad{background:#fde8e8;border-color:#e05252;font-weight:800}
+.pyqx-ropt.bad .rc{background:#d32f2f;border-color:#d32f2f}
+.pyqx-ropt .tick{margin-left:auto;font-size:20px}
+.pyqx-expl{background:#e3efff;border:1.5px solid #b9d2f5;border-radius:14px;padding:13px 15px;margin-top:12px;line-height:1.65}
+.pyqx-expl b{color:#0b4ea2}
+@media(min-width:900px){.pyqx-list{grid-template-columns:1fr 1fr}.pyqx-cats{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:560px){.pyqx-hero h2{font-size:31px}.pyqx-hero p{max-width:58%;font-size:15.5px}.pyqx-graphic{width:92px;height:92px;font-size:34px;right:10px;top:14px}.pyqx-cat .ic{font-size:30px}.pyqx-cat b{font-size:15px}.pyqx-trophy .cup{font-size:40px}.pyqx-trophy h3{font-size:21px}.pyqx-nav button{font-size:15.5px;padding:13px 3px}.pyqx-start b,.pyqx-dl b{font-size:18px}}
+@media(max-width:350px){.pyqx-cats{grid-template-columns:1fr 1fr}}
+@media print{body.pyq-printing header,body.pyq-printing .switch,body.pyq-printing .bottomnav,body.pyq-printing .bottom-nav,body.pyq-printing footer,body.pyq-printing .pyqx-printbtn,body.pyq-printing .pyqx-reviewbtn{display:none!important}}
+
+
+/* In-App Paper Library premium navy/white/subtle-gold */
+.pyqlib-hero{background:linear-gradient(160deg,#071a3a,#0b2a5b 70%,#123a75);color:#fff;border:1px solid #c9a227;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 26px rgba(7,26,58,.25)}
+.pyqlib-hero h2{margin:6px 0 10px;color:#fff;font-size:26px;line-height:1.25}
+.pyqlib-kicker{color:#e8c766;font-weight:900;letter-spacing:2px;font-size:13px}
+.pyqlib-pill{display:inline-block;border:1px solid #c9a227;color:#f3d98b;border-radius:20px;padding:4px 14px;font-weight:800;font-size:14px}
+.pyqlib-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.pyqlib-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(232,199,102,.55);border-radius:20px;padding:6px 12px;font-weight:700;font-size:14px}
+.pyqlib-choose{text-align:center;color:#0b2a5b;font-weight:900;letter-spacing:1px;margin:18px 0 10px}
+.pyqlib-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.pyqlib-opt{display:block;width:100%;text-align:center;padding:20px 12px;border-radius:16px;border:2px solid #c9a227;background:#0b2a5b;color:#fff;font-size:17px;font-weight:900;cursor:pointer;text-decoration:none;line-height:1.35;box-sizing:border-box}
+.pyqlib-opt small{display:block;font-size:13px;font-weight:700;margin-top:7px;color:#f3d98b;line-height:1.45}
+.pyqlib-opt.dl{background:#fff;color:#0b2a5b}
+.pyqlib-opt.dl small{color:#5a6b80}
+.pyqlib-opt.off{background:#eef2f7;color:#64748b;border-color:#cbd5e1;cursor:default}
+.pyqlib-opt.off small{color:#64748b}
+.pyqlib-exam{display:block;width:100%;text-align:center;padding:17px 14px;border-radius:16px;border:2px solid #0b2a5b;background:#fff;color:#0b2a5b;font-size:18px;font-weight:900;cursor:pointer;margin:12px 0;box-sizing:border-box}
+.pyqlib-exam small{display:block;font-size:13px;color:#5a6b80;margin-top:5px;font-weight:700}
+.pyqlib-exam.off{background:#eef2f7;color:#64748b;border-color:#cbd5e1;cursor:default}
+.pyqlib-meta{background:#fff;border:1px solid #d9c27a;border-radius:16px;padding:6px 16px;margin:14px 0}
+.pyqlib-viewer{background:#071a3a;border:1px solid #c9a227;border-radius:18px;padding:12px;margin:12px 0}
+.pyqlib-vhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#fff;font-weight:900;margin-bottom:10px}
+.pyqlib-vhead .ttl{flex:1;min-width:160px}
+.pyqlib-vhead button,.pyqlib-vhead a{background:#fff;color:#0b2a5b;border:1px solid #c9a227;border-radius:9px;padding:8px 11px;font-weight:900;cursor:pointer;text-decoration:none;font-size:14px}
+.pyqlib-vhead input{width:64px;padding:8px;border-radius:9px;border:1px solid #c9a227;font-weight:800;text-align:center}
+.pyqlib-frame{width:100%;height:78vh;border:0;border-radius:12px;background:#fff;display:block}
+.pyqlib-vnote{color:#f3d98b;font-size:13px;margin:9px 2px 2px;line-height:1.5}
+@media(max-width:560px){.pyqlib-opts{grid-template-columns:1fr}.pyqlib-frame{height:70vh}}
 </style>
 
 <style id="vq-css">
@@ -379,7 +557,7 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 
 <section class="apppanel" id="panel-video"><h2>🎬 Video Quiz</h2><div class="vq-tabs"><button type="button" id="vqTabGk" class="on" onclick="szVgqTab('gk')">🎬 Video GK Quiz — बोलता हुआ Quiz</button><button type="button" id="vqTabVideo" onclick="szVgqTab('video')">▶️ Video Lessons Quiz</button></div><div id="vgqMainApp"></div><div class="vq-wrap" id="vqApp" style="display:none"></div></section>
 
-<section class="apppanel" id="panel-maths"><p style="margin:0 0 12px"><a class="abtn" style="text-decoration:none;display:inline-block" href="maths-tools/index.html">🧮 Maths Tools — 14 Free Calculators kholo ›</a></p><div class="acard" style="padding:12px"><p style="margin:0 0 12px"><a class="abtn green" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" download>⬇ पूरी Formula Book Download करो</a> <a class="abtn" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" target="_blank" rel="noopener">↗ बड़ी Screen में खोलो</a></p><iframe id="mathFormulaFrame" title="Math All Formulas - Complete Formula Book" data-src="books/maths-formula-revision.pdf" loading="lazy" style="width:100%;height:82vh;border:2px solid #bfdbfe;border-radius:12px;background:#fff"></iframe></div></section>
+<section class="apppanel" id="panel-maths"><p style="margin:0 0 12px"><a class="abtn" style="text-decoration:none;display:inline-block" href="maths-tools/index.html">🧮 Maths Tools — 22 Free Calculators kholo ›</a></p><div class="acard" style="padding:12px"><p style="margin:0 0 12px"><a class="abtn green" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" download>⬇ पूरी Formula Book Download करो</a> <a class="abtn" style="text-decoration:none;display:inline-block" href="books/maths-formula-revision.pdf" target="_blank" rel="noopener">↗ बड़ी Screen में खोलो</a></p><iframe id="mathFormulaFrame" title="Math All Formulas - Complete Formula Book" data-src="books/maths-formula-revision.pdf" loading="lazy" style="width:100%;height:82vh;border:2px solid #bfdbfe;border-radius:12px;background:#fff"></iframe></div></section>
 
 <section class="apppanel" id="panel-reasoning"><div class="mr-lab" id="mrLabReason"></div></section>
 
@@ -392,14 +570,14 @@ input,select,textarea{border-radius:16px!important;border:1.5px solid #bfd9ff!im
 
 <section class="apppanel" id="panel-tools"><h2>🛠️ Smart Student Tools</h2>
 <style>.mtx-head{background:linear-gradient(100deg,#041f52,#0756c9 65%,#0b7ae0);color:#fff;border-radius:18px;padding:16px;margin:10px 0}.mtx-head b{font-size:24px;display:block}.mtx-head span{font-size:15px}.mtx-banner{background:linear-gradient(90deg,#dceaff,#eef4ff);border-radius:14px;padding:12px 14px;font-weight:800;color:#062a6b;margin:10px 0}.mtx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}@media(max-width:380px){.mtx-grid{grid-template-columns:repeat(2,1fr)}}.mtx-card{border-radius:18px;padding:16px 6px 12px;text-align:center;color:#0b2a5b;text-decoration:none;display:block}.mtx-ic{font-size:34px;font-weight:900;line-height:1.15;display:block;min-height:42px}.mtx-nm{font-weight:850;font-size:15px;line-height:1.25;display:block}.mtx-sb{font-size:12.5px;color:#43597a;display:block;margin-top:2px}</style>
-<div class="mtx-head"><b>Maths Tools</b><span>Calculate • Solve • Learn — 14 free tools, bina login</span></div>
+<div class="mtx-head"><b>Maths Tools</b><span>Calculate • Solve • Learn — 22 free tools, bina login</span></div>
 <div class="mtx-banner">🎓 Smart Tools for Smart Students</div>
-<div class="mtx-grid"><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/calculator.html"><span class="mtx-ic">🧮</span><span class="mtx-nm">Calculator</span><span class="mtx-sb">Basic & Scientific</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/square-root-calculator.html"><span class="mtx-ic">√x</span><span class="mtx-nm">Square Root Finder</span><span class="mtx-sb">Find √ easily</span></a><a class="mtx-card" style="background:#ffe9ec" href="maths-tools/percentage-calculator.html"><span class="mtx-ic">%</span><span class="mtx-nm">Percentage Calculator</span><span class="mtx-sb">Calculate %</span></a><a class="mtx-card" style="background:#e7f8ec" href="maths-tools/area-perimeter-calculator.html"><span class="mtx-ic">△</span><span class="mtx-nm">Area & Perimeter</span><span class="mtx-sb">Find Area & Perimeter</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/age-calculator.html"><span class="mtx-ic">🎂</span><span class="mtx-nm">Age Calculator</span><span class="mtx-sb">Find Your Age</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/speed-distance-time-calculator.html"><span class="mtx-ic">⏱</span><span class="mtx-nm">Speed, Distance & Time</span><span class="mtx-sb">Calculate S-D-T</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/unit-converter.html"><span class="mtx-ic">⇄</span><span class="mtx-nm">Unit Converter</span><span class="mtx-sb">Convert Units</span></a><a class="mtx-card" style="background:#f0e8ff" href="maths-tools/maths-formula-helper.html"><span class="mtx-ic">＋－</span><span class="mtx-nm">Maths Formula Helper</span><span class="mtx-sb">Get Formulas</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/volume-calculator.html"><span class="mtx-ic">🧊</span><span class="mtx-nm">Volume Calculator</span><span class="mtx-sb">Find Volume</span></a><a class="mtx-card" style="background:#e7f8ec" href="maths-tools/trigonometry-calculator.html"><span class="mtx-ic">θ</span><span class="mtx-nm">Trigonometry Calculator</span><span class="mtx-sb">Sin, Cos, Tan</span></a><a class="mtx-card" style="background:#ffe9ec" href="maths-tools/statistics-calculator.html"><span class="mtx-ic">📊</span><span class="mtx-nm">Statistics Calculator</span><span class="mtx-sb">Mean, Median etc.</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/graph-plotter.html"><span class="mtx-ic">📈</span><span class="mtx-nm">Graph Plotter</span><span class="mtx-sb">Plot Functions</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/discount-calculator.html"><span class="mtx-ic">🏷️</span><span class="mtx-nm">Discount Calculator</span><span class="mtx-sb">Find Discount</span></a><a class="mtx-card" style="background:#f0e8ff" href="maths-tools/fraction-calculator.html"><span class="mtx-ic">a/b</span><span class="mtx-nm">Fraction Calculator</span><span class="mtx-sb">Solve Fractions</span></a></div>
-<p style="margin:8px 0 16px"><a class="abtn" style="text-decoration:none;display:inline-block" href="maths-tools/index.html">Saare 14 Maths Tools kholo ›</a></p>
+<div class="mtx-grid"><a class="mtx-card" style="background:#ffe9ec" href="maths-tools/percentage-calculator.html"><span class="mtx-ic">%</span><span class="mtx-nm">Percentage Calculator</span><span class="mtx-sb">Calculate %</span></a><a class="mtx-card" style="background:#e7f8ec" href="maths-tools/average-calculator.html"><span class="mtx-ic">x̄</span><span class="mtx-nm">Average Calculator</span><span class="mtx-sb">Average & Sum</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/ratio-calculator.html"><span class="mtx-ic">a:b</span><span class="mtx-nm">Ratio Calculator</span><span class="mtx-sb">Ratio & Share</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/interest-calculator.html"><span class="mtx-ic">₹%</span><span class="mtx-nm">SI & CI Calculator</span><span class="mtx-sb">Interest Calculator</span></a><a class="mtx-card" style="background:#f0e8ff" href="maths-tools/lcm-hcf-calculator.html"><span class="mtx-ic">LCM</span><span class="mtx-nm">LCM & HCF</span><span class="mtx-sb">LCM and HCF</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/bodmas-solver.html"><span class="mtx-ic">( )</span><span class="mtx-nm">BODMAS Solver</span><span class="mtx-sb">Solve Expression</span></a><a class="mtx-card" style="background:#f0e8ff" href="maths-tools/fraction-calculator.html"><span class="mtx-ic">a/b</span><span class="mtx-nm">Fraction Calculator</span><span class="mtx-sb">Solve Fractions</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/discount-calculator.html"><span class="mtx-ic">🏷️</span><span class="mtx-nm">Discount Calculator</span><span class="mtx-sb">Find Discount</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/calculator.html"><span class="mtx-ic">🧮</span><span class="mtx-nm">Calculator</span><span class="mtx-sb">Basic & Scientific</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/square-root-calculator.html"><span class="mtx-ic">√x</span><span class="mtx-nm">Square Root Finder</span><span class="mtx-sb">Find √ easily</span></a><a class="mtx-card" style="background:#e7f8ec" href="maths-tools/equation-solver.html"><span class="mtx-ic">x=?</span><span class="mtx-nm">Equation Solver</span><span class="mtx-sb">Find Value of x</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/table-calculator.html"><span class="mtx-ic">×9</span><span class="mtx-nm">Table & Powers</span><span class="mtx-sb">Table, Square, Cube</span></a><a class="mtx-card" style="background:#ffe9ec" href="maths-tools/prime-number-checker.html"><span class="mtx-ic">2,3,5</span><span class="mtx-nm">Prime Number Check</span><span class="mtx-sb">Prime & Factors</span></a><a class="mtx-card" style="background:#e7f8ec" href="maths-tools/area-perimeter-calculator.html"><span class="mtx-ic">△</span><span class="mtx-nm">Area & Perimeter</span><span class="mtx-sb">Find Area & Perimeter</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/speed-distance-time-calculator.html"><span class="mtx-ic">⏱</span><span class="mtx-nm">Speed, Distance & Time</span><span class="mtx-sb">Calculate S-D-T</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/unit-converter.html"><span class="mtx-ic">⇄</span><span class="mtx-nm">Unit Converter</span><span class="mtx-sb">Convert Units</span></a><a class="mtx-card" style="background:#fff3d9" href="maths-tools/age-calculator.html"><span class="mtx-ic">🎂</span><span class="mtx-nm">Age Calculator</span><span class="mtx-sb">Find Your Age</span></a><a class="mtx-card" style="background:#f0e8ff" href="maths-tools/maths-formula-helper.html"><span class="mtx-ic">＋－</span><span class="mtx-nm">Maths Formula Helper</span><span class="mtx-sb">Get Formulas</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/volume-calculator.html"><span class="mtx-ic">🧊</span><span class="mtx-nm">Volume Calculator</span><span class="mtx-sb">Find Volume</span></a><a class="mtx-card" style="background:#e7f8ec" href="maths-tools/trigonometry-calculator.html"><span class="mtx-ic">θ</span><span class="mtx-nm">Trigonometry Calculator</span><span class="mtx-sb">Sin, Cos, Tan</span></a><a class="mtx-card" style="background:#ffe9ec" href="maths-tools/statistics-calculator.html"><span class="mtx-ic">📊</span><span class="mtx-nm">Statistics Calculator</span><span class="mtx-sb">Mean, Median etc.</span></a><a class="mtx-card" style="background:#e3f0ff" href="maths-tools/graph-plotter.html"><span class="mtx-ic">📈</span><span class="mtx-nm">Graph Plotter</span><span class="mtx-sb">Plot Functions</span></a></div>
+<p style="margin:8px 0 16px"><a class="abtn" style="text-decoration:none;display:inline-block" href="maths-tools/index.html">Saare 22 Maths Tools kholo ›</a></p>
 <h3 style="color:#062a6b;margin:14px 0 8px">Baaki Smart Tools</h3>
 <div class="acard"><b>📊 Average Calculator</b><input class="ainput" id="avgIn" placeholder="Number comma se likho: 10,20,30"><button class="abtn" onclick="doAvg()">Average Nikalo</button><p id="avgOut"></p></div>
 <div class="acard"><b>🔢 LCM / HCF Calculator</b><input class="ainput" id="lcmIn" placeholder="Number comma se likho: 12,18"><button class="abtn" onclick="doLcm()">LCM/HCF Nikalo</button><p id="lcmOut"></p></div>
-<div class="acard"><b>⏰ Study Timer (Pomodoro)</b><p id="timerOut" style="font-size:34px;font-weight:800;color:#0b3d91">25:00</p><button class="abtn green" onclick="startTimer(25)">25 Minute Padhai</button><button class="abtn yellow" onclick="startTimer(5)">5 Minute Break</button><button class="abtn red" onclick="stopTimer()">Band Karo</button></div>
+<div class="acard"><b>⏰ Study Timer (Pomodoro)</b><p id="timerOut" style="font-size:34px;font-weight:800;color:#0b3d91">25:00</p><button class="abtn green" onclick="startStudyTimer(25)">25 Minute Padhai</button><button class="abtn yellow" onclick="startStudyTimer(5)">5 Minute Break</button><button class="abtn red" onclick="stopStudyTimer()">Band Karo</button></div>
 <div class="acard"><b>📅 Exam Countdown</b><input class="ainput" id="examDate" type="date"><button class="abtn" onclick="doCountdown()">Kitne Din Bache?</button><p id="countOut"></p></div>
 <div class="acard"><b>🃏 Flashcards</b><p>Card par tap karo, jawab palat kar dikhega.</p><div class="chips" id="flashChips"></div><div id="flashBox"></div></div>
 </section>
@@ -1704,24 +1882,24 @@ $("jpMake").addEventListener("click",function(){
 </script>
 <!-- App v16 parity: Welcome + Government Jobs + Resume photo design -->
 <style id="mnp-app-parity-style">
-#mnpWelcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#06245c,#0866e8);color:#fff;text-align:center;animation:mnpWelcomeOut .45s ease 1.55s forwards;font-family:system-ui,sans-serif}
-#mnpWelcome .mnp{font-size:64px;font-weight:900;letter-spacing:2px;animation:mnpPop .7s ease both}#mnpWelcome .name{font-size:28px;font-weight:800;animation:mnpPop .7s .15s ease both}#mnpWelcome .wel{margin-top:14px;font-size:22px;color:#ffe082;animation:mnpPop .7s .3s ease both}
+#mnpWelcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#06245c,#0866e8);color:#fff;text-align:center;animation:mnpWelcomeOut .45s ease 2.05s forwards;font-family:system-ui,sans-serif}
+#mnpWelcome .mnp{font-size:64px;font-weight:900;letter-spacing:2px;animation:mnpPop .9s ease both}#mnpWelcome .name{font-size:28px;font-weight:800;animation:mnpPop .9s .25s ease both}#mnpWelcome .wel{margin-top:14px;font-size:22px;color:#ffe082;animation:mnpPop .9s .5s ease both}
 @keyframes mnpPop{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}@keyframes mnpWelcomeOut{to{opacity:0;visibility:hidden}}
 .mnp-govjobs{background:linear-gradient(135deg,#06245c,#0866e8);color:#fff;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 10px 28px rgba(9,43,96,.22)}
 .mnp-govjobs h3{margin:0;font-size:30px}.mnp-govjobs p{margin:4px 0 16px;color:#dbeafe}.mnp-govjobs .latest{background:#dbeafe;color:#172554;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.mnp-jobcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}.mnp-jobcats button{border:0;border-radius:18px;padding:18px 10px;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.10)}
+.mnp-jobcats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.mnp-jobcats button{border:0;border-radius:14px;padding:10px 6px;font-size:13px;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 4px 14px rgba(9,43,96,.10)}.mnp-qualcats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}.mnp-qualcats button{border:0;border-radius:14px;padding:8px 6px;font-size:13px;line-height:1.25;font-weight:800;color:#172554;cursor:pointer;box-shadow:0 3px 10px rgba(9,43,96,.10)}.mnp-govjobs h4{margin:10px 0 2px}
 .mnp-resume-sub{color:#2563eb;font-weight:700;margin-top:-6px}
 </style>
 <script id="mnp-app-parity-script">
 (function(){
- if(!sessionStorage.getItem('mnpWelcomeShown')){sessionStorage.setItem('mnpWelcomeShown','1');var w=document.createElement('div');w.id='mnpWelcome';w.innerHTML='<div class="mnp">MNP</div><div class="name">Mahakal Net Point</div><div class="wel">Welcome</div>';document.body.appendChild(w);setTimeout(function(){w.remove()},2200)}
+ if(!sessionStorage.getItem('mnpWelcomeShown')){sessionStorage.setItem('mnpWelcomeShown','1');var w=document.createElement('div');w.id='mnpWelcome';w.innerHTML='<div class="mnp">MNP</div><div class="name">Mahakal Net Point</div><div class="wel">Welcome</div>';document.body.appendChild(w);setTimeout(function(){w.remove()},2700)}
  function govJobs(host){
   if(!host||host.querySelector('.mnp-govjobs'))return;
   var d=document.createElement('div');d.className='mnp-govjobs';
-  d.innerHTML='<h3>💼 Government Jobs</h3><p>Your Dream Job Awaits</p><div class="latest"><span>📣 Latest Govt. Jobs<br><small>Apply Today • Official Notification</small></span><span>➜</span></div><h4>Job Categories</h4><div class="mnp-jobcats">'+
+  d.innerHTML='<h3>💼 Government Jobs</h3><p>Your Dream Job Awaits</p><div class="latest"><span>📣 Latest Govt. Jobs<br><small>Apply Today • Official Notification</small></span><span>➜</span></div><h4>🎓 Qualification se Form Dhundho</h4><div class="mnp-qualcats">'+[['📚 10th Pass','#dbeafe','10th'],['🎒 12th Pass','#dcfce7','12th'],['🎓 Graduate','#fef3c7','grad'],['🏅 Post Graduate','#ffe4e6','grad'],['🔧 ITI','#ede9fe','diploma'],['📜 Diploma','#cffafe','diploma']].map(function(x){return '<button type="button" style="background:'+x[1]+'" data-mnp-qual="'+x[2]+'">'+x[0]+' ›</button>'}).join('')+'</div><h4>Job Categories</h4><div class="mnp-jobcats">'+
   [['🏛️ Central Govt. Jobs','#dbeafe','Central'],['🗺️ State Govt. Jobs','#e0f2fe','Haryana'],['🚆 Railway Jobs','#ffe4e6','Railway'],['🏦 Bank Jobs','#dcfce7','Bank'],['🛡️ Defence Jobs','#fef3c7','Defence'],['🪪 Admit Cards','#e0f2fe','Admit']].map(function(x){return '<button type="button" style="background:'+x[1]+'" data-mnp-jobcat="'+x[2]+'">'+x[0]+' ›</button>'}).join('')+'</div><button type="button" class="mnp-explore" style="width:100%;border:0;border-radius:999px;padding:14px;background:#06245c;color:#fff;font-weight:800">🔎 Explore More Jobs →</button>';
   host.insertBefore(d,host.children[1]||null);
-  d.addEventListener('click',function(e){var b=e.target.closest('[data-mnp-jobcat],.mnp-explore');if(!b)return;var q=b.dataset.mnpJobcat||'';var tab=[].slice.call(host.querySelectorAll('button')).find(function(x){return q==='Admit'&&/Admit Card/.test(x.textContent)});if(tab)tab.click();var input=host.querySelector('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]');if(input&&q&&q!=='Admit'){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}host.scrollIntoView({behavior:'smooth'})});
+  d.addEventListener('click',function(e){var qb=e.target.closest('[data-mnp-qual]');if(qb){var chip=document.querySelector('#jobQ button[data-v="'+qb.dataset.mnpQual+'"]');if(chip)chip.click();var jl=document.getElementById('jobList');if(jl)jl.scrollIntoView({behavior:'smooth'});return;}var b=e.target.closest('[data-mnp-jobcat],.mnp-explore');if(!b)return;var q=b.dataset.mnpJobcat||'';var tab=[].slice.call(host.querySelectorAll('button')).find(function(x){return q==='Admit'&&/Admit Card/.test(x.textContent)});if(tab)tab.click();var input=host.querySelector('input[type="search"],input[placeholder*="Search"],input[placeholder*="search"]');if(input&&q&&q!=='Admit'){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}host.scrollIntoView({behavior:'smooth'})});
  }
  function decorate(){
   var sec=document.getElementById('jobs-sec');if(sec){var h=sec.querySelector('h2');if(h&&h.textContent!=='💼 Government Jobs')h.textContent='💼 Government Jobs';govJobs(sec)}
@@ -3301,13 +3479,13 @@ function doLcm(){const a=$('lcmIn').value.split(',').map(x=>x.trim()).filter(x=>
  let h=a[0],l=a[0];a.slice(1).forEach(x=>{h=gcd(h,x);l=l*x/gcd(l,x);});
  $('lcmOut').innerHTML='<b style="font-size:22px">HCF = '+h+' &nbsp; LCM = '+l+'</b>';}
 let studyInt=null;
-function startTimer(min){
- stopTimer();let left=min*60;
+function startStudyTimer(min){
+ stopStudyTimer();let left=min*60;
  const draw=()=>{$('timerOut').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');};
  draw();
- studyInt=setInterval(()=>{left--;draw();if(left<=0){stopTimer();speak('Samay ho gaya');alert('⏰ Samay ho gaya!');}},1000);
+ studyInt=setInterval(()=>{left--;draw();if(left<=0){stopStudyTimer();speak('Samay ho gaya');alert('⏰ Samay ho gaya!');}},1000);
 }
-function stopTimer(){if(studyInt)clearInterval(studyInt);studyInt=null;}
+function stopStudyTimer(){if(studyInt)clearInterval(studyInt);studyInt=null;}
 function doCountdown(){
  const v=$('examDate').value;if(!v){$('countOut').textContent='Pehle exam ki date chuno.';return;}
  const dt=new Date(v+'T00:00:00');if(isNaN(dt)){$('countOut').textContent='Sahi date chuno.';return;}const days=Math.round((dt-new Date().setHours(0,0,0,0))/86400000);
@@ -4079,6 +4257,17 @@ var EXAMS=[
  {id:'ssc',n:'SSC',icon:'🏛️',subs:['indiagk','maths','reasoning','english','science','current'],official:'https://ssc.gov.in',officialName:'SSC Official Site'},
  {id:'railway',n:'Railway',icon:'🚆',subs:['indiagk','maths','reasoning','science','current'],official:'https://indianrailways.gov.in',officialName:'Indian Railways Official Site'},
  {id:'banking',n:'Banking',icon:'🏦',subs:['maths','reasoning','english','computer','current'],official:'https://www.ibps.in',officialName:'IBPS Official Site'},
+ {id:'ssc-cgl',n:'SSC CGL',icon:'🏛️',subs:['indiagk','maths','reasoning','english','science','current','computer'],official:'https://ssc.gov.in',officialName:'SSC Official Site'},
+ {id:'ssc-chsl',n:'SSC CHSL',icon:'🏛️',subs:['indiagk','maths','reasoning','english','science','current','computer'],official:'https://ssc.gov.in',officialName:'SSC Official Site'},
+ {id:'ssc-mts',n:'SSC MTS',icon:'🏛️',subs:['indiagk','maths','reasoning','english','science','current'],official:'https://ssc.gov.in',officialName:'SSC Official Site'},
+ {id:'ssc-gd',n:'SSC GD Constable',icon:'🛡️',subs:['indiagk','maths','reasoning','hindi','english','science','current'],official:'https://ssc.gov.in',officialName:'SSC Official Site'},
+ {id:'rrb-ntpc',n:'Railway NTPC',icon:'🚆',subs:['indiagk','maths','reasoning','science','current','computer'],official:'https://indianrailways.gov.in',officialName:'Indian Railways / RRB Official Site'},
+ {id:'rrb-groupd',n:'Railway Group D',icon:'🚆',subs:['indiagk','maths','reasoning','science','current'],official:'https://indianrailways.gov.in',officialName:'Indian Railways / RRB Official Site'},
+ {id:'rrb-alp',n:'Railway ALP',icon:'🚆',subs:['indiagk','maths','reasoning','science','current'],official:'https://indianrailways.gov.in',officialName:'Indian Railways / RRB Official Site'},
+ {id:'defence',n:'Defence (Army / Agniveer)',icon:'🎖️',subs:['indiagk','maths','reasoning','hindi','english','science','current'],official:'https://joinindianarmy.nic.in',officialName:'Join Indian Army Official Site'},
+ {id:'teaching-ctet',n:'Teaching (CTET)',icon:'🍎',subs:['indiagk','maths','reasoning','hindi','english','science','current'],official:'https://ctet.nic.in',officialName:'CTET Official Site'},
+ {id:'upsc',n:'UPSC',icon:'🏛️',subs:['indiagk','history','geography','polity','science','maths','reasoning','english','current'],official:'https://upsc.gov.in',officialName:'UPSC Official Site'},
+ {id:'state-govt',n:'State Govt (HSSC / HPSC)',icon:'🏢',subs:['haryanagk','indiagk','history','geography','polity','science','maths','reasoning','hindi','english','computer','current'],official:'https://hssc.gov.in',officialName:'HSSC Official Site',official2:'https://hpsc.gov.in',officialName2:'HPSC Official Site'},
  {id:'hbse',n:'HBSE Board Papers',icon:'🎓',subs:['maths','science','hindi','english','computer'],official:'https://bseh.org.in/old-question-papersample-paper',officialName:'HBSE Official Site'},
  {id:'cbse',n:'CBSE Board Papers',icon:'🎓',subs:['maths','science','hindi','english','computer'],official:'https://www.cbse.gov.in/cbsenew/question-paper.html',officialName:'CBSE Official Site'},
  {id:'cbse-ms',n:'CBSE Marking Scheme',icon:'✅',subs:['maths','science','hindi','english','computer'],official:'https://www.cbse.gov.in/cbsenew/marking-scheme.html',officialName:'CBSE Official Site'},
@@ -4088,6 +4277,23 @@ var EXAMS=[
 var SUBNAME={haryanagk:'Haryana GK',indiagk:'India GK',history:'History',geography:'Geography',polity:'Polity',science:'Science',maths:'Maths',reasoning:'Reasoning',hindi:'Hindi',english:'English',computer:'Computer',current:'Current Affairs',mixed:'Mixed'};
 function examById(id){for(var i=0;i<EXAMS.length;i++)if(EXAMS[i].id===id)return EXAMS[i];return EXAMS[EXAMS.length-1];}
 function examName(id){return examById(id).n;}
+
+/* Image wali exam categories — asal exam ids par map, count allPapers se asal */
+var CATS=[
+ {id:'ssc',n:'SSC',icon:'🏅',sub:'Staff Selection Commission',ids:['ssc','ssc-cgl','ssc-chsl','ssc-mts','ssc-gd']},
+ {id:'railway',n:'Railway',icon:'🚆',sub:'Railway / RRB',ids:['railway','rrb-ntpc','rrb-groupd','rrb-alp']},
+ {id:'banking',n:'Banking',icon:'🏦',sub:'IBPS / Banking',ids:['banking']},
+ {id:'police',n:'Police',icon:'👮',sub:'Haryana Police',ids:['police']},
+ {id:'defence',n:'Defence',icon:'🪖',sub:'Army / Agniveer',ids:['defence']},
+ {id:'teaching',n:'Teaching',icon:'📚',sub:'Teaching (CTET)',ids:['teaching-ctet']},
+ {id:'upsc',n:'UPSC',icon:'🏛️',sub:'UPSC',ids:['upsc']},
+ {id:'state',n:'State Exams',icon:'🗺️',sub:'Haryana CET / HSSC / HPSC',ids:['state-govt','cet-c','cet-d','cet-mains']},
+ {id:'board',n:'Board',icon:'🎓',sub:'HBSE / CBSE Board',ids:['hbse','cbse','cbse-ms','school']}
+];
+function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return null;}
+function catCount(papers,cat){return papers.filter(function(p){return cat.ids.indexOf(p.exam)>=0;}).length;}
+var pyqNewId='';
+function markNewest(list){pyqNewId='';if(!list||!list.length)return;var s=list.slice().sort(function(x,y){var a=String(y.added||'').localeCompare(String(x.added||''));if(a)return a;var b=String(y.year||'').localeCompare(String(x.year||''));if(b)return b;return String(x.title||'').localeCompare(String(y.title||''));});pyqNewId=s[0].id;}
 
 /* Built-in papers: sirf practice + official sample. Koi fake official PYQ nahi. */
 function builtinPapers(){
@@ -4101,8 +4307,24 @@ function builtinPapers(){
  prac('prac-railway','railway','Railway — Practice Paper',30,30);
  prac('prac-banking','banking','Banking — Practice Paper',30,30);
  prac('prac-class10','school','Class 10 Maths — Practice Paper',20,25);
- R.push({id:'cbse-sqp-10',title:'CBSE Class 10 Sample Paper 2026-27 (Official)',exam:'school',year:'2026-27',shift:'',subject:'Mixed',lang:'Hindi/English',type:'Official Sample Paper',official:true,count:0,mins:0,marks:0,neg:0,added:d,status:'published',source:'CBSE Academic official website',pdf:'',url:'https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html',questions:[],keyType:'',keySource:''});
- R.push({id:'cbse-sqp-12',title:'CBSE Class 12 Sample Paper 2026-27 (Official)',exam:'school',year:'2026-27',shift:'',subject:'Mixed',lang:'Hindi/English',type:'Official Sample Paper',official:true,count:0,mins:0,marks:0,neg:0,added:d,status:'published',source:'CBSE Academic official website',pdf:'',url:'https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html',questions:[],keyType:'',keySource:''});
+ prac('prac-ssc-cgl','ssc-cgl','SSC CGL — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-ssc-chsl','ssc-chsl','SSC CHSL — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-ssc-mts','ssc-mts','SSC MTS — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-ssc-gd','ssc-gd','SSC GD Constable — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-rrb-ntpc','rrb-ntpc','Railway NTPC — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-rrb-groupd','rrb-groupd','Railway Group D — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-rrb-alp','rrb-alp','Railway ALP — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-defence','defence','Defence (Army / Agniveer) — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-teaching-ctet','teaching-ctet','Teaching (CTET) — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-upsc','upsc','UPSC — Practice Paper (Official PYQ Nahi)',30,30);
+ prac('prac-state-govt','state-govt','State Govt (HSSC / HPSC) — Practice Paper (Official PYQ Nahi)',30,30);
+ /* Official-paper status entries: authorized original PDF library me nahi hai, isliye View/Download band hai. Koi bahari link nahi, koi invented PDF nahi. */
+ [['ssc-cgl','SSC CGL'],['ssc-chsl','SSC CHSL'],['ssc-mts','SSC MTS'],['ssc-gd','SSC GD Constable'],['rrb-ntpc','Railway NTPC'],['rrb-groupd','Railway Group D'],['rrb-alp','Railway ALP'],['banking','Banking'],['police','Haryana Police'],['defence','Defence (Army / Agniveer)'],['teaching-ctet','Teaching (CTET)'],['upsc','UPSC'],['state-govt','State Govt (HSSC / HPSC)']].forEach(function(x){
+  var ex=examById(x[0]);
+  R.push({id:'official-source-'+x[0],title:x[1]+' — Official Paper (Library Status)',exam:x[0],year:'',shift:'',subject:'Mixed',lang:'Hindi/English',type:'Official Source',official:true,count:0,mins:0,marks:0,neg:0,added:d,status:'published',source:'Authorized original PDF abhi In-App Paper Library me nahi joda gaya hai, isliye View/Download band hai. Student ko bahari website par nahi bheja jayega. Admin verification + usage permission ke baad hi paper yahin khulega; tab tak saaf label wala Practice Paper alag card par hai.',pdf:'',url:'',questions:[],keyType:'',keySource:'',sourceUrl:ex.official,pdfStatus:'Authorized PDF pending',keyVerification:'Not Verified'});
+ });
+ R.push({id:'cbse-sqp-10',title:'CBSE Class 10 Sample Paper 2026-27 (Official)',exam:'school',year:'2026-27',shift:'',subject:'Mixed',lang:'Hindi/English',type:'Official Sample Paper',official:true,count:0,mins:0,marks:0,neg:0,added:d,status:'published',source:'CBSE Academic official sample paper — authorized PDF abhi In-App Paper Library me nahi joda gaya, isliye View/Download band hai. Bahari website par nahi bheja jayega.',pdf:'',url:'',questions:[],keyType:'',keySource:''});
+ R.push({id:'cbse-sqp-12',title:'CBSE Class 12 Sample Paper 2026-27 (Official)',exam:'school',year:'2026-27',shift:'',subject:'Mixed',lang:'Hindi/English',type:'Official Sample Paper',official:true,count:0,mins:0,marks:0,neg:0,added:d,status:'published',source:'CBSE Academic official sample paper — authorized PDF abhi In-App Paper Library me nahi joda gaya, isliye View/Download band hai. Bahari website par nahi bheja jayega.',pdf:'',url:'',questions:[],keyType:'',keySource:''});
  var pyqBase=(location.pathname.indexOf('/student-zone/')>=0)?'../books/pyq/':'books/pyq/';
  R.push({id:'hbse-10-computer-science-2025-a',title:'HBSE Class 10 Computer Science 2025 Set A',exam:'hbse',year:'2025',shift:'Set A',subject:'Class 10 • Computer Science',lang:'Hindi/English',type:'Official PYQ',official:true,count:0,mins:180,marks:0,neg:0,added:'2026-12-19',status:'published',source:'HBSE official website bseh.org.in — asal purana paper. Answer key official site par nahi mili.',pdf:pyqBase+'hbse-class10-computer-science-2025-set-a.pdf',questions:[],keyType:'',keySource:''});
  R.push({id:'hbse-10-english-2025-a',title:'HBSE Class 10 English 2025 Set A',exam:'hbse',year:'2025',shift:'Set A',subject:'Class 10 • English',lang:'English',type:'Official PYQ',official:true,count:0,mins:180,marks:0,neg:0,added:'2026-12-19',status:'published',source:'HBSE official website bseh.org.in — asal purana paper. Answer key official site par nahi mili.',pdf:pyqBase+'hbse-class10-english-2025-set-a.pdf',questions:[],keyType:'',keySource:''});
@@ -4208,7 +4430,7 @@ function allPapers(includeDraft){
 function paperById(id){var a=allPapers(true);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
 function isRealPyq(p){return p&&p.type==='Official PYQ';}
 function paperQuestions(p){
- if(p.questions&&p.questions.length)return p.questions.map(function(q){return{q:q.q,opts:q.opts,ans:q.ans,expl:q.expl||'',sub:q.sub||p.subject||'Mixed',topic:q.topic||'',diff:q.diff||''};});
+ if(p.questions&&p.questions.length)return p.questions.map(function(q){return{q:q.q,opts:q.opts,ans:q.ans,expl:q.expl||'',sub:q.sub||p.subject||'Mixed',topic:q.topic||'',diff:q.diff||'',verif:q.verif||p.keyVerification||p.keyType||''};});
  if(p.type!=='Practice Paper')return [];
  var subs=p.id==='prac-class10'?['maths']:examById(p.exam).subs;
  var pool=[];
@@ -4220,9 +4442,15 @@ function paperQuestions(p){
  });
 }
 function attemptsFor(id){return udata().attempts.filter(function(a){return a.paperId===id;}).length;}
+function statusLabel(s){return s==='published'?'✔ Published':(s==='approved'?'✅ Approved (publish baki)':'⏳ Pending Review');}
+function ensureActive(a){if(!a)return a;var n=a.qs?a.qs.length:0;if(!a.sel)a.sel=[];if(!a.mark)a.mark=[];if(!a.visited)a.visited=[];for(var i=0;i<n;i++){if(a.sel[i]==null)a.sel[i]=-1;if(a.mark[i]==null)a.mark[i]=false;if(a.visited[i]==null)a.visited[i]=false;}if(a.idx==null||a.idx<0||a.idx>=n)a.idx=0;if(n)a.visited[a.idx]=true;return a;}
+function qStatus(a,j){var ans=a.sel[j]>=0,mk=!!a.mark[j];if(ans&&mk)return 'ansmarked';if(ans)return 'answered';if(mk)return 'marked';if(a.visited&&a.visited[j])return 'notanswered';return 'notvisited';}
+function statusCounts(a){ensureActive(a);var c={total:a.qs.length,answered:0,notanswered:0,notvisited:0,marked:0,ansmarked:0};for(var j=0;j<a.qs.length;j++)c[qStatus(a,j)]++;c.attempted=c.answered+c.ansmarked;return c;}
+function findDuplicate(title,year,exam,excludeId){var nt=String(title||'').trim().toLowerCase().replace(/\s+/g,' ');var all=allPapers(true);for(var i=0;i<all.length;i++){var p=all[i];if(excludeId&&p.id===excludeId)continue;if(String(p.title||'').trim().toLowerCase().replace(/\s+/g,' ')===nt&&String(p.year||'')===String(year||'')&&p.exam===exam)return p;}return null;}
 
 var view={name:'home',id:'',attemptId:''};
-var F={q:'',exam:'',year:'',subject:'',shift:'',lang:'',type:'',sort:'latest'};
+var viewer={page:1,zoom:100,from:'detail'};
+var F={q:'',exam:'',group:'',year:'',subject:'',shift:'',lang:'',type:'',sort:'latest'};
 var timerInt=null;
 
 function badge(p){
@@ -4230,6 +4458,7 @@ function badge(p){
  if(p.type==='Official Marking Scheme')return '<span class="pyq-badge green">✔ Official Marking Scheme</span>';
  if(p.type==='Official Sample Paper')return '<span class="pyq-badge green">✔ Official Sample</span>';
  if(p.type==='Practice Paper')return '<span class="pyq-badge yellow">✏️ Practice Paper — Official Nahi</span>';
+ if(p.type==='Official Source')return '<span class="pyq-badge green">🏛️ Official PDF — Library Me Pending</span>';
  return '<span class="pyq-badge">📄 '+e(p.type)+'</span>';
 }
 function metaLine(p){
@@ -4245,15 +4474,26 @@ function metaLine(p){
 }
 function paperCard(p){
  var att=attemptsFor(p.id),bm=udata().bookmarks.indexOf(p.id)>=0;
- return '<div class="acard pyq-card">'+badge(p)+'<b>'+e(p.title)+'</b><p>'+e(metaLine(p))+'</p>'+(p.source?'<p style="color:#64748b;font-size:14px">'+e(p.source)+'</p>':'')
- +(att?'<p>✔ Tumne '+att+' baar diya hai</p>':'')
- +'<button class="abtn green" onclick="pyqOpen(\''+e(p.id)+'\')">Kholo</button> '
- +'<button class="abtn light" onclick="pyqBookmark(\''+e(p.id)+'\')">'+(bm?'🔖 Saved':'Bookmark')+'</button></div>';
+ var sub=[];if(p.shift)sub.push(p.shift);if(p.year)sub.push(p.year);else if(p.added)sub.push(p.added);
+ if(p.subject)sub.push(p.subject);
+ var n=(p.questions&&p.questions.length)?p.questions.length:(p.count||0);
+ if(n)sub.push(n+' sawal');if(p.mins)sub.push(p.mins+' minute');
+ return '<div class="pyqx-paper" onclick="pyqOpen(\''+e(p.id)+'\')" role="button" tabindex="0" aria-label="'+e(p.title)+'">'
+ +'<div class="pyqx-cal">📅</div><div class="mid">'
+ +'<div class="ttl">'+e(p.title)+(p.id===pyqNewId?' <span class="pyqx-new">New</span>':'')+'</div>'
+ +'<div class="sub">'+e(examName(p.exam))+(sub.length?' • '+e(sub.join(' • ')):'')+'</div>'
+ +(p.source?'<div class="src">'+e(p.source)+'</div>':'')
+ +(att?'<div class="sub">✔ Tumne '+att+' baar diya hai</div>':'')
+ +'<div class="badges">'+badge(p)+'</div></div>'
+ +'<div class="side"><span class="arrow">›</span>'
+ +'<button class="pyqx-bm'+(bm?' on':'')+'" title="'+(bm?'Saved':'Bookmark')+'" onclick="event.stopPropagation();pyqBookmark(\''+e(p.id)+'\')">'+(bm?'🔖':'☆')+'</button>'
+ +'</div></div>';
 }
 function filtered(){
  var a=allPapers(false);
  a=a.filter(function(p){
   if(F.exam&&p.exam!==F.exam)return false;
+  if(F.group){var gc=catById(F.group);if(gc&&gc.ids.indexOf(p.exam)<0)return false;}
   if(F.year&&String(p.year)!==F.year)return false;
   if(F.subject&&p.subject!==F.subject)return false;
   if(F.shift&&p.shift!==F.shift)return false;
@@ -4273,21 +4513,32 @@ function sel(id,label,vals,cur){
 }
 function renderHome(){
  var papers=allPapers(false),real=papers.filter(isRealPyq),u=udata();
- var h='<h2>📄 PYQ & Paper Analysis</h2><p>Purane paper dekho, online solve karo, analysis samjho.</p>';
- if(real.length)h+='<div class="notebox">✔ <b>'+real.length+' asal official purane paper</b> jode gaye hain — HBSE Class 10 (2023, 2024, 2025) aur Class 12 (2024, 2025) ke main subject, Set A; aur CBSE Class 10 aur Class 12 ke main subject ke asal 2026 board paper. CBSE ki official marking scheme (answer key) alag <b>CBSE Marking Scheme</b> category me hai. Paper website ke andar khulta hai aur download bhi hota hai. HBSE ki official answer key site par nahi mili, isliye nakli answer key nahi lagayi gayi hai.</div>';
- if(!real.length)h+='<div class="notebox">📭 Abhi <b>official purana paper (PYQ)</b> yahan nahi joda gaya hai. Neeche <b>practice paper</b> hain — ye official nahi hain, har card par saaf label hai. <b>CBSE Class 10 aur 12 ke Official Sample Paper 2026-27</b> ke asal official link jode gaye hain (cbseacademic.nic.in) — sample paper bhi purana PYQ nahi hota, ye bhi saaf likha hai. Admin asal official PYQ jodega to yahin dikhega.</div>';
+ var h='<div class="pyqx-hero"><div class="pyqx-graphic">📄<b>PYQ</b></div>'
+ +'<h2>Previous<span>Year Papers</span></h2>'
+ +'<p>Experience Real Exam<br>&amp; Boost Your Preparation!</p>'
+ +'<div class="pyqx-chips"><span><i>✔</i> Official Board PYQ</span><span><i>✔</i> Live CBT Test</span><span><i>✔</i> In-App Paper Library</span><span><i>✔</i> PDF Yahi Dekho / Download (authorized par)</span></div></div>';
+ if(real.length)h+='<div class="notebox">📚 <b>In-App Paper Library:</b> '+real.length+' asal official board paper yahin site ke andar khulte hain (View Question Paper) aur download bhi hote hain — HBSE Class 10/12 aur CBSE Class 10/12 ke jode gaye paper. CBSE marking scheme alag category me hai. HBSE ki official answer key nahi mili, isliye nakli answer key nahi lagayi gayi hai.</div>';
+ if(!real.length)h+='<div class="notebox">📭 Abhi authorized official paper library me nahi joda gaya hai. Practice Paper par saaf label hai — use original nahi kaha jayega.</div>';
+ h+='<div class="notebox">🏛️ SSC, Railway, Banking, Police, Defence, Teaching (CTET), UPSC aur State Exams ke authorized original PDF abhi library me nahi hain, isliye unke View/Download band hain aur student ko bahari website par nahi bheja jata. Unke liye saaf label wala <b>Practice Paper CBT (official PYQ nahi)</b> hai. Naya paper admin verification + usage permission ke baad hi yahin khulega; automatic collection/OCR abhi nahi hai.</div>';
  var active=u.active;
  if(active)h+='<div class="acard"><b>⏸️ Adhoora paper hai</b><p>'+e(active.title)+'</p><button class="abtn green" onclick="pyqResume()">Wahin Se Shuru Karo</button> <button class="abtn light" onclick="pyqDropActive()">Hata Do</button></div>';
- h+='<h3>Exam chuno</h3><div class="grid2">'+EXAMS.map(function(x){
-   var list=papers.filter(function(p){return p.exam===x.id;});
-   var rp=list.filter(isRealPyq).length,pr=list.filter(function(p){return p.type==='Practice Paper';}).length,ms=list.filter(function(p){return p.type==='Official Marking Scheme';}).length;
-   return '<div class="acard pyq-card"><b>'+x.icon+' '+e(x.n)+'</b><p>'+(rp?rp+' official PYQ':(ms?ms+' official marking scheme':'Official PYQ abhi nahi'))+(pr?' • '+pr+' practice paper':'')+'</p>'
-   +'<button class="abtn" onclick="pyqExam(\''+x.id+'\')">Paper Dekho</button>'
-   +(x.official?' <button class="abtn light" onclick="pyqOfficial(\''+x.id+'\')">Official Site</button>':'')+'</div>';
+ h+='<div class="pyqx-sec"><h3>Select Exam Category</h3><button class="pyqx-viewall" onclick="pyqCat(\'\')">View All →</button></div>';
+ h+='<div class="pyqx-cats">'+CATS.map(function(c){
+   return '<button class="pyqx-cat'+(F.group===c.id?' on':'')+'" onclick="pyqCat(\''+c.id+'\')"><span class="ic">'+c.icon+'</span><b>'+e(c.n)+'</b><span>('+catCount(papers,c)+')</span></button>';
  }).join('')+'</div>';
+ var cat=F.group?catById(F.group):null;
+ if(cat||F.exam){
+  var base=papers.filter(function(p){return cat?cat.ids.indexOf(p.exam)>=0:p.exam===F.exam;});
+  var years=[];base.forEach(function(p){if(p.year&&years.indexOf(String(p.year))<0)years.push(String(p.year));});
+  years.sort().reverse();
+  h+='<div class="pyqx-trophy"><span class="cup">🏆</span><div><h3>'+e(cat?cat.n:examName(F.exam))+'</h3><p>'+e(cat?cat.sub:'In-App Paper Library')+'</p></div>'
+  +'<span class="pyqx-countpill">'+base.length+' Papers</span></div>';
+  if(years.length)h+='<div class="pyqx-yearchips"><button class="'+(!F.year?'on':'')+'" onclick="pyqYearChip(\'\')">All Years</button>'
+   +years.map(function(y){return '<button class="'+(F.year===y?'on':'')+'" onclick="pyqYearChip(\''+e(y)+'\')">'+e(y)+'</button>';}).join('')+'</div>';
+ }
  h+='<h3>Paper khojo</h3><input class="ainput" id="pyqQ" placeholder="Paper ka naam likho..." value="'+e(F.q)+'" oninput="pyqFilter()">'
  +'<details class="pyq-details"><summary>Filter kholo (Year / Subject / Shift / Language / Type)</summary><div class="pyq-fgrid">'
- +sel('pyqFExam','Exam',EXAMS.map(function(x){return x.id;}),F.exam).replace(/>(cet-c|cet-d|cet-mains|police|ssc|railway|banking|hbse|cbse-ms|cbse|school|other)</g,function(m,id){return '>'+examName(id)+'<';})
+ +sel('pyqFExam','Exam',EXAMS.map(function(x){return x.id;}),F.exam).replace(/>([a-z0-9-]+)</g,function(m,id){return '>'+examName(id)+'<';})
  +sel('pyqFYear','Year',uniqVals('year'),F.year)
  +sel('pyqFSubject','Subject',uniqVals('subject'),F.subject)
  +sel('pyqFShift','Shift',uniqVals('shift'),F.shift)
@@ -4295,34 +4546,77 @@ function renderHome(){
  +sel('pyqFType','Type',uniqVals('type'),F.type)
  +'<label class="pyq-lab">Order<select class="ainput" id="pyqFSort" onchange="pyqFilter()"><option value="latest"'+(F.sort==='latest'?' selected':'')+'>Latest pehle</option><option value="attempted"'+(F.sort==='attempted'?' selected':'')+'>Sabse zyada diye gaye</option></select></label>'
  +'</div></details>';
- var list=filtered();
- h+='<h3>Paper ('+list.length+')</h3>'+(list.length?'<div class="grid2">'+list.map(paperCard).join('')+'</div>':'<div class="notebox">📭 Is filter me koi paper nahi hai.</div>');
+ var list=filtered();markNewest(list);
+ h+='<h3 id="pyqListHead">Paper ('+list.length+')</h3>'+(list.length?'<div class="pyqx-list">'+list.map(paperCard).join('')+'</div>':'<div class="notebox">📭 Is filter me koi paper nahi hai.</div>');
  var keys=papers.filter(function(p){return p.keyType&&(p.questions&&p.questions.length||p.type==='Practice Paper');});
  h+='<h3>🔑 Answer Key</h3>'+(keys.length?keys.slice(0,6).map(function(p){return '<div class="acard"><b>'+e(p.title)+'</b><p>'+e(p.keyType)+'</p><button class="abtn" onclick="pyqKey(\''+e(p.id)+'\')">Answer Key Dekho</button></div>';}).join(''):'<div class="notebox">📭 Abhi koi answer key nahi hai.</div>');
  h+='<div class="grid2"><div class="acard"><b>🎯 Smart Practice</b><p>Asal PYQ sawalon se practice.</p><button class="abtn green" onclick="pyqSmart()">Shuru Karo</button></div>'
  +'<div class="acard"><b>📊 Meri PYQ Performance</b><p>'+(u.attempts.length?u.attempts.length+' paper diye hain':'Abhi koi paper nahi diya')+'</p><button class="abtn" onclick="pyqMy()">Dekho</button></div></div>';
- if(u.bookmarks.length){var bm=papers.filter(function(p){return u.bookmarks.indexOf(p.id)>=0;});if(bm.length)h+='<h3>🔖 Saved Paper</h3><div class="grid2">'+bm.map(paperCard).join('')+'</div>';}
+ if(u.bookmarks.length){var bm=papers.filter(function(p){return u.bookmarks.indexOf(p.id)>=0;});if(bm.length)h+='<h3>🔖 Saved Paper</h3><div class="pyqx-list">'+bm.map(paperCard).join('')+'</div>';}
+ h+='<details class="pyq-details"><summary>Sab Exam dekho (Paper Library status ke saath)</summary><div class="grid2" style="margin-top:10px">'+EXAMS.map(function(x){
+   var elist=papers.filter(function(p){return p.exam===x.id;});
+   var rp=elist.filter(isRealPyq).length,pr=elist.filter(function(p){return p.type==='Practice Paper';}).length,ms=elist.filter(function(p){return p.type==='Official Marking Scheme';}).length,os=elist.filter(function(p){return p.type==='Official Source';}).length;
+   return '<div class="acard pyq-card"><b>'+x.icon+' '+e(x.n)+'</b><p>'+(rp?rp+' official PYQ':(ms?ms+' official marking scheme':'Official PYQ abhi nahi'))+(pr?' • '+pr+' practice paper':'')+(os?' • official PDF library me pending':'')+'</p>'
+   +'<button class="abtn" onclick="pyqExam(\''+x.id+'\')">Paper Dekho</button>'
+   +'</div>';
+ }).join('')+'</div></details>';
  h+=isAdmin()?'<div class="acard"><b>🛠️ Admin — PYQ Management</b><p>Asal paper, PDF, answer key jodo.</p><button class="abtn" onclick="pyqAdmin()">Admin Kholo</button></div>'
  :'<p class="pyq-small">🔒 Admin panel sirf admin login par khulta hai.</p>';
  return h;
 }
+function paperMeta(p){
+ var practice=p.type==='Practice Paper';
+ var authorized=false;
+ if(p.usagePermission)authorized=(p.usagePermission==='Authorized'&&!!p.pdf);
+ else if(p.pdf&&(p.type==='Official PYQ'||p.type==='Official Marking Scheme'||p.type==='Official Sample Paper'))authorized=true;
+ return {
+  authorized:authorized,practice:practice,
+  originalPdf:authorized?'Library me hai — original PDF yahin khulega':(p.pdf?'PDF hai par authorized nahi — View/Download band hai':'Library me nahi hai'),
+  source:p.source||'Source nahi likha gaya',
+  permission:p.usagePermission?(p.usagePermission==='Authorized'?'Authorized — In-App Paper Library me view/download ki anumati hai':p.usagePermission+' — View/Download band hai'):(authorized?'Authorized — In-App Paper Library me view/download ke liye joda gaya':(practice?'Lagu nahi — Practice Paper hai, iski original PDF nahi hoti':'Authorized original PDF abhi nahi hai — View/Download band hai')),
+  verification:p.verificationStatus||(authorized?'Verified — official source se liya gaya paper':(practice?'Practice Paper — Official PYQ nahi hai; pattern/memory based sawalon ko original nahi kaha gaya':'Verification Pending — authorized PDF aane par hi check karke khulega')),
+  tier:p.tier||'—'
+ };
+}
+function dlName(p){
+ var parts=[examName(p.exam),p.year,p.shift,p.subject].filter(function(x){return x;}).join('-');
+ parts=parts.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+ return (parts||'Question-Paper')+'.pdf';
+}
+function examModeBtn(p,qs){
+ if(qs.length)return '<button class="pyqlib-exam" onclick="pyqSolve(\''+e(p.id)+'\')">▶ START EXAM MODE<small>'+(p.type==='Practice Paper'?'Practice Paper CBT — ye original paper nahi hai':'CBT style')+' • '+qs.length+' sawal • timer • Previous / Save &amp; Next / Mark for Review / Navigator • auto-save, samay khatm par auto-submit</small></button>';
+ return '<div class="pyqlib-exam off">▶ START EXAM MODE<small>'+(p.type==='Practice Paper'?'Practice Paper CBT ke sawal abhi load nahi hue, isliye Exam Mode band hai. Ye original paper nahi hai.':(paperMeta(p).authorized?'Is paper ke sawal CBT me abhi nahi jode gaye hain, isliye Exam Mode band hai. Fake test nahi banaya jayega — upar PDF dekho/download karo.':'Authorized original paper aur uske sawal library me abhi nahi hain, isliye Exam Mode band hai. Practice ke liye alag saaf label wala Practice Paper card kholo.'))+'</small></div>';
+}
 function renderDetail(p){
- var u=udata(),bm=u.bookmarks.indexOf(p.id)>=0,qs=paperQuestions(p);
- var h='<button class="abtn light" onclick="pyqHome()">← Paper List</button><h2>'+e(p.title)+'</h2>'+badge(p);
- h+='<div class="acard"><table class="pyq-table">'
- +row('Exam',examName(p.exam))+row('Type',p.type)
- +(p.year?row('Year',p.year):'')+(p.shift?row('Shift',p.shift):'')
- +row('Subject',p.subject||'Mixed')+row('Language',p.lang||'Hindi')
- +(qs.length?row('Sawal',qs.length):'')+(p.mins?row('Samay',p.mins+' minute'):'')
+ var u=udata(),bm=u.bookmarks.indexOf(p.id)>=0,qs=paperQuestions(p),m=paperMeta(p);
+ var total=qs.length||p.count||0;
+ var h='<button class="abtn light" onclick="pyqHome()">← Paper Library</button>';
+ h+='<div class="pyqlib-hero"><div class="pyqlib-kicker">IN-APP PAPER LIBRARY</div><h2>'+e(p.title)+'</h2>'
+ +'<span class="pyqlib-pill">'+e((p.shift?p.shift+' • ':'')+p.type)+'</span>'
+ +'<div class="pyqlib-chips"><span>🏛️ '+e(examName(p.exam))+'</span>'
+ +(p.year?'<span>📅 Year: '+e(p.year)+'</span>':'')
+ +(p.tier?'<span>Tier: '+e(p.tier)+'</span>':'')
+ +(p.shift?'<span>Shift: '+e(p.shift)+'</span>':'')
+ +'<span>❓ '+(total?total+' Questions':'Questions PDF me')+'</span>'
+ +(p.mins?'<span>⏱ Duration: '+p.mins+' Min</span>':'')
+ +'</div><div style="margin-top:13px">'+badge(p)+'</div></div>';
+ h+='<div class="pyqlib-choose">CHOOSE YOUR OPTION</div><div class="pyqlib-opts">';
+ if(m.authorized)h+='<button class="pyqlib-opt" onclick="pyqView(\''+e(p.id)+'\')">👁️ '+(p.type==='Official Marking Scheme'?'VIEW OFFICIAL PDF':'VIEW QUESTION PAPER')+'<small>Original PDF yahin, site ke andar khulega — bahar nahi bheja jayega</small></button>';
+ else h+='<div class="pyqlib-opt off">👁️ VIEW QUESTION PAPER<small>'+(m.practice?'Practice Paper ki original PDF nahi hoti — neeche Exam Mode se test do':'Authorized original PDF library me abhi nahi hai, isliye View band hai')+'</small></div>';
+ if(m.authorized)h+='<a class="pyqlib-opt dl" href="'+e(p.pdf)+'" download="'+e(dlName(p))+'" onclick="pyqCountDl(\''+e(p.id)+'\')">⬇️ DOWNLOAD OFFICIAL PDF<small>Poora original PDF • File naam: '+e(dlName(p))+'</small></a>';
+ else h+='<div class="pyqlib-opt dl off">⬇️ DOWNLOAD OFFICIAL PDF<small>'+(m.practice?'Practice Paper ki official PDF nahi hoti':'PDF authorized hone par hi download khulega — fake/original kehkar kuch nahi diya jayega')+'</small></div>';
+ h+='</div>';
+ h+=examModeBtn(p,qs);
+ h+='<div class="pyqlib-meta"><table class="pyq-table">'
+ +row('Exam',examName(p.exam))+row('Year',p.year||'—')+row('Tier',m.tier)+row('Shift',p.shift||'—')
+ +row('Total Questions',total?String(total):'CBT me nahi jode — PDF me dekho')+row('Duration',p.mins?p.mins+' minute':'—')
+ +row('Type',p.type)+row('Subject',p.subject||'Mixed')+row('Language',p.lang||'Hindi')
  +(p.marks?row('Marking','Sahi +'+p.marks+(p.neg?', Galat −'+p.neg:', Galat par number nahi katega')):'')
- +(p.source?row('Source',p.source):'')+(p.added?row('Yahan joda gaya',p.added):'')
+ +row('Original PDF',m.originalPdf)+row('Source',m.source)+row('Usage Permission',m.permission)+row('Verification Status',m.verification)
+ +(p.added?row('Library me joda gaya',p.added):'')
  +'</table></div>';
- if(p.type==='Practice Paper')h+='<div class="notebox">✏️ Ye <b>practice paper</b> hai. Ye kisi exam me aaya hua official paper nahi hai.</div>';
- if(!qs.length&&!p.pdf&&!p.url)h+='<div class="notebox">📭 Is paper ki PDF/sawal abhi nahi jode gaye hain.</div>';
+ if(p.type==='Practice Paper')h+='<div class="notebox">✏️ Ye <b>Practice Paper</b> hai — kisi exam me aaya hua official paper nahi hai, aur ise original nahi kaha jayega.</div>';
  h+='<div class="pyq-btns">';
- if(p.pdf)h+='<button class="abtn green" onclick="pyqPdf(\''+e(p.id)+'\')">📖 PDF Yahin Dekho</button><a class="abtn" style="text-decoration:none" href="'+e(p.pdf)+'" download onclick="pyqCountDl(\''+e(p.id)+'\')">⬇ PDF Download</a>';
- if(p.url&&!p.pdf)h+='<button class="abtn green" onclick="pyqUrl(\''+e(p.id)+'\')">📖 Yahin Kholo</button>';
- if(qs.length)h+='<button class="abtn green" onclick="pyqSolve(\''+e(p.id)+'\')">▶ Online Solve Karo</button>';
  if(qs.length&&p.keyType)h+='<button class="abtn" onclick="pyqKey(\''+e(p.id)+'\')">🔑 Answer Key</button><button class="abtn" onclick="pyqSolutions(\''+e(p.id)+'\')">💡 Solutions</button>';
  if(qs.length)h+='<button class="abtn" onclick="pyqAnalysis(\''+e(p.id)+'\')">📊 Paper Analysis</button>';
  h+='<button class="abtn light" onclick="pyqBookmark(\''+e(p.id)+'\')">'+(bm?'🔖 Saved':'Bookmark Karo')+'</button></div>';
@@ -4330,31 +4624,62 @@ function renderDetail(p){
  if(mine.length)h+='<h3>Tumhare result</h3>'+mine.slice().reverse().map(function(a){return '<div class="acard"><b>'+a.score+' / '+a.maxScore+' number</b><p>'+e(a.date)+' • Sahi '+a.correct+' • Galat '+a.wrong+' • Chhode '+a.skip+'</p><button class="abtn" onclick="pyqResult(\''+e(a.id)+'\')">Result Dekho</button></div>';}).join('');
  return h;
 }
+function renderViewer(p){
+ if(!p)return '<div class="notebox">Paper nahi mila.</div>';
+ var m=paperMeta(p),qs=paperQuestions(p);
+ if(!m.authorized)return '<button class="abtn light" onclick="pyqOpen(\''+e(p.id)+'\')">← Paper Details</button><div class="notebox">🔒 Authorized original PDF library me abhi nahi hai, isliye viewer band hai. Student ko bahari website par nahi bheja jayega.</div>';
+ var src=p.pdf+'#page='+viewer.page+'&zoom='+viewer.zoom;
+ var h='<button class="abtn light" onclick="pyqViewerBack()">← '+(viewer.from==='solve'?'Exam Mode par wapas':'Paper Details')+'</button>';
+ h+='<div class="pyqlib-viewer" id="pyqViewerBox"><div class="pyqlib-vhead"><span class="ttl">📄 '+e(p.title)+'</span>'
+ +'<a href="'+e(p.pdf)+'" download="'+e(dlName(p))+'" title="Download Official PDF" onclick="pyqCountDl(\''+e(p.id)+'\')">⬇️</a>'
+ +'<button onclick="pyqViewerPage(-1)" title="Previous page">‹ Page</button>'
+ +'<input id="pyqViewerPageNo" type="number" min="1" value="'+viewer.page+'" onchange="pyqViewerGoPage(this.value)" aria-label="Page number">'
+ +'<button onclick="pyqViewerPage(1)" title="Next page">Page ›</button>'
+ +'<button onclick="pyqViewerZoom(-25)" title="Zoom out">−</button><span>'+viewer.zoom+'%</span><button onclick="pyqViewerZoom(25)" title="Zoom in">+</button>'
+ +'<button onclick="pyqViewerFull()" title="Fullscreen">⛶ Fullscreen</button></div>'
+ +'<iframe class="pyqlib-frame" title="'+e(p.title)+'" src="'+e(src)+'"></iframe>'
+ +'<p class="pyqlib-vnote">Saare pages yahin scroll karke dekho. Page number daalkar seedha us page par jao, + / − se zoom karo. Upar ⬇️ se poora PDF download hoga ('+e(dlName(p))+').</p></div>';
+ h+=examModeBtn(p,qs);
+ return h;
+}
 function row(k,v){return '<tr><td><b>'+e(k)+'</b></td><td>'+e(v)+'</td></tr>';}
 
 function startSolve(p,qs,kind,title){
  var u=udata();
- u.active={paperId:p?p.id:'smart',title:title||p.title,kind:kind||'paper',qs:qs,sel:qs.map(function(){return -1;}),mark:qs.map(function(){return false;}),idx:0,marks:p?p.marks||1:1,neg:p?p.neg||0:0,mins:p&&p.mins?p.mins:Math.max(5,qs.length),startedAt:Date.now(),endsAt:Date.now()+(p&&p.mins?p.mins:Math.max(5,qs.length))*60000,exam:p?p.exam:'',type:p?p.type:'Smart Practice'};
+ u.active={paperId:p?p.id:'smart',title:title||p.title,kind:kind||'paper',qs:qs,sel:qs.map(function(){return -1;}),mark:qs.map(function(){return false;}),visited:qs.map(function(_,vi){return vi===0;}),pdf:p?(p.pdf||''):'' ,url:p?(p.url||''):'' ,keyType:p?(p.keyVerification||p.keyType||''):'' ,idx:0,marks:p?p.marks||1:1,neg:p?p.neg||0:0,mins:p&&p.mins?p.mins:Math.max(5,qs.length),startedAt:Date.now(),endsAt:Date.now()+(p&&p.mins?p.mins:Math.max(5,qs.length))*60000,exam:p?p.exam:'',type:p?p.type:'Smart Practice'};
  saveU(u);view={name:'solve'};render();startTimer();
 }
-function startTimer(){stopTimer();timerInt=setInterval(function(){var u=udata();if(!u.active){stopTimer();return;}var left=u.active.endsAt-Date.now();var el=$('pyqTimer');if(el)el.textContent=fmtTime(Math.max(0,left));if(left<=0){stopTimer();submitSolve(true);}},500);}
+function startTimer(){stopTimer();timerInt=setInterval(function(){var u=udata();if(!u.active){stopTimer();return;}var left=u.active.endsAt-Date.now();var el=$('pyqTimer');if(el)el.textContent=fmtHMS(Math.max(0,left));if(left<=0){stopTimer();submitSolve(true);}},500);}
 function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
 function fmtTime(ms){var s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function fmtHMS(ms){var s=Math.max(0,Math.ceil(ms/1000));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return ('0'+h).slice(-2)+':'+('0'+m).slice(-2)+':'+('0'+ss).slice(-2);}
+function fmtDur(sec){sec=Math.max(0,Math.round(sec||0));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;if(h)return h+'h '+m+'m';if(m)return m+' Min'+(ss?' '+ss+' Sec':'');return ss+' Sec';}
 function renderSolve(){
  var u=udata(),a=u.active;
  if(!a)return '<div class="notebox">Koi paper chal nahi raha hai.</div><button class="abtn" onclick="pyqHome()">Paper List</button>';
+ ensureActive(a);saveU(u);
  var i=a.idx,q=a.qs[i];
- var done=a.sel.filter(function(x){return x>=0;}).length;
- var h='<h2>'+e(a.title)+'</h2><div class="pyq-top"><span>Sawal '+(i+1)+' / '+a.qs.length+'</span><span>✔ '+done+' diye</span><span class="pyq-timer">⏰ <span id="pyqTimer">'+fmtTime(Math.max(0,a.endsAt-Date.now()))+'</span></span></div>';
- h+='<div class="pyq-bar"><div style="width:'+Math.round(done/a.qs.length*100)+'%"></div></div>';
- h+='<div class="acard"><b>'+(i+1)+'. '+e(q.q)+'</b>'+(q.sub?'<p class="pyq-small">'+e(q.sub)+(q.topic&&q.topic!==q.sub?' • '+e(q.topic):'')+'</p>':'')
- +q.opts.map(function(o,j){return '<button class="pyq-opt'+(a.sel[i]===j?' on':'')+'" onclick="pyqPick('+j+')">'+'ABCD'[j]+'. '+e(o)+'</button>';}).join('')
+ var cnt=statusCounts(a),done=cnt.attempted;
+ var h='<div class="pyqx-cbt"><div class="row1"><div class="ttl"><b>'+e(a.exam?examName(a.exam):'PYQ Test')+'</b><span>'+e(a.title)+'</span></div>'
+ +'<span class="pyqx-timerpill">🕐 <span id="pyqTimer">'+fmtHMS(Math.max(0,a.endsAt-Date.now()))+'</span></span>'
+ +'<button class="mini" onclick="pyqActivePdf()">📄 PDF</button>'
+ +'<button class="mini" onclick="pyqFullscreen()">⛶</button></div></div>';
+ h+='<div class="pyqx-prog"><div class="bar"><div style="width:'+Math.round(done/a.qs.length*100)+'%"></div></div><b>Q. '+(i+1)+' / '+a.qs.length+'</b></div>';
+ h+='<div class="pyqx-qcard"><div class="pyqx-qhead"><span class="pyqx-qnum">'+(i+1)+'</span><b>'+e(q.q)+'</b></div>'
+ +(q.sub?'<p class="pyq-small" style="margin:8px 0 2px 50px">'+e(q.sub)+(q.topic&&q.topic!==q.sub?' • '+e(q.topic):'')+'</p>':'')
+ +q.opts.map(function(o,j){return '<button class="pyq-opt'+(a.sel[i]===j?' on':'')+'" role="radio" aria-checked="'+(a.sel[i]===j)+'" onclick="pyqPick('+j+')"><span class="pyq-radio">'+(a.sel[i]===j?'●':'')+'</span>'+'ABCD'[j]+'. '+e(o)+'</button>';}).join('')
  +'</div>';
- h+='<div class="pyq-btns"><button class="abtn light" onclick="pyqNav(-1)"'+(i===0?' disabled':'')+'>← Pichhla</button>'
- +'<button class="abtn light" onclick="pyqClear()">Jawab Hatao</button>'
- +'<button class="abtn yellow" onclick="pyqMark()">'+(a.mark[i]?'⭐ Marked':'☆ Mark Karo')+'</button>'
- +'<button class="abtn" onclick="pyqNav(1)"'+(i===a.qs.length-1?' disabled':'')+'>Agla →</button></div>';
- h+='<div class="pyq-palette">'+a.qs.map(function(_,j){var c=a.sel[j]>=0?'done':'';if(a.mark[j])c+=' marked';if(j===i)c+=' cur';return '<button class="'+c+'" onclick="pyqGo('+j+')">'+(j+1)+'</button>';}).join('')+'</div>';
+ h+='<div class="pyqx-nav"><button class="prev" onclick="pyqNav(-1)"'+(i===0?' disabled':'')+'>← Previous</button>'
+ +'<button class="mark" onclick="pyqMark()">🔖 '+(a.mark[i]?'Marked for Review':'Mark for Review')+'</button>'
+ +'<button class="next" title="Save &amp; Next" onclick="pyqSaveNext()">Save &amp; Next →</button></div>'
+ +'<button class="pyqx-clear" onclick="pyqClear()">Clear Response</button>';
+ h+='<div class="pyqx-navcard"><h3>Question Navigator</h3><div class="pyq-legend">'
+ +'<span><i style="background:#159947"></i>Answered: '+cnt.answered+'</span>'
+ +'<span><i style="background:#d32f2f"></i>Not Answered: '+cnt.notanswered+'</span>'
+ +'<span><i style="background:#e5e7eb"></i>Not Visited: '+cnt.notvisited+'</span>'
+ +'<span><i style="background:#7c3aed"></i>Marked: '+cnt.marked+'</span>'
+ +'<span><i style="background:#7c3aed;box-shadow:inset 0 0 0 3px #159947"></i>Answered + Marked: '+cnt.ansmarked+'</span></div>';
+ h+='<div class="pyq-palette">'+a.qs.map(function(_,j){var c='st-'+qStatus(a,j);if(j===i)c+=' cur';return '<button class="'+c+'" title="'+qStatus(a,j)+'" onclick="pyqGo('+j+')">'+(j+1)+'</button>';}).join('')+'</div></div>';
  h+='<button class="abtn green pyq-submit" onclick="pyqSubmitAsk()">✔ Paper Submit Karo</button>';
  return h;
 }
@@ -4363,7 +4688,7 @@ function submitSolve(auto){
  var correct=0,wrong=0,skip=0;
  a.qs.forEach(function(q,i){if(a.sel[i]<0)skip++;else if(a.sel[i]===q.ans)correct++;else wrong++;});
  var score=correct*(a.marks||1)-wrong*(a.neg||0);
- var att={id:'att-'+Date.now(),paperId:a.paperId,title:a.title,exam:a.exam,type:a.type,kind:a.kind,date:new Date().toLocaleString('en-IN'),total:a.qs.length,correct:correct,wrong:wrong,skip:skip,score:Math.round(score*100)/100,maxScore:a.qs.length*(a.marks||1),accuracy:a.qs.length?Math.round(correct/a.qs.length*100):0,timeSec:Math.round((Date.now()-a.startedAt)/1000),answers:a.qs.map(function(q,i){return{q:q.q,opts:q.opts,ans:q.ans,sel:a.sel[i],expl:q.expl||'',sub:q.sub||'',topic:q.topic||'',diff:q.diff||''};})};
+ var attempted=correct+wrong;var att={id:'att-'+Date.now(),paperId:a.paperId,title:a.title,exam:a.exam,type:a.type,kind:a.kind,date:new Date().toLocaleString('en-IN'),total:a.qs.length,attempted:attempted,correct:correct,wrong:wrong,skip:skip,unattempted:skip,marksPer:a.marks||1,neg:a.neg||0,negDeduct:Math.round(wrong*(a.neg||0)*100)/100,keyType:a.keyType||'',score:Math.round(score*100)/100,maxScore:a.qs.length*(a.marks||1),accuracy:attempted?Math.round(correct/attempted*100):0,timeSec:Math.round((Date.now()-a.startedAt)/1000),answers:a.qs.map(function(q,i){return{q:q.q,opts:q.opts,ans:q.ans,sel:a.sel[i],expl:q.expl||'',sub:q.sub||'',topic:q.topic||'',diff:q.diff||'',verif:q.verif||a.keyType||''};})};
  u.attempts.push(att);u.active=null;saveU(u);
  view={name:'result',attemptId:att.id};render();
  if(auto)alert('⏰ Samay khatm! Paper apne aap submit ho gaya.');
@@ -4378,22 +4703,46 @@ function bars(map,title){
 function countBy(qs,key){var m={};qs.forEach(function(q){var v=q[key];if(v)m[v]=(m[v]||0)+1;});return m;}
 function renderResult(att){
  if(!att)return '<div class="notebox">Result nahi mila.</div>';
- var h='<h2>🏆 Result</h2><p>'+e(att.title)+'</p><div class="statgrid">'
- +stat(att.score+' / '+att.maxScore,'Number')+stat(att.correct,'Sahi ✔')+stat(att.wrong,'Galat ✘')
- +stat(att.skip,'Chhode')+stat(att.accuracy+'%','Accuracy')+stat(fmtTime(att.timeSec*1000),'Samay')+'</div>';
+ var attd=(att.attempted!=null?att.attempted:(att.correct+att.wrong)),unatt=(att.unattempted!=null?att.unattempted:att.skip);
+ var acc=attd?Math.round(att.correct/attd*100):0;
+ var h='<div class="pyqx-rhero"><div class="cup">🏆</div><span class="pyqx-ribbon">Test Completed!</span>'
+ +'<p>Here is your performance</p><div class="rtitle">'+e(att.title)+(att.date?' • '+e(att.date):'')+'</div></div>';
+ h+='<div class="pyqx-rgrid"><div class="pyqx-acc" style="background:conic-gradient(#16a34a 0deg,#f5b800 '+Math.round(acc*3.6)+'deg,#e2ecfa '+Math.round(acc*3.6)+'deg)"><div class="in"><b>'+acc+'%</b><span>Accuracy</span></div></div>'
+ +'<div class="pyqx-rlist">'
+ +'<div>✅ Correct <b>'+att.correct+'</b></div>'
+ +'<div>❌ Incorrect <b>'+att.wrong+'</b></div>'
+ +'<div>⚪ Unattempted <b>'+unatt+'</b></div>'
+ +'</div></div>';
+ h+='<div class="pyqx-2cards">'
+ +'<div class="c"><span class="ic">🏆</span><div><span>Total Marks</span><b>'+att.score+' / '+att.maxScore+'</b></div></div>'
+ +'<div class="c"><span class="ic">🕐</span><div><span>Time Taken</span><b>'+fmtDur(att.timeSec)+'</b></div></div></div>';
+ h+='<button class="pyqx-reviewbtn" onclick="pyqReviewScroll()">👁 Review Answer</button>'
+ +'<button class="pyqx-printbtn" onclick="pyqPrintResult()">⬇ Download Result PDF (Print)</button>';
+ h+='<div class="statgrid">'
+ +stat(att.total,'Total Sawal')+stat(attd,'Attempted')+stat(att.correct,'Correct ✔')+stat(att.wrong,'Incorrect ✘')
+ +stat(unatt,'Unattempted')+stat(att.score+' / '+att.maxScore,'Marks')+stat(acc+'%','Accuracy (attempted par)')+stat(fmtTime(att.timeSec*1000),'Time Taken')+'</div>'
+ +'<div class="notebox">'+(att.neg?('Negative marking: har galat par −'+att.neg+' • Kul kate: '+(att.negDeduct!=null?att.negDeduct:Math.round(att.wrong*att.neg*100)/100)+' marks'):'Negative marking is paper me nahi thi, isliye galat par marks nahi kate.')+'<br>Answer key verification: <b>'+e(att.keyType||'Not Verified')+'</b></div>';
  h+=bars(countBy(att.answers.filter(function(a){return a.sel>=0&&a.sel!==a.ans;}),'sub'),'Galat sawal — subject ke hisaab se');
- h+='<h3>Sawal aur sahi jawab</h3>'+att.answers.map(function(a,i){return reviewCard(a,i);}).join('');
+ h+='<h3 id="pyqReview">Answer Review — Sawal aur sahi jawab</h3>'+att.answers.map(function(a,i){return reviewCard(a,i,att);}).join('');
  h+='<div class="pyq-btns"><button class="abtn green" onclick="pyqHome()">Paper List</button><button class="abtn" onclick="pyqMy()">Meri Performance</button></div>';
  return h;
 }
 function stat(v,l){return '<div class="stat"><b>'+e(v)+'</b><span>'+e(l)+'</span></div>';}
-function reviewCard(a,i){
+function reviewCard(a,i,att){
  var ok=a.sel===a.ans;
- return '<div class="acard"><b>'+(i+1)+'. '+e(a.q)+'</b>'
- +'<p>'+(a.sel<0?'⚪ Tumne jawab nahi diya':(ok?'✅ Tumhara jawab sahi: ':'❌ Tumhara jawab: ')+e(a.opts[a.sel]))+'</p>'
- +'<p><b>Sahi jawab:</b> '+e(a.opts[a.ans])+'</p>'
- +(a.expl?'<p>💡 '+e(a.expl)+'</p>':'')
+ var h='<div class="pyqx-rev"><span class="pyqx-correctpill">✓ Correct Answer: '+'ABCD'[a.ans]+' ✓</span>'
+ +'<div class="q">'+(i+1)+'. '+e(a.q)+'</div>';
+ h+=a.opts.map(function(o,j){
+  var cls=j===a.ans?' ok':(j===a.sel?' bad':'');
+  var rc=j===a.ans?'✓':(j===a.sel?'✘':'');
+  var tick=j===a.ans?'<span class="tick">✅</span>':(j===a.sel?'<span class="tick">❌</span>':'');
+  return '<div class="pyqx-ropt'+cls+'"><span class="rc">'+rc+'</span><span>'+'ABCD'[j]+'. '+e(o)+'</span>'+tick+'</div>';
+ }).join('');
+ h+='<p class="pyq-small" style="margin:10px 0 0">'+(a.sel<0?'⚪ Your answer: jawab nahi diya (Unattempted)':(ok?'✅ Your answer (sahi): ':'❌ Your answer: ')+'ABCD'[a.sel]+'. '+e(a.opts[a.sel]))+'</p>';
+ h+='<div class="pyqx-expl">💡 <b>Explanation:</b><br>'+(a.expl?e(a.expl):'Explanation abhi nahi hai.')+'</div>';
+ h+='<p class="pyq-small"><b>Verification status:</b> '+e(a.verif||(att&&att.keyType)||'Not Verified')+'</p>'
  +'<button class="abtn light" onclick="pyqReport(\''+e(a.q).replace(/&#39;/g,'')+'\')">Galat jawab ki report karo</button></div>';
+ return h;
 }
 function renderKey(p,solutions){
  var qs=paperQuestions(p);
@@ -4477,12 +4826,12 @@ function renderAdmin(){
  function v(k){return p?e(p[k]==null?'':p[k]):'';}
  var qtext=p&&p.questions?p.questions.map(function(q){return [q.q,q.opts[0],q.opts[1],q.opts[2],q.opts[3],q.ans+1,q.expl||'',q.sub||'',q.topic||'',q.diff||''].join(' | ');}).join('\n'):'';
  var h='<button class="abtn light" onclick="pyqHome()">← Paper List</button><h2>🛠️ Admin — PYQ Management</h2>'
- +'<div class="notebox">Admin ka joda paper abhi <b>is device/browser</b> me save hota hai. Sab students ko dikhane ke liye neeche <b>Export JSON</b> karke Muse ko bhejo, wo website me laga dega.</div>'
- +'<div class="statgrid">'+stat(d.papers.length,'Admin paper')+stat(d.papers.filter(function(x){return x.status==='published';}).length,'Published')+stat(u.attempts.length,'Attempt (is device)')+stat(u.reports.length,'Report')+'</div>'
- +'<h3>'+(p?'Paper badlo':'Naya paper jodo')+'</h3>'
+ +'<div class="notebox">Admin ka joda paper abhi <b>is device/browser</b> me save hota hai. Sab students ko dikhane ke liye neeche <b>Export JSON</b> karke Muse ko bhejo, wo website me laga dega.<br><b>Sach baat:</b> naya paper automatic collect nahi hota aur PDF se sawal automatic (OCR) bhi nahi bante. Har naya paper <b>admin review</b> (Pending Review → Approved → Published) ke baad hi judta hai. Automation ke liye alag <b>server/API</b> chahiye, jo abhi nahi hai. <b>PDF file</b> bhi localStorage me save nahi hoti — file chunne par sirf naam/path note hota hai; asal PDF website ke <b>books/pyq/</b> me rakhkar wahi path PDF URL me likho.</div>'
+ +'<div class="statgrid">'+stat(d.papers.length,'Admin paper')+stat(d.papers.filter(function(x){return x.status==='published';}).length,'Published')+stat(d.papers.filter(function(x){return x.status==='approved';}).length,'Approved')+stat(d.papers.filter(function(x){return x.status!=='published'&&x.status!=='approved';}).length,'Pending Review')+stat(u.attempts.length,'Attempt (is device)')+stat(u.reports.length,'Report')+'</div>'
+ +'<h3>'+(p?'Editing — Paper Badlo':'Naya Paper Jodo (PDF Upload / Question Extraction / Verification)')+'</h3>'
  +'<label class="pyq-lab">Paper ka naam<input class="ainput" id="pyqAdTitle" value="'+v('title')+'" placeholder="Jaise: Haryana CET Group C 2024 Morning Shift"></label>'
  +'<div class="pyq-fgrid"><label class="pyq-lab">Exam<select class="ainput" id="pyqAdExam">'+EXAMS.map(function(x){return '<option value="'+x.id+'"'+(p&&p.exam===x.id?' selected':'')+'>'+e(x.n)+'</option>';}).join('')+'</select></label>'
- +'<label class="pyq-lab">Type<select class="ainput" id="pyqAdType">'+['Official PYQ','Official Sample Paper','Practice Paper'].map(function(t){return '<option'+(p&&p.type===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
+ +'<label class="pyq-lab">Type<select class="ainput" id="pyqAdType">'+['Official PYQ','Official Sample Paper','Official Source','Practice Paper'].map(function(t){return '<option'+(p&&p.type===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
  +'<label class="pyq-lab">Year<input class="ainput" id="pyqAdYear" value="'+v('year')+'" placeholder="2024"></label>'
  +'<label class="pyq-lab">Shift<input class="ainput" id="pyqAdShift" value="'+v('shift')+'" placeholder="Morning"></label>'
  +'<label class="pyq-lab">Subject<input class="ainput" id="pyqAdSubject" value="'+(p?v('subject'):'Mixed')+'"></label>'
@@ -4490,21 +4839,33 @@ function renderAdmin(){
  +'<label class="pyq-lab">Samay (minute)<input class="ainput" id="pyqAdMins" type="number" value="'+(p?v('mins'):'60')+'"></label>'
  +'<label class="pyq-lab">Sahi par number<input class="ainput" id="pyqAdMarks" type="number" step="0.25" value="'+(p?v('marks'):'1')+'"></label>'
  +'<label class="pyq-lab">Galat par kate<input class="ainput" id="pyqAdNeg" type="number" step="0.25" value="'+(p?v('neg'):'0')+'"></label>'
- +'<label class="pyq-lab">Status<select class="ainput" id="pyqAdStatus"><option value="draft"'+(p&&p.status==='draft'?' selected':'')+'>Draft (chhupa rahega)</option><option value="published"'+(!p||p.status==='published'?' selected':'')+'>Published (students ko dikhega)</option></select></label></div>'
- +'<label class="pyq-lab">PDF link (ho to)<input class="ainput" id="pyqAdPdf" value="'+v('pdf')+'" placeholder="https://...paper.pdf"></label>'
- +'<label class="pyq-lab">Source (official paper ke liye zaroori)<input class="ainput" id="pyqAdSource" value="'+v('source')+'" placeholder="Jaise: HSSC official website se liya"></label>'
+ +'<label class="pyq-lab">Status<select class="ainput" id="pyqAdStatus"><option value="pending"'+(!p||(p.status!=='approved'&&p.status!=='published')?' selected':'')+'>⏳ Pending Review (chhupa rahega)</option><option value="approved"'+(p&&p.status==='approved'?' selected':'')+'>✅ Approved (publish baki)</option><option value="published"'+(p&&p.status==='published'?' selected':'')+'>✔ Published (students ko dikhega)</option></select></label></div>'
+ +'<label class="pyq-lab">PDF Upload — PDF URL / Library path (books/pyq/... ya https://...paper.pdf)<input class="ainput" id="pyqAdPdf" value="'+v('pdf')+'" placeholder="books/pyq/exam-year-shift.pdf"></label>'
+  +'<label class="pyq-lab">PDF Upload — file chuno (naam/path note hoga; asal file books/pyq/ me rakhni hogi, localStorage me save nahi hoti)<input class="ainput" type="file" accept="application/pdf" onchange="pyqAdminPdfFile(this)"></label><p class="pyq-small" id="pyqAdPdfFileNote">'+(p&&p.pdfFileName?'Chuni gayi file: '+e(p.pdfFileName):'')+'</p>'
+ +'<label class="pyq-lab">Source (kahan se liya — official paper ke liye zaroori)<input class="ainput" id="pyqAdSource" value="'+v('source')+'" placeholder="Jaise: HSSC official website se liya"></label>'
+ +'<div class="pyq-fgrid"><label class="pyq-lab">Source URL (official page)<input class="ainput" id="pyqAdSourceUrl" value="'+v('sourceUrl')+'" placeholder="https://ssc.gov.in"></label>'
+ +'<label class="pyq-lab">PDF link status<select class="ainput" id="pyqAdPdfStatus">'+['Not checked','Working','Broken','Official site only','No PDF'].map(function(s){return '<option'+(p&&(p.pdfStatus||'Not checked')===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></label>'
+ +'<label class="pyq-lab">Extracted questions count<input class="ainput" id="pyqAdQCount" value="'+(p&&p.questions?p.questions.length:0)+'" readonly></label>'
+ +'<label class="pyq-lab">Answer key verification<select class="ainput" id="pyqAdKeyVerif">'+['Not Verified','Official Verified','Admin Verified','Provisional'].map(function(s){return '<option'+(p&&(p.keyVerification||'Not Verified')===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></label></div>'
+ +'<div class="pyq-fgrid"><label class="pyq-lab">Usage Permission<select class="ainput" id="pyqAdPermission">'+['Permission Pending','Authorized','Not Authorized','Practice — No Original PDF'].map(function(t){return '<option'+(p&&(p.usagePermission||'Permission Pending')===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
+  +'<label class="pyq-lab">Verification Status<select class="ainput" id="pyqAdVerifStatus">'+['Verification Pending','Verified','Not Verified','Practice — Official Nahi'].map(function(t){return '<option'+(p&&(p.verificationStatus||'Verification Pending')===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
+  +'<label class="pyq-lab">Tier<input class="ainput" id="pyqAdTier" value="'+v('tier')+'" placeholder="Jaise: Tier 1 / Tier 2 (na ho to khaali)"></label>'
+  +'<label class="pyq-lab">Question Extraction note<input class="ainput" id="pyqAdExtractNote" value="'+v('extractionNote')+'" placeholder="Jaise: Manual extraction, admin ne check kiya / Abhi extract nahi hue"></label></div>'
+  +'<p class="pyq-small">View/Download tabhi khulega jab <b>Usage Permission = Authorized</b> ho aur PDF path diya ho. Memory-based paper ko original mat likho.</p>'
+  +'<p class="pyq-small">Extracted questions count save karte samay neeche wale sawalon se apne aap gin liya jayega. PDF se automatic extraction (OCR) abhi nahi hai — sawal haath se / review karke jodne honge.</p>'
  +'<div class="pyq-fgrid"><label class="pyq-lab">Answer Key type<select class="ainput" id="pyqAdKeyType"><option value="">Answer key nahi hai</option>'+['Official Answer Key','Provisional Answer Key','Expert Answer Key','Admin Verified Answer Key','Practice Answer Key'].map(function(t){return '<option'+(p&&p.keyType===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>'
  +'<label class="pyq-lab">Answer Key source<input class="ainput" id="pyqAdKeySource" value="'+v('keySource')+'" placeholder="Kahan se li"></label></div>'
- +'<label class="pyq-lab">Sawal (har line me ek sawal)<textarea class="atext" id="pyqAdQs" rows="8" placeholder="Sawal | Option1 | Option2 | Option3 | Option4 | Sahi number (1-4) | Samjhaya jawab | Subject | Topic | Level">'+e(qtext)+'</textarea></label>'
+ +'<label class="pyq-lab">Question Extraction / Editing — Sawal (har line me ek sawal)<textarea class="atext" id="pyqAdQs" rows="8" placeholder="Sawal | Option1 | Option2 | Option3 | Option4 | Sahi number (1-4) | Samjhaya jawab | Subject | Topic | Level">'+e(qtext)+'</textarea></label>'
  +'<p class="pyq-small">Format: Sawal | Option1 | Option2 | Option3 | Option4 | Sahi (1-4) | Explanation | Subject | Topic | Easy/Medium/Hard</p>'
  +'<div class="pyq-btns"><button class="abtn green" onclick="pyqAdminSave()">💾 Save Karo</button>'
  +(p?'<button class="abtn light" onclick="pyqAdminEdit(\'\')">Naya Paper</button>':'')
  +'<button class="abtn" onclick="pyqAdminExport()">⬇ Export JSON</button>'
  +'<label class="abtn light" style="cursor:pointer">⬆ Import JSON<input type="file" accept=".json" style="display:none" onchange="pyqAdminImport(this)"></label></div>';
  h+='<h3>Admin ke paper</h3>'+(d.papers.length?d.papers.map(function(x){
-   return '<div class="acard"><b>'+e(x.title)+'</b><p>'+e(x.type)+' • '+e(examName(x.exam))+(x.year?' • '+e(x.year):'')+' • '+(x.questions?x.questions.length:0)+' sawal • '+(x.status==='published'?'✔ Published':'📝 Draft')+'</p>'
+   return '<div class="acard"><b>'+e(x.title)+'</b><p>'+e(x.type)+' • '+e(examName(x.exam))+(x.year?' • '+e(x.year):'')+' • Extracted sawal: '+(x.extractedCount!=null?x.extractedCount:(x.questions?x.questions.length:0))+' • '+statusLabel(x.status)+'</p>'
+   +'<p class="pyq-small">Source URL: '+e(x.sourceUrl||'—')+'<br>PDF: '+e(x.pdf||'—')+' • PDF status: '+e(x.pdfStatus||'Not checked')+'<br>Answer key: '+e(x.keyType||'nahi hai')+' • Answer-key verification: '+e(x.keyVerification||'Not Verified')+'<br>Usage Permission: '+e(x.usagePermission||'Permission Pending')+' • Verification Status: '+e(x.verificationStatus||'Verification Pending')+(x.tier?' • Tier: '+e(x.tier):'')+'<br>Question Extraction: '+e(x.extractionNote||'note nahi likha')+'</p>'
    +'<button class="abtn" onclick="pyqAdminEdit(\''+e(x.id)+'\')">Badlo</button> '
-   +'<button class="abtn light" onclick="pyqAdminToggle(\''+e(x.id)+'\')">'+(x.status==='published'?'Chhupao':'Publish Karo')+'</button> '
+   +'<button class="abtn light" onclick="pyqAdminToggle(\''+e(x.id)+'\')">'+(x.status==='published'?'Pending Karo (Chhupao)':'Publish Karo')+'</button> '
    +'<button class="abtn red" onclick="pyqAdminDelete(\''+e(x.id)+'\')">Hatao</button></div>';
  }).join(''):'<div class="notebox">📭 Abhi admin ne koi paper nahi joda hai.</div>');
  if(u.reports.length)h+='<h3>⚠️ Galat jawab ki report</h3>'+u.reports.slice().reverse().map(function(r){return '<div class="acard"><p>'+e(r.q)+'</p><p class="pyq-small">'+e(r.date)+'</p></div>';}).join('');
@@ -4526,7 +4887,8 @@ function render(){
  var el=$('pyqApp');if(!el)return;
  var h='';
  if(view.name==='detail'){var p=paperById(view.id);h=p?renderDetail(p):'<div class="notebox">Paper nahi mila.</div>';}
- else if(view.name==='solve')h=renderSolve();
+ else if(view.name==='viewer')h=renderViewer(paperById(view.id));
+  else if(view.name==='solve')h=renderSolve();
  else if(view.name==='result'){var att=udata().attempts.filter(function(a){return a.id===view.attemptId;})[0];h=renderResult(att);}
  else if(view.name==='key')h=renderKey(paperById(view.id),false);
  else if(view.name==='solutions')h=renderKey(paperById(view.id),true);
@@ -4540,11 +4902,18 @@ function render(){
 }
 /* ---------- Actions (global) ---------- */
 window.pyqHome=function(){stopTimer();view={name:'home'};render();};
-window.pyqExam=function(id){F.exam=id;view={name:'home'};render();};
-window.pyqOfficial=function(id){var x=examById(id);if(x.official&&window.szOpenInSite)szOpenInSite(x.officialName,x.official);};
+window.pyqExam=function(id){F.exam=id;F.group='';view={name:'home'};render();};
+window.pyqCat=function(id){F.group=id;F.exam='';F.year='';view={name:'home'};render();setTimeout(function(){var el=$('pyqListHead');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);};
+window.pyqYearChip=function(y){F.year=y;view={name:'home'};render();setTimeout(function(){var el=$('pyqListHead');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);};
+window.pyqReviewScroll=function(){var el=$('pyqReview');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+window.pyqPrintResult=function(){document.body.classList.add('pyq-printing');window.print();setTimeout(function(){document.body.classList.remove('pyq-printing');},600);};
+window.pyqOfficial=function(id){alert('Authorized original PDF In-App Paper Library me aane par yahin khulega. Bahari website par nahi bheja jayega.');};
+window.pyqOfficial2=function(id){alert('Authorized original PDF In-App Paper Library me aane par yahin khulega. Bahari website par nahi bheja jayega.');};
+window.pyqFullscreen=function(){try{if(document.fullscreenElement){document.exitFullscreen();}else if(document.documentElement.requestFullscreen){var r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){alert('Fullscreen is browser me nahi khul paya.');});}else alert('Fullscreen is browser me nahi hai.');}catch(x){alert('Fullscreen nahi khul paya.');}};
+window.pyqActivePdf=function(){var u=udata();if(!u.active||!u.active.pdf){alert('Is paper ki authorized PDF library me nahi hai.');return;}viewer={page:1,zoom:100,from:'solve'};view={name:'viewer',id:u.active.paperId};render();};
 window.pyqFilter=function(){
  F.q=$('pyqQ')?$('pyqQ').value:'';
- F.exam=$('pyqFExam')?$('pyqFExam').value:'';
+ F.exam=$('pyqFExam')?$('pyqFExam').value:'';if(F.exam)F.group='';
  F.year=$('pyqFYear')?$('pyqFYear').value:'';
  F.subject=$('pyqFSubject')?$('pyqFSubject').value:'';
  F.shift=$('pyqFShift')?$('pyqFShift').value:'';
@@ -4557,8 +4926,14 @@ window.pyqFilter=function(){
 };
 window.pyqOpen=function(id){var u=udata();u.views[id]=(u.views[id]||0)+1;saveU(u);view={name:'detail',id:id};render();};
 window.pyqBookmark=function(id){var u=udata();var i=u.bookmarks.indexOf(id);if(i>=0)u.bookmarks.splice(i,1);else u.bookmarks.push(id);saveU(u);render();};
-window.pyqPdf=function(id){var p=paperById(id);if(p&&p.pdf&&window.szOpenInSite)szOpenInSite(p.title,p.pdf);};
-window.pyqUrl=function(id){var p=paperById(id);if(p&&p.url&&window.szOpenInSite)szOpenInSite(p.title,p.url);};
+window.pyqPdf=function(id){window.pyqView(id);};
+window.pyqView=function(id){var p=paperById(id);if(!p||!paperMeta(p).authorized){alert('Authorized original PDF library me abhi nahi hai — View band hai.');return;}viewer={page:1,zoom:100,from:'detail'};view={name:'viewer',id:id};render();};
+window.pyqViewerPage=function(d){viewer.page=Math.max(1,viewer.page+d);render();};
+window.pyqViewerGoPage=function(v){viewer.page=Math.max(1,parseInt(v,10)||1);render();};
+window.pyqViewerZoom=function(d){viewer.zoom=Math.min(300,Math.max(50,viewer.zoom+d));render();};
+window.pyqViewerFull=function(){var el=$('pyqViewerBox');try{if(document.fullscreenElement)document.exitFullscreen();else if(el&&el.requestFullscreen){var r=el.requestFullscreen();if(r&&r.catch)r.catch(function(){alert('Fullscreen is browser me nahi khul paya.');});}else alert('Fullscreen is browser me nahi hai.');}catch(x){alert('Fullscreen nahi khul paya.');}};
+window.pyqViewerBack=function(){if(viewer.from==='solve'&&udata().active){view={name:'solve'};render();startTimer();}else{view={name:'detail',id:view.id};render();}};
+window.pyqUrl=function(id){alert('Bahari website par nahi bheja jayega. Authorized PDF library me aane par yahin khulega.');};
 window.pyqCountDl=function(id){var u=udata();u.downloads[id]=(u.downloads[id]||0)+1;saveU(u);};
 window.pyqSolve=function(id){var p=paperById(id);var qs=paperQuestions(p);if(!qs.length){alert('Is paper ke sawal abhi nahi hain.');return;}startSolve(p,qs,'paper');};
 window.pyqKey=function(id){view={name:'key',id:id};render();};
@@ -4574,18 +4949,20 @@ window.pyqSmartStart=function(){
  var qs=shuffled(pool).slice(0,count>0?Math.min(count,pool.length):pool.length).map(function(x){return x.q;});
  startSolve(null,qs,'smart','Smart Practice — Asal PYQ Sawal');
 };
-window.pyqResume=function(){view={name:'solve'};render();startTimer();};
+window.pyqResume=function(){var u=udata();if(u.active){ensureActive(u.active);saveU(u);}view={name:'solve'};render();startTimer();};
 window.pyqDropActive=function(){if(confirm('Adhoora paper hata dein?')){var u=udata();u.active=null;saveU(u);render();}};
-window.pyqPick=function(j){var u=udata();if(!u.active)return;u.active.sel[u.active.idx]=j;saveU(u);render();};
-window.pyqClear=function(){var u=udata();if(!u.active)return;u.active.sel[u.active.idx]=-1;saveU(u);render();};
-window.pyqMark=function(){var u=udata();if(!u.active)return;u.active.mark[u.active.idx]=!u.active.mark[u.active.idx];saveU(u);render();};
-window.pyqNav=function(d){var u=udata();if(!u.active)return;u.active.idx=Math.min(u.active.qs.length-1,Math.max(0,u.active.idx+d));saveU(u);render();};
-window.pyqGo=function(j){var u=udata();if(!u.active)return;u.active.idx=j;saveU(u);render();};
-window.pyqSubmitAsk=function(){var u=udata();if(!u.active)return;var left=u.active.sel.filter(function(x){return x<0;}).length;if(confirm(left?left+' sawal chhode hain. Fir bhi submit karein?':'Paper submit karein?'))submitSolve(false);};
+window.pyqPick=function(j){var u=udata();if(!u.active)return;ensureActive(u.active);u.active.sel[u.active.idx]=j;u.active.visited[u.active.idx]=true;saveU(u);render();};
+window.pyqClear=function(){var u=udata();if(!u.active)return;ensureActive(u.active);u.active.sel[u.active.idx]=-1;u.active.visited[u.active.idx]=true;saveU(u);render();};
+window.pyqMark=function(){var u=udata();if(!u.active)return;ensureActive(u.active);u.active.mark[u.active.idx]=!u.active.mark[u.active.idx];u.active.visited[u.active.idx]=true;saveU(u);render();};
+window.pyqSaveNext=function(){var u=udata();if(!u.active)return;ensureActive(u.active);u.active.visited[u.active.idx]=true;if(u.active.idx<u.active.qs.length-1)u.active.idx++;u.active.visited[u.active.idx]=true;saveU(u);render();};
+window.pyqNav=function(d){var u=udata();if(!u.active)return;ensureActive(u.active);u.active.idx=Math.min(u.active.qs.length-1,Math.max(0,u.active.idx+d));u.active.visited[u.active.idx]=true;saveU(u);render();};
+window.pyqGo=function(j){var u=udata();if(!u.active)return;ensureActive(u.active);u.active.idx=Math.min(u.active.qs.length-1,Math.max(0,j));u.active.visited[u.active.idx]=true;saveU(u);render();};
+window.pyqSubmitAsk=function(){var u=udata();if(!u.active)return;var c=statusCounts(u.active);var msg='Paper submit karein?\n\nTotal: '+c.total+'\nAnswered: '+c.answered+'\nNot Answered: '+c.notanswered+'\nNot Visited: '+c.notvisited+'\nMarked for Review: '+c.marked+'\nAnswered + Marked: '+c.ansmarked;if(confirm(msg))submitSolve(false);};
 window.pyqResult=function(id){view={name:'result',attemptId:id};render();};
 window.pyqReport=function(q){var u=udata();u.reports.push({q:q,date:new Date().toLocaleString('en-IN')});saveU(u);alert('✅ Report mil gayi. Admin check karega.');};
 window.pyqAdmin=function(){view={name:'admin'};render();};
 window.pyqAdminEdit=function(id){editId=id;view={name:'admin'};render();};
+window.pyqAdminPdfFile=function(input){var f=input.files&&input.files[0];if(!f)return;window.__pyqPdfFileName=f.name;var path='books/pyq/'+f.name;var el=$('pyqAdPdf');if(el&&!el.value.trim())el.value=path;var n=$('pyqAdPdfFileNote');if(n)n.textContent='Chuni gayi file: '+f.name+' ('+Math.round(f.size/1024)+' KB). Sach: ye file yahan save/upload nahi hui hai — asal PDF website ke books/pyq/ me rakhkar upar wahi path rakho, tabhi students ko khulegi.';};
 window.pyqAdminSave=function(){
  if(!isAdmin()){alert('Sirf admin save kar sakta hai.');return;}
  var title=$('pyqAdTitle').value.trim(),type=$('pyqAdType').value,source=$('pyqAdSource').value.trim(),pdf=$('pyqAdPdf').value.trim(),year=$('pyqAdYear').value.trim();
@@ -4597,14 +4974,22 @@ window.pyqAdminSave=function(){
   if(!year){alert('Official PYQ ke liye Year likhna zaroori hai.');return;}
   if(!pdf&&!parsed.qs.length){alert('Official PYQ ke liye PDF link ya sawal, ek zaroor jodo.');return;}
  }
- if(pdf&&!/^https?:\/\//i.test(pdf)){alert('PDF link sahi nahi hai.');return;}
+ if(pdf&&!/^(https?:\/\/|books\/pyq\/|\.\.\/books\/pyq\/)/i.test(pdf)){alert('PDF path sahi nahi hai. books/pyq/... wala library path ya https PDF link likho.');return;}
+  var permission=$('pyqAdPermission')?$('pyqAdPermission').value:'Permission Pending';
+  var verifStatus=$('pyqAdVerifStatus')?$('pyqAdVerifStatus').value:'Verification Pending';
+  if($('pyqAdStatus').value==='published'&&pdf&&type!=='Practice Paper'&&permission!=='Authorized'){alert('Published paper ka PDF tabhi khulega jab Usage Permission = Authorized ho. Pehle permission pakki karo ya status Pending Review rakho.');return;}
+  if($('pyqAdStatus').value==='published'&&type==='Official PYQ'&&verifStatus!=='Verified'){alert('Official PYQ publish karne se pehle Verification Status = Verified karo (asal paper se milakar).');return;}
+ var sourceUrl=$('pyqAdSourceUrl')?$('pyqAdSourceUrl').value.trim():'';
+ if(sourceUrl&&!/^https?:\/\//i.test(sourceUrl)){alert('Source URL sahi nahi hai.');return;}
+ var dup=findDuplicate(title,year,$('pyqAdExam').value,editId||'');
+ if(dup){alert('⚠️ Duplicate paper hai — save rok diya gaya.\n\nPehle se hai: '+dup.title+(dup.year?' ('+dup.year+')':'')+' • '+examName(dup.exam)+'\n\nSame naam + year + exam wala paper dobara nahi jodega. Naam/year badlo ya purane ko Badlo se kholo.');return;}
  var d=adminData();
- var rec={id:editId||'pyq-'+Date.now(),title:title,exam:$('pyqAdExam').value,type:type,official:type.indexOf('Official')===0,year:year,shift:$('pyqAdShift').value.trim(),subject:$('pyqAdSubject').value.trim()||'Mixed',lang:$('pyqAdLang').value,mins:parseInt($('pyqAdMins').value,10)||60,marks:parseFloat($('pyqAdMarks').value)||1,neg:parseFloat($('pyqAdNeg').value)||0,status:$('pyqAdStatus').value,source:source,pdf:pdf,url:pdf,added:new Date().toISOString().slice(0,10),questions:parsed.qs,count:parsed.qs.length,keyType:$('pyqAdKeyType').value,keySource:$('pyqAdKeySource').value.trim()};
+ var rec={id:editId||'pyq-'+Date.now(),title:title,exam:$('pyqAdExam').value,type:type,official:type.indexOf('Official')===0,year:year,shift:$('pyqAdShift').value.trim(),subject:$('pyqAdSubject').value.trim()||'Mixed',lang:$('pyqAdLang').value,mins:parseInt($('pyqAdMins').value,10)||60,marks:parseFloat($('pyqAdMarks').value)||1,neg:parseFloat($('pyqAdNeg').value)||0,status:$('pyqAdStatus').value,source:source,sourceUrl:sourceUrl,pdf:pdf,url:'',usagePermission:permission,verificationStatus:verifStatus,tier:$('pyqAdTier')?$('pyqAdTier').value.trim():'',extractionNote:$('pyqAdExtractNote')?$('pyqAdExtractNote').value.trim():'',pdfFileName:window.__pyqPdfFileName||(editId&&adminData().papers.filter(function(x){return x.id===editId;})[0]||{}).pdfFileName||'',pdfStatus:$('pyqAdPdfStatus')?$('pyqAdPdfStatus').value:'Not checked',extractedCount:parsed.qs.length,added:new Date().toISOString().slice(0,10),questions:parsed.qs,count:parsed.qs.length,keyType:$('pyqAdKeyType').value,keySource:$('pyqAdKeySource').value.trim(),keyVerification:$('pyqAdKeyVerif')?$('pyqAdKeyVerif').value:'Not Verified'};
  var i=-1;d.papers.forEach(function(x,j){if(x.id===rec.id)i=j;});
  if(i>=0)d.papers[i]=rec;else d.papers.unshift(rec);
  saveAdmin(d);editId=rec.id;alert('✅ Paper save ho gaya.');render();
 };
-window.pyqAdminToggle=function(id){var d=adminData();d.papers.forEach(function(x){if(x.id===id)x.status=x.status==='published'?'draft':'published';});saveAdmin(d);render();};
+window.pyqAdminToggle=function(id){var d=adminData();d.papers.forEach(function(x){if(x.id===id)x.status=x.status==='published'?'pending':'published';});saveAdmin(d);render();};
 window.pyqAdminDelete=function(id){if(!confirm('Ye paper hata dein?'))return;var d=adminData();d.papers=d.papers.filter(function(x){return x.id!==id;});saveAdmin(d);if(editId===id)editId='';render();};
 window.pyqAdminExport=function(){
  var blob=new Blob([JSON.stringify(adminData(),null,2)],{type:'application/json'});
@@ -4613,10 +4998,10 @@ window.pyqAdminExport=function(){
 };
 window.pyqAdminImport=function(input){
  var f=input.files[0];if(!f)return;
- f.text().then(function(t){try{var d=JSON.parse(t);if(!d||!Array.isArray(d.papers))throw new Error('bad');saveAdmin({papers:d.papers});alert('✅ Import ho gaya.');render();}catch(x){alert('File sahi nahi hai.');}});
+ f.text().then(function(t){try{var d=JSON.parse(t);if(!d||!Array.isArray(d.papers))throw new Error('bad');d.papers.forEach(function(x){if(x.status==='draft')x.status='pending';});saveAdmin({papers:d.papers});alert('✅ Import ho gaya.');render();}catch(x){alert('File sahi nahi hai.');}});
 };
 window.pyqRender=render;
-window.__pyq={allPapers:allPapers,paperQuestions:paperQuestions,filtered:filtered,parseQuestions:parseQuestions,realPyqQuestions:realPyqQuestions,countBy:countBy,F:F};
+window.__pyq={allPapers:allPapers,paperQuestions:paperQuestions,filtered:filtered,parseQuestions:parseQuestions,realPyqQuestions:realPyqQuestions,countBy:countBy,F:F,EXAMS:EXAMS,ensureActive:ensureActive,qStatus:qStatus,statusCounts:statusCounts,findDuplicate:findDuplicate,statusLabel:statusLabel,CATS:CATS,catCount:catCount,catById:catById,fmtHMS:fmtHMS,fmtDur:fmtDur,paperCard:paperCard,paperMeta:paperMeta,dlName:dlName,renderDetail:renderDetail,renderViewer:renderViewer,renderAdmin:renderAdmin,renderHome:renderHome};
 function init(){if($('pyqApp'))render();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
