@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Interactive Science Lab — MNP Student Zone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f5f8ff;color:#14233f}
+header{background:linear-gradient(135deg,#092b60,#0866e8);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-size:26px;font-weight:900;line-height:1}
+header h1{font-size:20px;flex:1}
+#soundBtn{background:#ffc400;color:#14233f;border:0;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:900;cursor:pointer}
+#labs{display:flex;gap:8px;padding:12px 12px 4px;overflow-x:auto}
+.lab-chip{flex:0 0 auto;border:2px solid #d6e2f2;background:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:800;cursor:pointer;color:#14233f}
+.lab-chip.on{background:#0866e8;border-color:#0866e8;color:#fff}
+#stage{position:relative;margin:10px 12px 0;border-radius:20px;overflow:hidden;background:radial-gradient(120% 120% at 50% 20%,#1d3a6e 0%,#0a1c3d 70%);box-shadow:0 10px 28px rgba(9,43,96,.25)}
+#gl{display:block;width:100%;height:52vh;touch-action:none}
+#hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#dbeafe;font-size:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;text-align:center;padding:20px}
+#info{margin:12px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(9,43,96,.10);border-left:6px solid #ffc400}
+#info h2{font-size:22px;color:#092b60}
+#info h2 .hi{color:#0866e8}
+#info p{font-size:16.5px;line-height:1.65;margin-top:6px}
+#parts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 22px}
+.part-chip{border:2px solid #d6e2f2;background:#fff;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:800;cursor:pointer;color:#14233f}
+.part-chip.on{background:#ffc400;border-color:#ffc400}
+#chooser{padding:14px 12px 24px}
+#chooser h2{font-size:20px;color:#092b60;margin:4px 2px 12px}
+.lab-card{display:block;width:100%;text-align:left;border:0;border-radius:20px;padding:20px;margin-bottom:12px;color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(9,43,96,.20)}
+.lab-card .ic{font-size:34px}
+.lab-card h3{font-size:21px;margin:6px 0 3px}
+.lab-card p{font-size:15px;opacity:.92;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <a href="#" id="backBtn" aria-label="Back">‹</a>
+  <h1>🔬 Interactive Science Lab</h1>
+  <button id="soundBtn" type="button">🔊 आवाज़ ON</button>
+</header>
+
+<div id="chooser" style="display:none">
+  <h2>कौन सी Lab खोलनी है?</h2>
+  <div id="chooserCards"></div>
+</div>
+
+<div id="labView" style="display:none">
+  <div id="labs"></div>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="msg">3D model लोड हो रहा है…</div>
+    <div id="hint">उंगली से घुमाओ • दो उंगली से zoom • किसी part पर tap करो</div>
+  </div>
+  <div id="info">
+    <h2 id="infoTitle">किसी part पर tap करो</h2>
+    <p id="infoText">Model को घुमाकर देखो और जिस हिस्से के बारे में जानना है, उस पर tap करो। उसका नाम और काम यहाँ आएगा और आवाज़ में भी सुनाई देगा।</p>
+  </div>
+  <div id="parts"></div>
+</div>
+
+<script>
+"use strict";
+/* Interactive Science Lab — MNP Student Zone
+   Apna halka WebGL GLB viewer: koi bahari library/CDN nahi, offline chalta hai.
+   GLB ke har part (mesh) ka naam file me hai; tap par raycast se part pehchana jata hai. */
+var LABS = {
+  "human-body": {title:"मानव शरीर", en:"Human Body", icon:"🫀", file:"human-body.glb", c1:"#7f1d2d", c2:"#450a14", sub:"दिल, फेफड़े, दिमाग़ — अंगों को tap करके जानो"},
+  "solar-system": {title:"सौरमंडल", en:"Solar System", icon:"🪐", file:"solar-system.glb", c1:"#1e2a6e", c2:"#0a1030", sub:"सूरज और 8 ग्रह — tap करके जानकारी लो"},
+  "electric-circuit": {title:"बिजली Circuit", en:"Electric Circuit", icon:"💡", file:"electric-circuit.glb", c1:"#7a4a00", c2:"#3d2400", sub:"Battery, bulb, switch और तार कैसे काम करते हैं"},
+  "chemistry-lab": {title:"रासायनिक प्रयोग", en:"Chemistry Lab", icon:"🧪", file:"chemistry-lab.glb", c1:"#0f5132", c2:"#06281a", sub:"Test tube, flask, burner — प्रयोग के बर्तन जानो"}
+};
+var INFO = {
+  "Heart":["दिल","दिल पूरे शरीर में खून pump करता है। यह दिन-रात बिना रुके धड़कता है और खून के साथ oxygen और खाना हर हिस्से तक पहुँचाता है।"],
+  "Lungs":["फेफड़े","फेफड़ों से हम साँस लेते हैं। ये हवा से oxygen लेकर खून में देते हैं और गंदी हवा यानी carbon dioxide बाहर निकालते हैं।"],
+  "Brain":["दिमाग़","दिमाग़ शरीर का control room है। सोचना, याद रखना, सीखना और पूरे शरीर को आदेश देना — यह सब दिमाग़ करता है।"],
+  "Stomach":["पेट (आमाशय)","पेट में खाना पचने की शुरुआत होती है। यहाँ खाना रस के साथ मिलकर नरम हो जाता है, फिर आगे की आंत में जाता है।"],
+  "Liver":["कलेजा (यकृत)","कलेजा खून को साफ़ करता है, पित्त बनाता है जिससे चर्बी पचती है, और शरीर के लिए ताक़त जमा करके रखता है।"],
+  "Kidney":["गुर्दा","गुर्दा खून को छानता है। खून की गंदगी और फ़ालतू पानी पेशाब बनकर शरीर से बाहर निकल जाता है।"],
+  "Bones":["हड्डियाँ","हड्डियाँ शरीर का ढाँचा हैं। ये शरीर को सहारा देती हैं, खड़ा रखती हैं और अंदर के नाज़ुक अंगों की रक्षा करती हैं।"],
+  "Spine":["रीढ़ की हड्डी","रीढ़ की हड्डी पीठ को सहारा देती है और उसके अंदर से जाने वाली नसों की रक्षा करती है, जिनसे दिमाग़ के आदेश पूरे शरीर में जाते हैं।"],
+  "Sun":["सूरज","सूरज सौरमंडल के बीच में है। इससे हमें रोशनी और गर्मी मिलती है, और सारे ग्रह इसके चारों ओर चक्कर लगाते हैं।"],
+  "Mercury":["बुध","बुध सूरज के सबसे पास और सबसे छोटा ग्रह है। वहाँ दिन में बहुत गर्मी और रात में बहुत ठंड होती है।"],
+  "Venus":["शुक्र","शुक्र सबसे गर्म ग्रह है। इसे सुबह और शाम का तारा भी कहते हैं क्योंकि यह आसमान में बहुत चमकता है।"],
+  "Earth":["पृथ्वी","पृथ्वी हमारा घर है। यहाँ हवा, पानी और सही गर्मी है, इसलिए सिर्फ़ यहीं जीवन है।"],
+  "Mars":["मंगल","मंगल को लाल ग्रह कहते हैं क्योंकि इसकी मिट्टी लाल है। वैज्ञानिक वहाँ जीवन के निशान खोज रहे हैं।"],
+  "Jupiter":["बृहस्पति","बृहस्पति सबसे बड़ा ग्रह है। यह इतना बड़ा है कि इसमें पृथ्वी जैसे हज़ार से ज़्यादा ग्रह समा सकते हैं।"],
+  "Saturn":["शनि","शनि अपने चारों ओर बने सुंदर छल्लों यानी ring के लिए मशहूर है। ये छल्ले बर्फ़ और पत्थरों से बने हैं।"],
+  "Uranus":["अरुण","अरुण बहुत ठंडा ग्रह है और यह लेटा हुआ घूमता है, बाकी ग्रहों से अलग तरीके से।"],
+  "Neptune":["वरुण","वरुण सूरज से सबसे दूर का ग्रह है। वहाँ बहुत तेज़ हवाएँ चलती हैं और बहुत ठंड होती है।"],
+  "Battery":["बैटरी","बैटरी बिजली की ताक़त देती है। इसके दो सिरे होते हैं — plus और minus। इन्हीं से current बहना शुरू होता है।"],
+  "Bulb":["बल्ब","बल्ब बिजली को रोशनी में बदलता है। जब circuit पूरा होता है और current बल्ब से गुज़रता है, तो बल्ब जल उठता है।"],
+  "Switch":["स्विच","स्विच से circuit चालू और बंद होता है। Switch ON करने पर current बहता है, OFF करने पर रुक जाता है।"],
+  "Wire":["तार","तार current को battery से bulb तक ले जाता है। तार ही पूरे circuit को जोड़कर रास्ता पूरा करता है।"],
+  "Test Tube":["परख नली","परख नली में छोटा प्रयोग किया जाता है। इसमें थोड़ा liquid डालकर गर्म भी किया जा सकता है।"],
+  "Flask":["फ़्लास्क","फ़्लास्क में liquid मिलाया और गर्म किया जाता है। इसकी पतली गर्दन से भाप और छींटे बाहर नहीं आते।"],
+  "Beaker":["बीकर","बीकर में liquid रखा, नापा और एक बर्तन से दूसरे में डाला जाता है। इस पर नाप के निशान बने होते हैं।"],
+  "Burner":["बर्नर","बर्नर प्रयोग में आग और गर्मी देता है। इससे test tube या flask को गर्म किया जाता है।"],
+  "Stand":["स्टैंड","स्टैंड बर्तनों को पकड़कर सीधा रखता है, ताकि प्रयोग करते समय वे गिरें नहीं।"]
+};
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-");}
+var soundOn = true;
+try{ soundOn = localStorage.getItem("mnpScienceSound") !== "off"; }catch(e){}
+var audioEl = new Audio();
+function updateSoundBtn(){
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊 आवाज़ ON" : "🔇 आवाज़ OFF";
+}
+document.getElementById("soundBtn").addEventListener("click",function(){
+  soundOn = !soundOn;
+  try{ localStorage.setItem("mnpScienceSound", soundOn ? "on" : "off"); }catch(e){}
+  if(!soundOn){ try{audioEl.pause();}catch(e){} }
+  updateSoundBtn();
+});
+updateSoundBtn();
+document.getElementById("backBtn").addEventListener("click",function(ev){
+  ev.preventDefault();
+  if(window.history.length>1) window.history.back();
+  else window.location.href = "../";
+});
+
+/* ---------- WebGL viewer ---------- */
+var canvas=document.getElementById("gl"), gl=null;
+try{ gl = canvas.getContext("webgl",{antialias:true}) || canvas.getContext("experimental-webgl"); }catch(e){}
+var parts=[];           // {name,pos,nor,col,idx,buf...}
+var yaw=0.6, pitch=0.25, dist=3.2, autoRotate=true, selected=-1, currentLab=null;
+var prog=null, loc={};
+
+function shader(type,src){
+  var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function initGL(){
+  var vs="attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aCol;"+
+    "uniform mat4 uMVP;uniform mat3 uNM;varying vec4 vCol;varying vec3 vNor;"+
+    "void main(){gl_Position=uMVP*vec4(aPos,1.0);vCol=aCol;vNor=uNM*aNor;}";
+  var fs="precision mediump float;varying vec4 vCol;varying vec3 vNor;uniform float uHi;"+
+    "void main(){vec3 n=normalize(vNor);vec3 L=normalize(vec3(0.5,0.8,0.6));"+
+    "float d=max(dot(n,L),0.0);float li=0.45+0.65*d;"+
+    "vec3 c=vCol.rgb*li;"+
+    "if(uHi>0.5){c=mix(c,vec3(1.0,0.85,0.2),0.45);}"+
+    "gl_FragColor=vec4(c,1.0);}";
+  prog=gl.createProgram();
+  gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));
+  gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  loc.pos=gl.getAttribLocation(prog,"aPos");
+  loc.nor=gl.getAttribLocation(prog,"aNor");
+  loc.col=gl.getAttribLocation(prog,"aCol");
+  loc.mvp=gl.getUniformLocation(prog,"uMVP");
+  loc.nm=gl.getUniformLocation(prog,"uNM");
+  loc.hi=gl.getUniformLocation(prog,"uHi");
+  gl.enable(gl.DEPTH_TEST);
+}
+function matMul(a,b){var o=new Float32Array(16);
+  for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}
+  return o;}
+function persp(fov,asp,n,f){var t=1/Math.tan(fov/2),o=new Float32Array(16);
+  o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
+function rotX(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);}
+function rotY(a){var c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);}
+function trans(z){var o=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,z,1]);return o;}
+function rotMat(){return matMul(rotY(yaw),rotX(pitch));}
+
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  if(gl)gl.viewport(0,0,canvas.width,canvas.height);
+}
+function draw(){
+  if(!gl||!parts.length)return;
+  resize();
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  var asp=canvas.width/Math.max(canvas.height,1);
+  var mvp=matMul(persp(0.75,asp,0.05,50),matMul(trans(-dist),rotMat()));
+  gl.uniformMatrix4fv(loc.mvp,false,mvp);
+  var r=rotMat();
+  gl.uniformMatrix3fv(loc.nm,false,new Float32Array([r[0],r[1],r[2],r[4],r[5],r[6],r[8],r[9],r[10]]));
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i];
+    gl.uniform1f(loc.hi,i===selected?1:0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,p.bPos);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,p.bNor);gl.enableVertexAttribArray(loc.nor);gl.vertexAttribPointer(loc.nor,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,p.bCol);gl.enableVertexAttribArray(loc.col);gl.vertexAttribPointer(loc.col,4,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.bIdx);
+    gl.drawElements(gl.TRIANGLES,p.idxCount,p.idxType,0);
+  }
+}
+function loop(){
+  if(autoRotate&&parts.length){yaw+=0.005;draw();}
+  requestAnimationFrame(loop);
+}
+
+/* ---------- GLB parse ---------- */
+function parseGLB(buf){
+  var dv=new DataView(buf);
+  if(dv.getUint32(0,true)!==0x46546C67)throw new Error("GLB nahi hai");
+  var off=12,json=null,bin=null;
+  while(off<buf.byteLength){
+    var len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
+    var chunk=buf.slice(off+8,off+8+len);
+    if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(chunk));
+    else if(type===0x004E4942)bin=chunk;
+    off+=8+len;
+  }
+  function accessor(idx){
+    var a=json.accessors[idx],bv=json.bufferViews[a.bufferView];
+    var start=(bv.byteOffset||0)+(a.byteOffset||0);
+    var comp={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];
+    var ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
+    if(bv.byteStride&&bv.byteStride!==comp.BYTES_PER_ELEMENT*ncomp){
+      var out=new comp(a.count*ncomp),src=new comp(bin,start);
+      var stride=bv.byteStride/comp.BYTES_PER_ELEMENT;
+      for(var i=0;i<a.count;i++)for(var k=0;k<ncomp;k++)out[i*ncomp+k]=src[i*stride+k];
+      return out;
+    }
+    return new comp(bin,start,a.count*ncomp);
+  }
+  var out=[],min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  json.nodes.forEach(function(node){
+    if(node.mesh===undefined)return;
+    var mesh=json.meshes[node.mesh];
+    mesh.primitives.forEach(function(pr){
+      var pos=accessor(pr.attributes.POSITION);
+      var nor=pr.attributes.NORMAL!==undefined?accessor(pr.attributes.NORMAL):new Float32Array(pos.length);
+      var col;
+      if(pr.attributes.COLOR_0!==undefined){
+        var c=accessor(pr.attributes.COLOR_0);
+        var cn=json.accessors[pr.attributes.COLOR_0].type==="VEC4"?4:3;
+        col=new Float32Array(pos.length/3*4);
+        for(var i=0;i<pos.length/3;i++){
+          col[i*4]=c[i*cn];col[i*4+1]=c[i*cn+1];col[i*4+2]=c[i*cn+2];col[i*4+3]=cn===4?c[i*cn+3]:1;
+        }
+      }else{
+        col=new Float32Array(pos.length/3*4);
+        for(var j=0;j<col.length;j++)col[j]=0.85;
+      }
+      var idx=accessor(pr.indices);
+      for(var v=0;v<pos.length;v+=3)for(var a2=0;a2<3;a2++){
+        if(pos[v+a2]<min[a2])min[a2]=pos[v+a2];
+        if(pos[v+a2]>max[a2])max[a2]=pos[v+a2];
+      }
+      out.push({name:node.name||mesh.name||"Part",pos:new Float32Array(pos),nor:new Float32Array(nor),col:col,idx:idx});
+    });
+  });
+  var center=[(min[0]+max[0])/2,(min[1]+max[1])/2,(min[2]+max[2])/2];
+  var size=Math.max(max[0]-min[0],max[1]-min[1],max[2]-min[2])||1;
+  var scale=2.0/size;
+  out.forEach(function(p){
+    for(var i=0;i<p.pos.length;i+=3){
+      p.pos[i]=(p.pos[i]-center[0])*scale;
+      p.pos[i+1]=(p.pos[i+1]-center[1])*scale;
+      p.pos[i+2]=(p.pos[i+2]-center[2])*scale;
+    }
+  });
+  return out;
+}
+function uploadParts(){
+  parts.forEach(function(p){
+    function buf(target,data){var b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
+    p.bPos=buf(gl.ARRAY_BUFFER,p.pos);
+    p.bNor=buf(gl.ARRAY_BUFFER,p.nor);
+    p.bCol=buf(gl.ARRAY_BUFFER,p.col);
+    p.bIdx=buf(gl.ELEMENT_ARRAY_BUFFER,p.idx);
+    p.idxCount=p.idx.length;
+    p.idxType=p.idx instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;
+  });
+  if(gl.getExtension("OES_element_index_uint")===null){
+    /* purane phone par 32-bit index nahi chalta to bhi model dikhane ki koshish jaari */
+  }
+}
+
+/* ---------- picking (raycast) ---------- */
+function pick(cx,cy){
+  var rect=canvas.getBoundingClientRect();
+  var nx=((cx-rect.left)/rect.width)*2-1;
+  var ny=1-((cy-rect.top)/rect.height)*2;
+  var asp=rect.width/Math.max(rect.height,1);
+  var t=Math.tan(0.75/2);
+  var dir=[nx*asp*t,ny*t,-1];
+  var dl=Math.hypot(dir[0],dir[1],dir[2]);dir=[dir[0]/dl,dir[1]/dl,dir[2]/dl];
+  var org=[0,0,dist];
+  /* ray ko model space me le jao: inverse rotation = transpose */
+  var r=rotMat();
+  function inv(v){return [
+    r[0]*v[0]+r[1]*v[1]+r[2]*v[2],
+    r[4]*v[0]+r[5]*v[1]+r[6]*v[2],
+    r[8]*v[0]+r[9]*v[1]+r[10]*v[2]];}
+  var o=inv(org),d=inv(dir);
+  var best=-1,bestT=1e18;
+  for(var pi=0;pi<parts.length;pi++){
+    var p=parts[pi],pos=p.pos,idx=p.idx;
+    for(var i=0;i<idx.length;i+=3){
+      var a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+      var e1=[pos[b]-pos[a],pos[b+1]-pos[a+1],pos[b+2]-pos[a+2]];
+      var e2=[pos[c]-pos[a],pos[c+1]-pos[a+1],pos[c+2]-pos[a+2]];
+      var pv=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]];
+      var det=e1[0]*pv[0]+e1[1]*pv[1]+e1[2]*pv[2];
+      if(Math.abs(det)<1e-9)continue;
+      var invDet=1/det;
+      var tv=[o[0]-pos[a],o[1]-pos[a+1],o[2]-pos[a+2]];
+      var u=(tv[0]*pv[0]+tv[1]*pv[1]+tv[2]*pv[2])*invDet;
+      if(u<0||u>1)continue;
+      var qv=[tv[1]*e1[2]-tv[2]*e1[1],tv[2]*e1[0]-tv[0]*e1[2],tv[0]*e1[1]-tv[1]*e1[0]];
+      var v=(d[0]*qv[0]+d[1]*qv[1]+d[2]*qv[2])*invDet;
+      if(v<0||u+v>1)continue;
+      var tt=(e2[0]*qv[0]+e2[1]*qv[1]+e2[2]*qv[2])*invDet;
+      if(tt>0&&tt<bestT){bestT=tt;best=pi;}
+    }
+  }
+  return best;
+}
+
+/* ---------- touch / mouse ---------- */
+var pointers={},lastX=0,lastY=0,moved=0,pinchD=0,downT=0;
+canvas.addEventListener("pointerdown",function(e){
+  canvas.setPointerCapture(e.pointerId);
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  lastX=e.clientX;lastY=e.clientY;moved=0;downT=Date.now();autoRotate=false;
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    var a=pointers[ids[0]],b=pointers[ids[1]];
+    pinchD=Math.hypot(a.x-b.x,a.y-b.y);
+  }
+});
+canvas.addEventListener("pointermove",function(e){
+  if(!pointers[e.pointerId])return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    var a=pointers[ids[0]],b=pointers[ids[1]];
+    var nd=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchD>0)dist=Math.min(7,Math.max(1.6,dist*pinchD/nd));
+    pinchD=nd;moved+=10;draw();return;
+  }
+  var dx=e.clientX-lastX,dy=e.clientY-lastY;
+  lastX=e.clientX;lastY=e.clientY;
+  moved+=Math.abs(dx)+Math.abs(dy);
+  yaw+=dx*0.01;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*0.01));
+  draw();
+});
+function endPointer(e){
+  var wasTap=moved<8&&Date.now()-downT<500&&Object.keys(pointers).length===1;
+  delete pointers[e.pointerId];
+  if(wasTap&&parts.length){
+    var hit=pick(e.clientX,e.clientY);
+    if(hit>=0)selectPart(hit);
+  }
+}
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",function(e){delete pointers[e.pointerId];});
+canvas.addEventListener("wheel",function(e){
+  e.preventDefault();autoRotate=false;
+  dist=Math.min(7,Math.max(1.6,dist*(e.deltaY>0?1.1:0.9)));draw();
+},{passive:false});
+
+/* ---------- UI ---------- */
+function selectPart(i){
+  selected=i;draw();
+  var name=parts[i].name;
+  var info=INFO[name]||[name,"Is part ke baare me jaankari jald aayegi."];
+  document.getElementById("infoTitle").innerHTML=
+    name+" <span class='hi'>— "+info[0]+"</span>";
+  document.getElementById("infoText").textContent=info[1];
+  var chips=document.querySelectorAll(".part-chip");
+  chips.forEach(function(ch,ci){ch.classList.toggle("on",ci===i);});
+  if(soundOn){
+    try{
+      audioEl.pause();
+      audioEl.src="audio/"+currentLab+"-"+slug(name)+".mp3";
+      audioEl.play().catch(function(){});
+    }catch(e){}
+  }
+}
+function buildPartChips(){
+  var box=document.getElementById("parts");box.innerHTML="";
+  parts.forEach(function(p,i){
+    var info=INFO[p.name];
+    var b=document.createElement("button");
+    b.className="part-chip";b.type="button";
+    b.textContent=p.name+(info?" • "+info[0]:"");
+    b.addEventListener("click",function(){autoRotate=false;selectPart(i);});
+    box.appendChild(b);
+  });
+}
+function loadLab(key){
+  currentLab=key;selected=-1;parts=[];yaw=0.6;pitch=0.25;autoRotate=true;
+  dist=(key==="solar-system")?5.4:3.2;
+  document.getElementById("chooser").style.display="none";
+  document.getElementById("labView").style.display="block";
+  document.querySelectorAll(".lab-chip").forEach(function(ch){
+    ch.classList.toggle("on",ch.getAttribute("data-lab")===key);
+  });
+  var msg=document.getElementById("msg");
+  msg.style.display="flex";msg.textContent="3D model लोड हो रहा है…";
+  document.getElementById("infoTitle").textContent=LABS[key].title+" ("+LABS[key].en+")";
+  document.getElementById("infoText").textContent="Model को घुमाकर देखो और जिस हिस्से के बारे में जानना है, उस पर tap करो। उसका नाम और काम यहाँ आएगा और आवाज़ में भी सुनाई देगा।";
+  document.getElementById("parts").innerHTML="";
+  if(!gl){msg.textContent="इस phone/browser पर 3D नहीं चल रहा। नीचे के button से part की जानकारी पढ़ सकते हो।";return;}
+  fetch(LABS[key].file).then(function(r){
+    if(!r.ok)throw new Error("file nahi mili");
+    return r.arrayBuffer();
+  }).then(function(buf){
+    parts=parseGLB(buf);
+    uploadParts();
+    msg.style.display="none";
+    buildPartChips();
+    draw();
+  }).catch(function(err){
+    msg.textContent="Model लोड नहीं हुआ। Internet check करके दोबारा खोलो।";
+  });
+}
+function buildLabChips(){
+  var box=document.getElementById("labs");
+  Object.keys(LABS).forEach(function(key){
+    var b=document.createElement("button");
+    b.className="lab-chip";b.type="button";b.setAttribute("data-lab",key);
+    b.textContent=LABS[key].icon+" "+LABS[key].title;
+    b.addEventListener("click",function(){loadLab(key);});
+    box.appendChild(b);
+  });
+}
+function buildChooser(){
+  var box=document.getElementById("chooserCards");
+  Object.keys(LABS).forEach(function(key){
+    var L=LABS[key];
+    var b=document.createElement("button");
+    b.className="lab-card";b.type="button";
+    b.style.background="linear-gradient(140deg,"+L.c1+","+L.c2+")";
+    b.innerHTML="<div class='ic'>"+L.icon+"</div><h3>"+L.title+" • "+L.en+"</h3><p>"+L.sub+"</p>";
+    b.addEventListener("click",function(){loadLab(key);});
+    box.appendChild(b);
+  });
+}
+buildLabChips();buildChooser();
+if(gl){try{initGL();}catch(e){gl=null;}}
+var q=new URLSearchParams(window.location.search).get("lab");
+if(q&&LABS[q])loadLab(q);
+else{
+  document.getElementById("chooser").style.display="block";
+  document.getElementById("labView").style.display="none";
+}
+window.addEventListener("resize",draw);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
