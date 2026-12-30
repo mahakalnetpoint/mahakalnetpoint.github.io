@@ -22,7 +22,9 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 nav b{color:#0057d9}
 canvas{width:100%;height:180px}
 </style></head><body>
-<header><div style="font-size:28px">📊</div><div><h1>Analyze</h1><p>App Usage Statistics</p></div><div class="pill">Last 30 Days</div></header>
+<header><div style="font-size:28px">📊</div><div><h1>Analyze</h1><p>App Usage Statistics</p></div><select id="rangeSel" class="pill" aria-label="Samay chuno">
+<option value="1">1 Day</option><option value="7">7 Days</option>
+<option value="30" selected>30 Days</option><option value="365">1 Year</option></select></header>
 <main>
 <div class="card" id="loginBox">
   <h3>👑 Prince, Admin Login</h3>
@@ -36,14 +38,14 @@ canvas{width:100%;height:180px}
 </div>
 <div id="dash" style="display:none">
   <div class="grid">
-    <div class="card stat blue"><div class="ico" style="background:#1673ff">⬇</div><b id="cReg">0</b><span>Total Registered Users</span></div>
-    <div class="card stat pink"><div class="ico" style="background:#ef2b4c">👥</div><b id="cActive">0</b><span>Active Users (30 din)</span></div>
+    <div class="card stat blue"><div class="ico" style="background:#1673ff">⬇</div><b id="cReg">0</b><span id="cRegLabel">Naye Registration (30 din)</span></div>
+    <div class="card stat pink"><div class="ico" style="background:#ef2b4c">👥</div><b id="cActive">0</b><span id="cActiveLabel">Active Users (30 din)</span></div>
     <div class="card stat purple"><div class="ico" style="background:#7a3cff">🛡</div><b>1</b><span>Admins</span></div>
     <div class="card stat green"><div class="ico" style="background:#00a651">🕐</div><b id="cTime">0 min</b><span>Website Kul Time</span></div>
   </div>
   <div class="two">
     <div class="card"><h3>⭐ Top Tools Usage</h3><div id="tools"><p class="muted">Data jama ho raha hai — tool-wise ginati abhi shuru nahi hui.</p></div></div>
-    <div class="card"><h3>📈 Naye Registration (30 din)</h3><canvas id="graph" width="600" height="220"></canvas><p class="muted" id="graphNote"></p></div>
+    <div class="card"><h3 id="graphTitle">📈 Naye Registration (30 din)</h3><canvas id="graph" width="600" height="220"></canvas><p class="muted" id="graphNote"></p></div>
   </div>
   <div class="two">
     <div class="card"><h3>📍 Users by State</h3><div id="states"><p class="muted">Data jama ho raha hai.</p></div></div>
@@ -58,7 +60,7 @@ canvas{width:100%;height:180px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAq9bfTdTCGHdrzn7dkwBJiY97xvcviago",authDomain:"mahakal-net-point.firebaseapp.com",projectId:"mahakal-net-point",storageBucket:"mahakal-net-point.firebasestorage.app",messagingSenderId:"693343644308",appId:"1:693343644308:web:ce917a2519f80031652281"});
 const auth=getAuth(app), db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -71,39 +73,61 @@ onAuthStateChanged(auth,async u=>{
   if(!u)return;
   if((u.email||'').toLowerCase()!=='pklhu007@gmail.com'){$('msg').textContent='Ye ID admin nahi hai. pklhu007@gmail.com se login karo.';return;}
   $('loginBox').style.display='none'; $('dash').style.display='block';
-  let rows=[];
+  // Prince order 2026-12-29: purana saara data clear, naye saal
+  // (1 Jan 2027) se ginati shuru. Prince ko chhodkar 1 Jan 2027 se
+  // pehle ke registered user admin login par delete ho jate hain,
+  // aur screen par bhi sirf 1 Jan 2027 ke baad ka data dikhta hai.
+  const BASE=Date.UTC(2026,11,31,18,30,0); // 1 Jan 2027, 00:00 IST
+  let rows=[], cleared=0;
   try{
     const snap=await getDocs(collection(db,'users'));
-    snap.forEach(d=>rows.push(d.data()));
+    for(const d of snap.docs){
+      const r=d.data();
+      const isPrince=(r.email||'').toLowerCase()==='pklhu007@gmail.com';
+      if(!isPrince && ts(r.createdAt)<BASE){
+        try{await deleteDoc(doc(db,'users',d.id)); cleared++;}catch(e){}
+      }else if(ts(r.createdAt)>=BASE){ rows.push(r); }
+    }
     rows.sort((a,b)=>ts(b.createdAt)-ts(a.createdAt));
   }catch(e){$('users').textContent='Users nahi mile: '+(e.code||e.message);}
-  const now=Date.now(), d30=now-30*864e5;
-  $('cReg').textContent=rows.length;
-  $('cActive').textContent=rows.filter(r=>ts(r.lastSeen||r.createdAt)>=d30).length;
-  // states
-  const st={}; rows.forEach(r=>{const s=(r.state||'').trim(); if(s)st[s]=(st[s]||0)+1;});
-  const stArr=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  if(stArr.length)$('states').innerHTML=stArr.map(([s,n])=>'<div class="row"><span class="nm">'+esc(s)+'</span><div class="bar"><i style="width:'+Math.round(n/rows.length*100)+'%"></i></div><b>'+n+'</b></div>').join('');
-  // recent
-  if(rows.length)$('recent').innerHTML=rows.slice(0,6).map(r=>'<div class="row"><span>👤</span><span style="flex:1"><b>'+esc(r.name||'User')+'</b> registered<br><span class="muted">'+esc([r.district,r.state].filter(Boolean).join(', '))+'</span></span><span class="muted">'+fmt(r.createdAt)+'</span></div>').join('');
-  // graph registrations per day
-  const days=new Array(30).fill(0);
-  rows.forEach(r=>{const v=ts(r.createdAt); if(v>=d30){const i=Math.min(29,Math.floor((v-d30)/864e5)); days[i]++;}});
-  const cv=$('graph'),x=cv.getContext('2d'),mx=Math.max(1,...days);
-  x.strokeStyle='#1673ff';x.lineWidth=3;x.beginPath();
-  days.forEach((n,i)=>{const px=20+i*(cv.width-40)/29, py=cv.height-30-(n/mx)*(cv.height-60); i?x.lineTo(px,py):x.moveTo(px,py);});
-  x.stroke(); x.fillStyle='#5a6b84'; x.font='13px system-ui';
-  x.fillText('30 din pehle',20,cv.height-8); x.fillText('Aaj',cv.width-45,cv.height-8);
-  $('graphNote').textContent='Pichhle 30 din me naye registration: '+days.reduce((a,b)=>a+b,0);
-  // users table
-  if(!rows.length)$('users').innerHTML='<p class="muted">Abhi koi registered user server par nahi hai. Data jama ho raha hai.</p>';
-  else $('users').innerHTML='<div style="overflow-x:auto"><table><tr><th>#</th><th>User Name</th><th>Mobile Number</th><th>Total Usage</th><th>Last Active</th></tr>'+
-    rows.slice(0,50).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><span class="avatar">'+esc((r.name||'?').trim().charAt(0).toUpperCase())+'</span><b>'+esc(r.name||'-')+'</b><br><span class="muted">'+esc([r.district,r.state].filter(Boolean).join(', '))+'</span></td><td>'+esc(r.mobile||'-')+'</td><td>-</td><td>'+fmt(r.lastSeen||r.createdAt)+'</td></tr>').join('')+'</table></div>';
+  // Website kul stats bhi naye saal se shuru: purana total clear.
+  try{const s0=await getDoc(doc(db,'stats_total','all'));
+    if(s0.exists() && ts(s0.data().resetAt)<BASE) await deleteDoc(doc(db,'stats_total','all'));
+  }catch(e){}
+  function render(){
+    const range=parseInt($('rangeSel').value,10)||30;
+    const now=Date.now(), from=Math.max(BASE, now-range*864e5);
+    const period=rows.filter(r=>ts(r.createdAt)>=from);
+    const label=range===1?'1 din':(range===365?'1 saal':range+' din');
+    $('cReg').textContent=period.length;
+    $('cRegLabel').textContent='Naye Registration / Download ('+label+')';
+    $('cActive').textContent=rows.filter(r=>ts(r.lastSeen||r.createdAt)>=from).length;
+    $('cActiveLabel').textContent='Active Users ('+label+')';
+    $('graphTitle').textContent='📈 Naye Registration ('+label+')';
+    const st={}; period.forEach(r=>{const v=(r.state||'').trim(); if(v)st[v]=(st[v]||0)+1;});
+    const stArr=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    $('states').innerHTML=stArr.length?stArr.map(([v,n])=>'<div class="row"><span class="nm">'+esc(v)+'</span><div class="bar"><i style="width:'+Math.round(n/Math.max(1,period.length)*100)+'%"></i></div><b>'+n+'</b></div>').join(''):'<p class="muted">Data jama ho raha hai — ginati 1 Jan 2027 se shuru hogi.</p>';
+    $('recent').innerHTML=period.length?period.slice(0,6).map(r=>'<div class="row"><span>👤</span><span style="flex:1"><b>'+esc(r.name||'User')+'</b> registered<br><span class="muted">'+esc([r.district,r.state].filter(Boolean).join(', '))+'</span></span><span class="muted">'+fmt(r.createdAt)+'</span></div>').join(''):'<p class="muted">Abhi koi activity nahi. Ginati 1 Jan 2027 se shuru hogi.</p>';
+    const bins=Math.min(range,30), span=Math.max(1,now-from), days=new Array(bins).fill(0);
+    period.forEach(r=>{const i=Math.min(bins-1,Math.floor((ts(r.createdAt)-from)/span*bins)); if(i>=0)days[i]++;});
+    const cv=$('graph'),x=cv.getContext('2d'),mx=Math.max(1,...days);
+    x.clearRect(0,0,cv.width,cv.height);
+    x.strokeStyle='#1673ff';x.lineWidth=3;x.beginPath();
+    days.forEach((n,i)=>{const px=20+(bins===1?0:i*(cv.width-40)/(bins-1)), py=cv.height-30-(n/mx)*(cv.height-60); i?x.lineTo(px,py):x.moveTo(px,py);});
+    x.stroke(); x.fillStyle='#5a6b84'; x.font='13px system-ui';
+    x.fillText(label+' pehle',20,cv.height-8); x.fillText('Aaj',cv.width-45,cv.height-8);
+    $('graphNote').textContent='Pichhle '+label+' me naye registration: '+period.length+(cleared?' · Purane '+cleared+' user clear kar diye gaye (Prince ko chhodkar).':'');
+    if(!period.length)$('users').innerHTML='<p class="muted">Is samay me koi registered user nahi hai. Ginati 1 Jan 2027 se shuru hogi.</p>';
+    else $('users').innerHTML='<div style="overflow-x:auto"><table><tr><th>#</th><th>User Name</th><th>Mobile Number</th><th>Total Usage</th><th>Last Active</th></tr>'+
+      period.slice(0,50).map((r,i)=>'<tr><td>'+(i+1)+'</td><td><span class="avatar">'+esc((r.name||'?').trim().charAt(0).toUpperCase())+'</span><b>'+esc(r.name||'-')+'</b><br><span class="muted">'+esc([r.district,r.state].filter(Boolean).join(', '))+'</span></td><td>'+esc(r.mobile||'-')+'</td><td>-</td><td>'+fmt(r.lastSeen||r.createdAt)+'</td></tr>').join('')+'</table></div>';
+  }
+  $('rangeSel').onchange=render;
+  render();
   try{
     const s=await getDoc(doc(db,'stats_total','all'));
     if(s.exists()){const d=s.data();$('cTime').textContent=Math.round((d.totalSeconds||0)/60)+' min';
       $('stats').innerHTML='Visits: <b>'+(d.visits||0)+'</b> · Tool khole: <b>'+(d.toolOpens||0)+'</b> · Kul time: <b>'+Math.round((d.totalSeconds||0)/60)+' minute</b>';}
-    else $('stats').textContent='Abhi website stats data nahi hai. Data jama ho raha hai.';
+    else $('stats').textContent='Abhi website stats data nahi hai. Ginati 1 Jan 2027 se shuru hogi.';
   }catch(e){$('stats').textContent='Stats nahi mila: '+(e.code||'');}
 });
 </script></body></html>
