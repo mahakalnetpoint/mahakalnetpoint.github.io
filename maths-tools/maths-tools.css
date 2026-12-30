@@ -71,3 +71,7 @@ canvas#graph{width:100%;height:auto;background:#fff;border:1.6px solid var(--lin
 .other a{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-weight:750;color:var(--navy)}
 footer{max-width:980px;margin:auto;padding:0 14px 34px;color:var(--mut);font-size:14px}
 .note{font-size:14px;color:var(--mut);margin-top:8px}
+
+.result .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.result .trbtn{background:#0b5ed7;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer;flex:none}
+.result .trbtn:active{transform:scale(.97)}
