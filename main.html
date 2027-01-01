@@ -4674,9 +4674,10 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
        samples, Refresh पर बाक़ी pool बिना repeat के। हर sample में
        customer की असली details। Preview बड़ा खुलता है; Download =
        PDF / JPG / असली editable Word (.docx — native text/tables)। */
+    let RS_TALL=false;const RS_LINES=[],RS_HEADS=[];
     function wrapText(x,text,px,py,maxW,lh){const words=String(text).split(/\s+/);let line="",cy=py;
-      for(const w of words){const t=line?line+" "+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,px,cy);cy+=lh;line=w;}else line=t;}
-      if(line)x.fillText(line,px,cy);return cy+lh;}
+      for(const w of words){const t=line?line+" "+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,px,cy);if(RS_TALL)RS_LINES.push(cy);cy+=lh;line=w;}else line=t;}
+      if(line){x.fillText(line,px,cy);if(RS_TALL)RS_LINES.push(cy);}return cy+lh;}
 
     const RW=1240,RH=1754;
     const RES_COURSES=[["10th","10th (माध्यमिक)"],["12th","12th (उच्च माध्यमिक)"],["Graduate","Graduate (BA / BSc / BCom)"],["Post Graduate","Post Graduate (MA / MSc / MCom)"],["Diploma","Diploma"],["ITI","ITI"],["Computer Course","Computer Course"],["Other","Other (अन्य)"]];
@@ -4785,7 +4786,7 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       x.fillStyle=o.headColor||"#111111";x.font="700 "+(size-1)+"px "+font;x.textAlign="center";
       cx=px;heads.forEach((h,i)=>{x.fillText(h,cx+ws[i]/2,y+hh/2+(size-1)*0.36);cx+=ws[i];});
       y+=hh;
-      rows.forEach(r=>{
+      rows.forEach(r=>{if(RS_TALL)RS_LINES.push(y);
         const cells=r.map((c,i)=>rsLinesF(x,c,ws[i]-18,font,size));
         const lh=size+9;let mx=1;cells.forEach(c=>{if(c.length>mx)mx=c.length;});
         const rh=Math.max(50,mx*lh+16);
@@ -4796,9 +4797,9 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
           cells[i].forEach(t=>{if(o.align==="left")x.fillText(t,x0+10,ly);else x.fillText(t,x0+ws[i]/2,ly);ly+=lh;});});
         y+=rh;});
       x.textAlign="left";return y;}
-    function rsBarHead(x,px,y,pw,text,fill,font,size){x.fillStyle=fill;x.fillRect(px,y,pw,52);
+    function rsBarHead(x,px,y,pw,text,fill,font,size){if(RS_TALL)RS_HEADS.push(y);x.fillStyle=fill;x.fillRect(px,y,pw,52);
       x.fillStyle="#111111";x.font="700 "+(size||26)+"px "+font;x.textAlign="left";x.fillText(text,px+14,y+36);return y+52;}
-    function rsUHead(x,px,y,text,font,size,color){x.fillStyle=color||"#111111";x.font="700 "+(size||27)+"px "+font;x.fillText(text,px,y);
+    function rsUHead(x,px,y,text,font,size,color){if(RS_TALL)RS_HEADS.push(y-30);x.fillStyle=color||"#111111";x.font="700 "+(size||27)+"px "+font;x.fillText(text,px,y);
       const w=x.measureText(text).width;x.fillRect(px,y+8,w,2.4);return y;}
     function rsKV2(x,px,y,pw,label,value,font,size,colonX){size=size||25;const lh=size+10;
       x.fillStyle="#111111";x.font="700 "+size+"px "+font;x.fillText(label,px,y);
@@ -4808,14 +4809,14 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       return ly;}
     function rsBullets(x,px,y,pw,items,font,size){size=size||25;x.fillStyle="#1a1a1a";x.font="400 "+size+"px "+font;
       items.forEach(it=>{x.fillText("•",px+6,y);y=wrapText(x,it,px+34,y,pw-34,size+10);y+=4;});return y;}
-    function rsDeclC(x,d,dt,y){const F=rsCFont(d),M=76,pw=RW-2*M;const dy=Math.max(y+16,RH-296);
+    function rsDeclC(x,d,dt,y){const F=rsCFont(d),M=76,pw=RW-2*M;const dy=RS_TALL?(y+16):Math.max(y+16,RH-296);
       x.fillStyle="#111111";x.font="700 24px "+F;x.fillText("Declaration:",M,dy);
       x.font="400 23px "+F;wrapText(x,"I hereby declare that the above information is true to the best of my knowledge and belief.",M,dy+38,pw,32);
       x.fillText("Place: "+(dt.district||""),M,dy+118);x.fillText("Date:",M,dy+152);
       const sw=230,sh=88,sx=RW-M-sw;
       if(dt.sign&&d.sign!==false)rsFit(x,dt.sign,sx,dy+16,sw,sh,"contain");
       x.strokeStyle="#333333";x.lineWidth=1.4;x.beginPath();x.moveTo(sx,dy+118);x.lineTo(sx+sw,dy+118);x.stroke();
-      x.fillStyle="#111111";x.font="400 22px "+F;x.textAlign="right";x.fillText("Signature",RW-M,dy+150);x.textAlign="left";}
+      x.fillStyle="#111111";x.font="400 22px "+F;x.textAlign="right";x.fillText("Signature",RW-M,dy+150);x.textAlign="left";return dy+178;}
     function rsPersonalRows(dt,full){const r=[];
       if(full&&dt.name)r.push(["Full Name",String(dt.name).toUpperCase()]);
       if(dt.father)r.push(["Father's Name",dt.father]);
@@ -4831,8 +4832,8 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       return r;}
     function drawRsGreybar(x,d,dt){
       const F=rsCFont(d),M=76,pw=RW-2*M;
-      x.strokeStyle="#222222";x.lineWidth=3;x.strokeRect(30,30,RW-60,RH-60);
-      x.lineWidth=1;x.strokeRect(42,42,RW-84,RH-84);
+      if(!RS_TALL){x.strokeStyle="#222222";x.lineWidth=3;x.strokeRect(30,30,RW-60,RH-60);
+      x.lineWidth=1;x.strokeRect(42,42,RW-84,RH-84);}
       let y=120;x.fillStyle="#111111";x.font="700 44px "+F;x.textAlign="center";x.fillText("RESUME",RW/2,y);x.textAlign="left";
       y+=56;const nameY=y;
       x.font="700 30px "+F;x.fillStyle="#111111";
@@ -4863,11 +4864,11 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       const pr=rsPersonalRows(dt,false).filter(r=>r[0]!=="Mobile No."&&r[0]!=="E-mail");
       if(pr.length){y=rsBarHead(x,M,y,pw,"Personal Details:",d.bar,F);y+=40;
         pr.forEach(r=>{y=rsKV2(x,M+10,y,pw-20,r[0],r[1],F,24,300);});y+=14;}
-      rsDeclC(x,d,dt,y);}
+      return rsDeclC(x,d,dt,y);}
     function drawRsSerif(x,d,dt){
       const F=RS_TIMES,M=84,pw=RW-2*M;
-      x.strokeStyle="#222222";x.lineWidth=5;x.strokeRect(28,28,RW-56,RH-56);
-      x.lineWidth=1.2;x.strokeRect(42,42,RW-84,RH-84);
+      if(!RS_TALL){x.strokeStyle="#222222";x.lineWidth=5;x.strokeRect(28,28,RW-56,RH-56);
+      x.lineWidth=1.2;x.strokeRect(42,42,RW-84,RH-84);}
       let y=138;x.fillStyle="#111111";x.font="700 47px "+F;
       y=wrapText(x,String(dt.name||"आपका नाम").toUpperCase(),M,y,pw,56);
       x.strokeStyle="#111111";x.lineWidth=2;x.beginPath();x.moveTo(M,y-6);x.lineTo(RW-M,y-6);x.stroke();y+=22;
@@ -4899,12 +4900,12 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       const pr=rsPersonalRows(dt,false).filter(r=>r[0]!=="Mobile No."&&r[0]!=="E-mail");
       if(pr.length){y=rsUHead(x,M,y,"Personal Details:",F,26)+42;
         pr.forEach(r=>{y=rsKV2(x,M,y,pw,r[0],r[1],F,24,300);});}
-    }
+      return y+30;}
     function drawRsBand(x,d,dt){
       const F=rsCFont(d),M=70,pw=RW-140;
       x.fillStyle=d.col;x.fillRect(0,0,RW,68);
       x.fillStyle="#ffffff";x.font="700 25px "+F;x.textAlign="right";x.fillText("RESUME",RW-42,44);x.textAlign="left";
-      x.fillStyle=d.col;x.fillRect(0,RH-48,RW,48);
+      if(!RS_TALL){x.fillStyle=d.col;x.fillRect(0,RH-48,RW,48);}
       const hasPh=d.photo&&dt.photo;
       if(hasPh)rsPhoto(x,dt.photo,RW-M-150,96,150,190,"#333333");
       let y=140;const tw=hasPh?pw-186:pw;
@@ -4931,7 +4932,7 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       const pr=rsPersonalRows(dt,false).filter(r=>r[0]!=="Mobile No."&&r[0]!=="E-mail");
       if(pr.length){y=rsUHead(x,M,y,"PERSONAL DETAILS",F,26)+42;
         pr.forEach(r=>{y=rsKV2(x,M,y,pw,r[0],r[1],F,23,290);});}
-    }
+      return y+30;}
     function drawRsCv(x,d,dt){
       const F=rsCFont(d),M=76,pw=RW-2*M;
       let y=112;x.fillStyle="#111111";x.font="700 41px "+F;x.textAlign="center";x.fillText("CURRICULUM VITAE",RW/2,y);x.textAlign="left";
@@ -4964,10 +4965,10 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
         x.font="400 25px "+F;dt.exps.forEach(e=>{y=wrapText(x,e,M,y,pw,35);y+=6;});y+=18;}
       if(dt.skills.length){x.font="700 26px "+F;x.fillText("TECHNICAL SKILLS",M,y);y+=40;
         y=rsKV2(x,M,y,pw,"Skills",dt.skills.join(",  "),F,24,150);y+=16;}
-      rsDeclC(x,d,dt,y);}
+      return rsDeclC(x,d,dt,y);}
     function drawRsBiodata(x,d,dt){
       const F=rsCFont(d),M=76,pw=RW-2*M;
-      x.strokeStyle=d.acc;x.lineWidth=2.4;x.strokeRect(34,34,RW-68,RH-68);
+      if(!RS_TALL){x.strokeStyle=d.acc;x.lineWidth=2.4;x.strokeRect(34,34,RW-68,RH-68);}
       let y=118;x.fillStyle="#111111";x.font="700 42px "+F;x.textAlign="center";x.fillText("BIO-DATA",RW/2,y);x.textAlign="left";
       y+=54;
       const hasPh=d.photo&&dt.photo,phTop=y;
@@ -4985,7 +4986,7 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
         y=rsBullets(x,M+6,y,pw-12,dt.exps,F,24);y+=18;}
       if(dt.skills.length){x.font="700 26px "+F;x.fillStyle="#111111";x.fillText("Technical Skills:",M,y);y+=40;
         y=rsKV2(x,M,y,pw,"Skills",dt.skills.join(",  "),F,24,150);y+=16;}
-      rsDeclC(x,d,dt,y);}
+      return rsDeclC(x,d,dt,y);}
     function drawRsSimple(x,d,dt){
       const F=rsCFont(d),M=70,pw=RW-140;
       let y=104;x.fillStyle="#111111";x.font="700 38px "+F;x.textAlign="center";x.fillText("RESUME",RW/2,y);x.textAlign="left";
@@ -5005,15 +5006,15 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       if(dt.skills.length){head("Technical Skills");y=rsKV2(x,M,y,pw,"Skills",dt.skills.join(",  "),F,24,150);y+=18;}
       const pr=rsPersonalRows(dt,false).filter(r=>r[0]!=="Mobile No."&&r[0]!=="E-mail");
       if(pr.length){head("Personal Details");pr.forEach(r=>{y=rsKV2(x,M,y,pw,r[0],r[1],F,24,300);});y+=12;}
-      rsDeclC(x,d,dt,y);}
-    function rsBlackBarC(x,px,y,pw,text,font,size){x.fillStyle="#111111";x.fillRect(px,y,pw,52);
+      return rsDeclC(x,d,dt,y);}
+    function rsBlackBarC(x,px,y,pw,text,font,size){if(RS_TALL)RS_HEADS.push(y);x.fillStyle="#111111";x.fillRect(px,y,pw,52);
       x.fillStyle="#ffffff";x.font="700 "+(size||26)+"px "+font;x.textAlign="left";x.fillText(text,px+14,y+36);return y+52;}
     function rsTickBullets(x,px,y,pw,items,font,size){size=size||25;
       items.forEach(it=>{x.fillStyle="#111111";x.font="700 "+size+"px "+font;x.fillText("✓",px+2,y);
         y=wrapText(x,it,px+38,y,pw-38,size+10);y+=4;});return y;}
     function drawRsSansGrey(x,d,dt){
       const F=rsFont(d),M=76,pw=RW-2*M;
-      x.strokeStyle="#222222";x.lineWidth=2;x.strokeRect(36,36,RW-72,RH-72);
+      if(!RS_TALL){x.strokeStyle="#222222";x.lineWidth=2;x.strokeRect(36,36,RW-72,RH-72);}
       let y=126;x.fillStyle="#111111";x.font="800 46px "+F;x.textAlign="center";x.fillText("RESUME",RW/2,y);x.textAlign="left";
       y+=58;const nameY=y;
       x.font="700 30px "+F;x.fillStyle="#111111";
@@ -5056,11 +5057,11 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       y=rsBarHead(x,M,y,pw,"Declaration:",d.bar,F);y+=38;
       x.fillStyle="#1a1a1a";x.font="400 24px "+F;
       y=wrapText(x,"I hereby declare that the above information is true to the best of my knowledge and belief.",M,y,pw,34);
-      const fy=RH-128;
+      const fy=RS_TALL?(y+150):(RH-128);
       x.fillStyle="#111111";x.font="400 24px "+F;
       x.fillText("Place: "+(dt.district||""),M,fy-36);x.fillText("Date:",M,fy);
       if(dt.sign&&d.sign!==false)rsFit(x,dt.sign,RW-M-230,fy-118,230,88,"contain");
-      x.font="700 26px "+F;x.textAlign="right";x.fillText("Thank You.",RW-M,fy);x.textAlign="left";}
+      x.font="700 26px "+F;x.textAlign="right";x.fillText("Thank You.",RW-M,fy);x.textAlign="left";return fy+44;}
     function drawRsSlate(x,d,dt){
       const F=RS_TIMES,M=76,pw=RW-2*M;
       const NAME=String(dt.name||"आपका नाम").toUpperCase();
@@ -5093,10 +5094,10 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       if(dt.exps.length){head("Work Experience");dt.exps.forEach(e=>{body(e);y+=6;});y+=16;}
       if(dt.skills.length){head("Computer Skills");body(dt.skills.join(",  "));y+=16;}
       if(dt.languages){head("Communication Skill");body(dt.languages);y+=16;}
-      x.fillStyle="#111111";x.font="700 25px "+F;x.textAlign="center";x.fillText(NAME,RW/2,RH-58);x.textAlign="left";}
+      if(!RS_TALL){x.fillStyle="#111111";x.font="700 25px "+F;x.textAlign="center";x.fillText(NAME,RW/2,RH-58);x.textAlign="left";}return y+40;}
     function drawRsBlackBar(x,d,dt){
       const F=RS_TIMES,M=76,pw=RW-2*M;
-      x.strokeStyle="#222222";x.lineWidth=2;x.strokeRect(34,34,RW-68,RH-68);
+      if(!RS_TALL){x.strokeStyle="#222222";x.lineWidth=2;x.strokeRect(34,34,RW-68,RH-68);}
       let y=120;x.fillStyle="#111111";x.font="700 40px "+F;x.textAlign="center";x.fillText("CURRICULUM VITAE",RW/2,y);
       const tw0=x.measureText("CURRICULUM VITAE").width;x.fillRect(RW/2-tw0/2,y+12,tw0,2.6);x.textAlign="left";
       y+=60;
@@ -5141,22 +5142,22 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       y=rsBlackBarC(x,M,y,pw,"Declaration:",F);y+=40;
       x.fillStyle="#111111";x.font="700 24px "+F;x.textAlign="center";
       y=wrapTextC2(x,"I hereby declare that the above information is true to the best of my knowledge and belief.",RW/2,y,pw-60,34)+34;x.textAlign="left";
-      const fy=RH-128;
+      const fy=RS_TALL?(y+150):(RH-128);
       x.fillStyle="#111111";x.font="700 24px "+F;
       x.fillText("Date:",M,fy-36);x.fillText("Place: "+(dt.district||""),M,fy);
       if(dt.sign&&d.sign!==false)rsFit(x,dt.sign,RW-M-230,fy-122,230,88,"contain");
-      x.textAlign="right";x.fillText("Signature:",RW-M,fy);x.textAlign="left";}
+      x.textAlign="right";x.fillText("Signature:",RW-M,fy);x.textAlign="left";return fy+44;}
     function drawResumeCv(x,d,dt){
-      x.fillStyle=d.bg||"#ffffff";x.fillRect(0,0,RW,RH);x.fillStyle="#16324f";x.textAlign="left";
-      if(d.lay==="greybar"){drawRsGreybar(x,d,dt);return;}
-      if(d.lay==="serifacad"){drawRsSerif(x,d,dt);return;}
-      if(d.lay==="orangeband"){drawRsBand(x,d,dt);return;}
-      if(d.lay==="cvprofile"){drawRsCv(x,d,dt);return;}
-      if(d.lay==="biodata"){drawRsBiodata(x,d,dt);return;}
-      if(d.lay==="simpletyped"){drawRsSimple(x,d,dt);return;}
-      if(d.lay==="sansgrey"){drawRsSansGrey(x,d,dt);return;}
-      if(d.lay==="slateband"){drawRsSlate(x,d,dt);return;}
-      if(d.lay==="blackbar"){drawRsBlackBar(x,d,dt);return;}
+      x.fillStyle=d.bg||"#ffffff";x.fillRect(0,0,RW,RS_TALL?5400:RH);x.fillStyle="#16324f";x.textAlign="left";
+      if(d.lay==="greybar"){return drawRsGreybar(x,d,dt);}
+      if(d.lay==="serifacad"){return drawRsSerif(x,d,dt);}
+      if(d.lay==="orangeband"){return drawRsBand(x,d,dt);}
+      if(d.lay==="cvprofile"){return drawRsCv(x,d,dt);}
+      if(d.lay==="biodata"){return drawRsBiodata(x,d,dt);}
+      if(d.lay==="simpletyped"){return drawRsSimple(x,d,dt);}
+      if(d.lay==="sansgrey"){return drawRsSansGrey(x,d,dt);}
+      if(d.lay==="slateband"){return drawRsSlate(x,d,dt);}
+      if(d.lay==="blackbar"){return drawRsBlackBar(x,d,dt);}
       const name=(dt.name||"आपका नाम").toUpperCase(),contact=[dt.mobile,dt.email].filter(Boolean).join("  •  "),addr=rsAddr(dt);
       if(d.lay==="header"){
         const bandH=dt.photo&&d.photo?268:238;x.fillStyle=d.col;x.fillRect(0,0,RW,bandH);
@@ -5263,6 +5264,59 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
         if(d.photo&&dt.photo)rsPhoto(x,dt.photo,RW-M-150,58,150,190,d.col);
         y+=64;}
       rsSectionsStd(x,d,M,y,pw,dt);rsSign(x,d,dt);}
+
+    /* Prince order 2027-01-01: detail zyada ho to resume DO page ka bane,
+       kuch kate/overlap na ho. Tall render karke safe line par page todo;
+       heading akeli page ke aakhir me na latke. Ek page me aaye to purana
+       ek-page design hi rahe. */
+    function rsPageFurniture(x,d,pageNo,total){
+      if(d.lay==="greybar"){x.strokeStyle="#222222";x.lineWidth=3;x.strokeRect(30,30,RW-60,RH-60);x.lineWidth=1;x.strokeRect(42,42,RW-84,RH-84);}
+      else if(d.lay==="serifacad"){x.strokeStyle="#222222";x.lineWidth=5;x.strokeRect(28,28,RW-56,RH-56);x.lineWidth=1.2;x.strokeRect(42,42,RW-84,RH-84);}
+      else if(d.lay==="biodata"){x.strokeStyle=d.acc;x.lineWidth=2.4;x.strokeRect(34,34,RW-68,RH-68);}
+      else if(d.lay==="sansgrey"){x.strokeStyle="#222222";x.lineWidth=2;x.strokeRect(36,36,RW-72,RH-72);}
+      else if(d.lay==="blackbar"){x.strokeStyle="#222222";x.lineWidth=2;x.strokeRect(34,34,RW-68,RH-68);}
+      else if(d.lay==="orangeband"){x.fillStyle=d.col;x.fillRect(0,RH-48,RW,48);}
+      if(total>1){x.fillStyle="#888888";x.font="400 21px sans-serif";x.textAlign="right";
+        x.fillText("Page "+pageNo+" / "+total,RW-56,RH-56);x.textAlign="left";}}
+    function renderResumePages(d,dt){
+      RS_TALL=true;RS_LINES.length=0;RS_HEADS.length=0;
+      const tall=mkCanvas(RW,5400),tx=tall.getContext("2d");
+      tx.fillStyle="#ffffff";tx.fillRect(0,0,RW,5400);
+      let bottom=0;try{bottom=drawResumeCv(tx,d,dt)||0;}finally{RS_TALL=false;}
+      if(!bottom||bottom<=RH-70){const cv=mkCanvas(RW,RH);drawResumeCv(cv.getContext("2d"),d,dt);
+        try{tall.width=0;tall.height=0;}catch(e){}return [cv];}
+      const usable=RH-150,breaks=[];let start=0;
+      while(bottom-start>usable){
+        const limit=start+usable;let br=0;
+        RS_LINES.forEach(v=>{if(v>start+300&&v<=limit-8&&v>br)br=v+10;});
+        if(!br)br=limit;
+        /* heading page ke aakhir me akeli na latke — use agle page par bhejo */
+        RS_HEADS.forEach(h=>{if(h>start+300&&h<br&&br-h<170)br=h-6;});
+        breaks.push(br);start=br;
+        if(breaks.length>4)break;
+      }
+      const total=breaks.length+1,pages=[];let prev=0;
+      for(let i=0;i<total;i++){
+        const cv=mkCanvas(RW,RH),x=cv.getContext("2d");
+        x.fillStyle="#ffffff";x.fillRect(0,0,RW,RH);
+        const end=i<breaks.length?breaks[i]:bottom+30;
+        const srcY=i===0?0:prev,dstY=i===0?0:70;
+        x.drawImage(tall,0,srcY,RW,end-srcY,0,dstY,RW,end-srcY);
+        rsPageFurniture(x,d,i+1,total);
+        pages.push(cv);prev=end;
+      }
+      try{tall.width=0;tall.height=0;}catch(e){}
+      return pages;}
+    async function canvasesToPDF(pages,name){
+      const {PDFDocument}=await needPdfLib();
+      const pdf=await PDFDocument.create();const W=595.28,H=841.89;
+      for(const canvas of pages){
+        const jpg=await new Promise(r=>canvas.toBlob(r,"image/jpeg",0.92));
+        const im=await pdf.embedJpg(await jpg.arrayBuffer());
+        const page=pdf.addPage([W,H]);const m=18,aw=W-m*2,ah=H-m*2,s=Math.min(aw/im.width,ah/im.height);
+        page.drawImage(im,{x:(W-im.width*s)/2,y:(H-im.height*s)/2,width:im.width*s,height:im.height*s});
+      }
+      dlBlob(new Blob([await pdf.save()],{type:"application/pdf"}),name);}
     function wrapTextC2(x,text,cx,py,maxW,lh){const words=String(text).split(/\s+/);let line="",cy=py;
       for(const w of words){const t=line?line+" "+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,cx,cy);cy+=lh;line=w;}else line=t;}
       if(line)x.fillText(line,cx,cy);return cy;}
@@ -5294,19 +5348,19 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       rpr+='<w:sz w:val="'+(o.size||22)+'"/><w:szCs w:val="'+(o.size||22)+'"/>';
       return "<w:r><w:rPr>"+rpr+'</w:rPr><w:t xml:space="preserve">'+esc(text)+"</w:t></w:r>";}
     function dxPara(runs,o){o=o||{};let ppr="";
-      if(o.align)ppr+='<w:jc w:val="'+o.align+'"/>';
+      if(o.align)ppr+='<w:jc w:val="'+o.align+'"/>';if(o.keepNext)ppr+='<w:keepNext/>';
       ppr+='<w:spacing w:after="'+(o.after==null?90:o.after)+'" w:line="'+(o.line||290)+'" w:lineRule="auto"/>';
       if(o.shade)ppr+='<w:shd w:val="clear" w:color="auto" w:fill="'+o.shade+'"/>';
       if(o.bdr)ppr+='<w:pBdr><w:bottom w:val="single" w:sz="'+(o.bdrSz||14)+'" w:space="4" w:color="'+o.bdr+'"/></w:pBdr>';
       return "<w:p><w:pPr>"+ppr+"</w:pPr>"+runs+"</w:p>";}
     function dxHead(d,title,font){const col=dxHex(d.col);
-      if(d.sec==="band")return dxPara(dxRun(title.toUpperCase(),{bold:true,color:"FFFFFF",size:24,font}),{shade:col,after:130});
-      return dxPara(dxRun(title.toUpperCase(),{bold:true,color:col,size:25,font}),{bdr:d.sec==="rule"?dxHex(d.acc):null,after:110});}
+      if(d.sec==="band")return dxPara(dxRun(title.toUpperCase(),{bold:true,color:"FFFFFF",size:24,font}),{shade:col,after:130,keepNext:true});
+      return dxPara(dxRun(title.toUpperCase(),{bold:true,color:col,size:25,font}),{bdr:d.sec==="rule"?dxHex(d.acc):null,after:110,keepNext:true});}
     function dxCell(paras,w,shade){return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(shade?'<w:shd w:val="clear" w:color="auto" w:fill="'+shade+'"/>':"")+'<w:tcMar><w:top w:w="55" w:type="dxa"/><w:bottom w:w="55" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tcMar><w:vAlign w:val="top"/></w:tcPr>'+paras+"</w:tc>";}
     function dxTable(rows,widths,bordered){const total=widths.reduce((a,b)=>a+b,0);
       const bdr=bordered?'<w:tblBorders><w:top w:val="single" w:sz="5" w:color="B9CFE8"/><w:left w:val="single" w:sz="5" w:color="B9CFE8"/><w:bottom w:val="single" w:sz="5" w:color="B9CFE8"/><w:right w:val="single" w:sz="5" w:color="B9CFE8"/><w:insideH w:val="single" w:sz="5" w:color="B9CFE8"/><w:insideV w:val="single" w:sz="5" w:color="B9CFE8"/></w:tblBorders>':'<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
       let s='<w:tbl><w:tblPr><w:tblW w:w="'+total+'" w:type="dxa"/>'+bdr+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join("")+"</w:tblGrid>";
-      rows.forEach(r=>{s+="<w:tr>"+r.join("")+"</w:tr>";});return s+"</w:tbl>";}
+      rows.forEach((r,i)=>{s+="<w:tr><w:trPr><w:cantSplit/>"+(i===0?"<w:tblHeader/>":"")+"</w:trPr>"+r.join("")+"</w:tr>";});return s+"</w:tbl>";}
     function dxDrawing(rid,cx,cy,id){return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="'+id+'" name="image'+id+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+id+'" name="image'+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';}
     async function dxImgBytes(img){const c=mkCanvas(img.width,img.height);c.getContext("2d").drawImage(img,0,0);
       const b=await new Promise(r=>c.toBlob(r,"image/png"));return new Uint8Array(await b.arrayBuffer());}
@@ -5561,7 +5615,7 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
 
     /* ---------- Resume form + samples gallery UI ---------- */
     let RS_PREV=null; /* {d, dt, canvas} — बड़ा preview overlay के लिए */
-    function rsReleasePrev(){if(RS_PREV&&RS_PREV.canvas){try{RS_PREV.canvas.width=0;RS_PREV.canvas.height=0;}catch(e){}RS_PREV=null;}const b=$("#r2PrevCanvas");if(b)b.innerHTML="";}
+    function rsReleasePrev(){if(RS_PREV&&RS_PREV.pages){RS_PREV.pages.forEach(c=>{try{c.width=0;c.height=0;}catch(e){}});}RS_PREV=null;const b=$("#r2PrevCanvas");if(b)b.innerHTML="";}
     function rsEnsurePreview(){
       if($("#r2PrevOv"))return;
       const ov=document.createElement("div");ov.className="rprev-ov";ov.id="r2PrevOv";
@@ -5572,8 +5626,10 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
       document.body.appendChild(ov);
       $("#r2PrevClose").addEventListener("click",()=>{ov.classList.remove("open");rsReleasePrev();});
       ov.addEventListener("click",e=>{if(e.target===ov){ov.classList.remove("open");rsReleasePrev();}});
-      $("#r2DlPdf").addEventListener("click",async()=>{if(!RS_PREV)return;toast("PDF बन रहा है…");await canvasToPDF(RS_PREV.canvas,"resume.pdf");});
-      $("#r2DlJpg").addEventListener("click",()=>{if(!RS_PREV)return;canvasDL(RS_PREV.canvas,"resume.jpg","image/jpeg",0.95);});
+      $("#r2DlPdf").addEventListener("click",async()=>{if(!RS_PREV)return;toast("PDF बन रहा है…");await canvasesToPDF(RS_PREV.pages,"resume.pdf");});
+      $("#r2DlJpg").addEventListener("click",()=>{if(!RS_PREV)return;const pgs=RS_PREV.pages;
+        pgs.forEach((c,i)=>{setTimeout(()=>canvasDL(c,pgs.length>1?("resume-page"+(i+1)+".jpg"):"resume.jpg","image/jpeg",0.95),i*700);});
+        if(pgs.length>1)toast("Resume "+pgs.length+" page ka hai — har page ki JPG alag download hogi।",3600);});
       $("#r2DlDocx").addEventListener("click",async()=>{if(!RS_PREV)return;const b=$("#r2DlDocx");b.disabled=true;b.textContent="⏳ Word file बन रही है…";
         try{const bytes=await buildResumeDocx(RS_PREV.d,RS_PREV.dt);dlBlob(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"resume.docx");toast("✅ Word file download हो गई — खोलकर text edit कर सकते हो।",3600);}
         catch(e){toast("❌ Word file नहीं बन पाई — फिर कोशिश करो।");}
@@ -5582,9 +5638,12 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
     function rsOpenPreview(d,dt){
       rsEnsurePreview();const ov=$("#r2PrevOv");
       $("#r2PrevTitle").textContent="👁 "+d.n;
-      const box=$("#r2PrevCanvas");if(RS_PREV&&RS_PREV.canvas){try{RS_PREV.canvas.width=0;RS_PREV.canvas.height=0;}catch(e){}}box.innerHTML="";
-      const cv=mkCanvas(RW,RH);drawResumeCv(cv.getContext("2d"),d,dt);box.appendChild(cv);
-      RS_PREV={d:d,dt:dt,canvas:cv};ov.classList.add("open");ov.scrollTop=0;}
+      const box=$("#r2PrevCanvas");if(RS_PREV&&RS_PREV.pages){RS_PREV.pages.forEach(c=>{try{c.width=0;c.height=0;}catch(e){}});}box.innerHTML="";
+      const pages=renderResumePages(d,dt);
+      pages.forEach((cv,i)=>{if(pages.length>1){const lab=document.createElement("div");
+        lab.textContent="— Page "+(i+1)+" / "+pages.length+" —";lab.style.cssText="text-align:center;font-weight:700;color:var(--navy);margin:10px 0 6px";box.appendChild(lab);}
+        box.appendChild(cv);});
+      RS_PREV={d:d,dt:dt,pages:pages};ov.classList.add("open");ov.scrollTop=0;}
     function rsQualBlock(course){
       const div=document.createElement("div");div.className="rblock rqual";
       div.innerHTML='<div class="rblock-head"><b>🎓 Qualification</b><button type="button" class="rx" aria-label="ये qualification हटाओ">✕ हटाओ</button></div>'
@@ -5687,7 +5746,8 @@ function showJobDetail(title){const f=FORMS.filter(y=>y.t===title)[0];if(!f)retu
         const idxs=poolOrder.slice(poolPos,poolPos+10);
         const gal=$("#r2Gal");gal.querySelectorAll("canvas").forEach(c=>{try{c.width=0;c.height=0;}catch(e){}});gal.innerHTML="";
         idxs.forEach(i=>{const d=RES_DESIGNS[i];const card=document.createElement("div");card.className="rcard";
-          const cv=mkCanvas(496,702),cx=cv.getContext("2d");cx.scale(0.4,0.4);drawResumeCv(cx,d,lastData);
+          const cv=mkCanvas(496,702),cx=cv.getContext("2d");const _pgs=renderResumePages(d,lastData);
+          cx.drawImage(_pgs[0],0,0,496,702);_pgs.forEach(c=>{try{c.width=0;c.height=0;}catch(e){}});
           cv.style.cursor="pointer";cv.setAttribute("role","button");cv.setAttribute("aria-label",d.n+" design का बड़ा preview खोलो");
           cv.addEventListener("click",()=>rsOpenPreview(d,lastData));card.appendChild(cv);
           const meta=document.createElement("div");meta.className="rmeta";
